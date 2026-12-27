@@ -111,7 +111,7 @@ backend/
     knowledge/     models.py (T1), loader.py, router.py      T3
     indexing/      indexer.py                                T4
     retrieval/     retriever.py, router.py                   T5; rewriter.py em T9
-    chat/          router.py, service.py, prompt.py...       T6; ligação da reescrita em T9
+    chat/          router.py, service.py, prompt.py...       T6; ligação da reescrita em T9; small_talk.py em T14
   tests/
     conftest.py, fakes.py, common/, ai/                      T1
     knowledge/, indexing/, retrieval/, chat/                 dono do módulo
@@ -183,6 +183,9 @@ class AppContext:
 - `history.py`: `trim_history(history, settings)`, do fim para o começo, para na primeira mensagem que estoura um dos limites. O resultado começa sempre em `user`.
 - `prompt.py`: `build_messages(question, history, chunks) -> list[BaseMessage]`.
 - `service.py`: `stream_answer(...) -> AsyncIterator[ServerSentEvent]`.
+- `small_talk.py` (T14): `small_talk_reply(message) -> str | None`, com a lista e as duas respostas fixas: uma para cumprimento, outra para agradecimento ou despedida. Se a mensagem mistura os dois, vale a segunda. A mensagem inteira precisa ser formada por frases da lista. Complementos como "ok", "blz" e "tudo bem" só contam junto de um cumprimento ou agradecimento: sozinhos, podem responder a algo dito antes.
+- A rota confere o cumprimento depois da validação e da prontidão, antes da reescrita. O log registra `resultado=answered` e `trechos=0`.
+- `trim_history` tira do histórico cada cumprimento do cliente e a resposta dele, antes dos limites. Assim, "obrigada" não toma o lugar de uma pergunta, e a reescrita não roda quando só houve cumprimento. O front ainda envia as 3 últimas trocas, com os cumprimentos: três seguidos fazem o assunto anterior sair do que chega à API.
 
 ### rewriter (T9)
 
@@ -271,7 +274,7 @@ Requisição, `Content-Type: application/json`:
 
 O histórico vem do cliente e pode ser forjado. Ele nunca vira mensagem de sistema.
 
-Ordem das verificações: corpo (413, 400), validação (400), prontidão (503), busca (503), SSE (200).
+Ordem das verificações: corpo (413, 400), validação (400), prontidão (503), busca (503), SSE (200). O cumprimento (CHAT-18) pula a busca.
 
 ### Eventos SSE de /api/chat → 200 `text/event-stream`
 
@@ -284,7 +287,7 @@ Cada evento tem `event:` e uma linha `data:` com JSON. Não há `id:` nem recone
 | `error` | `{"code":"llm_failed","message":"Não foi possível concluir a resposta. Tente de novo."}` | No máximo um, sempre o último |
 
 - Todo stream termina com **exatamente um** `done` ou `error`. Se o cliente cancelou, não há evento final. Para o front, stream sem evento final é erro.
-- `outcome`: `answered` ou `no_context`. Em `no_context`, `sources` é `[]`.
+- `outcome`: `answered` ou `no_context`. Em `no_context`, `sources` é `[]`. Em `answered`, só é `[]` na resposta fixa a cumprimento, agradecimento ou despedida (CHAT-18), que vem em um único `delta`.
 - `sources` segue a ordem da maior nota, sem repetir `documentId`.
 - `error.code`: `llm_failed` ou `llm_timeout`. Mensagem de `llm_timeout`: `A resposta demorou demais. Tente de novo.`
 - `delta` com texto vazio não é enviado.

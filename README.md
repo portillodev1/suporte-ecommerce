@@ -23,6 +23,7 @@ flowchart LR
 2. A pergunta passa pela mesma transformação. A busca pega os trechos mais próximos e descarta os que ficam abaixo de uma nota mínima.
 3. Se sobra algum trecho, o modelo escreve a resposta, que aparece aos poucos. Se não sobra, o chat diz que não encontrou, sem chamar o modelo de resposta. Sempre que diz que não encontrou, a página mostra o e-mail da loja e o prazo de resposta.
 4. Em perguntas de continuação, como "e se for presente?", o modelo primeiro reescreve a pergunta com o assunto da conversa, só para a busca.
+5. Mensagens que são só um cumprimento, agradecimento ou despedida, como "oi" e "obrigada!", recebem uma resposta pronta, sem busca, modelo nem fontes.
 
 As perguntas frequentes da página saem dos mesmos arquivos e funcionam mesmo sem o Ollama.
 

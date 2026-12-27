@@ -420,6 +420,27 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 ---
 
+### T14: Cumprimentos
+
+**What**: cumprimento, agradecimento ou despedida recebe resposta fixa, na hora.
+**Where**: `backend/src/support_api/chat/`
+**Depends on**: T9, T11
+**Requirement**: CHAT-18, exceção na CHAT-02
+
+**Done when**:
+
+- [ ] "oi", "olá, bom dia", "obrigada!", "blz vlw" e "tchau" recebem a resposta fixa, sem reescrita, busca, LLM nem fontes
+- [ ] "oi, qual o prazo de troca?" segue o fluxo normal; "não", "sim" e "ok" sozinhos também
+- [ ] Validações, limites, 503 de não pronta e linha única de log valem para o cumprimento
+- [ ] O cumprimento não entra no histórico da pergunta seguinte
+- [ ] Prompts, nota mínima, base e eval não mudam
+- [ ] Gate `full` passa
+
+**Tests**: unit e integration
+**Gate**: full
+
+---
+
 ## Task Granularity Check
 
 As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skill, de propósito. Cada uma cobre um módulo, e a divisão fina acontece nos commits.
@@ -450,6 +471,7 @@ As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skil
 | T10 | T7, T9, T2 | T9; T2 e T7 em fase anterior | Confere |
 | T11 | T7 | Melhorias, depois da fase 6 | Confere |
 | T12 | T9 | Melhorias, depois da fase 6 | Confere |
+| T14 | T9, T11 | Melhorias, depois da fase 6 | Confere |
 
 ## Test Co-location Validation
 
@@ -467,3 +489,4 @@ As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skil
 | T10 | Documentação | e2e | e2e (clone limpo, manual) | OK |
 | T11 | Front-end | unit | unit (componente e paridade com a base) | OK |
 | T12 | Base, script de avaliação | unit | unit (fatos da base e script) | OK |
+| T14 | Lógica, endpoint | unit, integration | unit (lista e corte do histórico) e integration (`/api/chat`) | OK |

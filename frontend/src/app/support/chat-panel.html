@@ -7,7 +7,7 @@
     </p>
   </header>
 
-  <div #log class="log" role="region" aria-label="Conversa" tabindex="0" (scroll)="onScroll()">
+  <div #log class="log" role="region" aria-label="Conversa" tabindex="0" (scroll)="trackScroll()">
     <p class="welcome">Olá! Sobre o que você precisa de ajuda?</p>
 
     @for (exchange of exchanges(); track exchange.id) {

@@ -23,6 +23,8 @@ const MAX_MESSAGE_LENGTH = 1000;
 /** O servidor só usa o fim da conversa. O corte evita passar do limite de tamanho da requisição. */
 const MAX_HISTORY_EXCHANGES = 6;
 const COUNTER_FROM = 800;
+/** Cerca de uma linha: o fim avança enquanto a pessoa desce até ele. */
+const END_TOLERANCE = 32;
 
 interface Exchange {
   id: number;
@@ -49,6 +51,7 @@ export class ChatPanel {
 
   private controller: AbortController | null = null;
   private followsEnd = true;
+  private lastScrollTop = 0;
 
   protected readonly maxLength = MAX_MESSAGE_LENGTH;
   protected readonly exchanges = signal<Exchange[]>([]);
@@ -77,16 +80,29 @@ export class ChatPanel {
       // O campo cresce com o rascunho e encolhe a conversa: também precisa acompanhar o fim.
       this.exchanges();
       this.draft();
-      const log = this.log().nativeElement;
+      // A pessoa pode ter subido e o evento de rolagem ainda não ter chegado.
+      this.trackScroll();
       if (this.followsEnd) {
+        const log = this.log().nativeElement;
         log.scrollTop = log.scrollHeight;
+        this.lastScrollTop = log.scrollTop;
       }
     });
   }
 
-  protected onScroll(): void {
-    const log = this.log().nativeElement;
-    this.followsEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+  /**
+   * Subir qualquer distância para de acompanhar; descer até o fim retoma.
+   * O texto que cresce não muda a posição, e o que encolhe a deixa no fim: nenhum dos dois conta.
+   */
+  protected trackScroll(): void {
+    const { scrollTop, scrollHeight, clientHeight } = this.log().nativeElement;
+    const distance = scrollHeight - scrollTop - clientHeight;
+    if (scrollTop < this.lastScrollTop && distance > 1) {
+      this.followsEnd = false;
+    } else if (scrollTop > this.lastScrollTop && distance <= END_TOLERANCE) {
+      this.followsEnd = true;
+    }
+    this.lastScrollTop = scrollTop;
   }
 
   protected onEnter(event: Event): void {
@@ -133,6 +149,7 @@ export class ChatPanel {
     const controller = new AbortController();
     this.controller = controller;
     this.followsEnd = true;
+    this.lastScrollTop = 0;
     this.announcement.set('Preparando a resposta.');
     const { question } = this.exchanges()[id];
 

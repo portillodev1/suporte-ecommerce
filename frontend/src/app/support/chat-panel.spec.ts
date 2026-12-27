@@ -334,4 +334,109 @@ describe('ChatPanel', () => {
 
     expect(calls).toHaveLength(0);
   });
+
+  describe('following the end of the conversation', () => {
+    const VIEW = 200;
+    let height: number;
+    let top: number;
+
+    // O jsdom não calcula tamanhos: imita um elemento com rolagem, com a posição limitada ao fim.
+    beforeEach(() => {
+      height = 1000;
+      top = 0;
+      Object.defineProperties(log(), {
+        clientHeight: { get: () => VIEW },
+        scrollHeight: { get: () => height },
+        scrollTop: {
+          get: () => Math.min(top, height - VIEW),
+          set: (value: number) => (top = Math.max(0, Math.min(value, height - VIEW))),
+        },
+      });
+    });
+
+    const distance = () => height - VIEW - log().scrollTop;
+    const scrolled = () => log().dispatchEvent(new Event('scroll'));
+
+    function scrollBy(pixels: number): void {
+      log().scrollTop += pixels;
+      scrolled();
+    }
+
+    async function grow(call: FakeCall, pixels = 100): Promise<void> {
+      height += pixels;
+      await emit(call, delta('mais texto '));
+    }
+
+    it('should keep the end in view while the answer grows', async () => {
+      const call = await ask('Oi');
+      await grow(call);
+      expect(distance()).toBe(0);
+
+      // O evento da rolagem feita pelo código só chega depois que o texto já cresceu de novo.
+      height += 100;
+      scrolled();
+      await emit(call, delta('fim'));
+      expect(distance()).toBe(0);
+    });
+
+    it.each([10, 30, 40, 250])('should stay put after moving up %i px', async (pixels) => {
+      const call = await ask('Oi');
+      await grow(call);
+
+      scrollBy(-pixels);
+      await grow(call);
+      await grow(call);
+
+      expect(distance()).toBe(pixels + 200);
+    });
+
+    it('should stay put when the text arrives before the scroll event', async () => {
+      const call = await ask('Oi');
+      await grow(call);
+
+      log().scrollTop -= 40;
+      await grow(call);
+      scrolled();
+      await grow(call);
+
+      expect(distance()).toBe(240);
+    });
+
+    it('should follow again only after moving back down to the end', async () => {
+      const call = await ask('Oi');
+      await grow(call);
+      scrollBy(-120);
+
+      scrollBy(40);
+      await grow(call);
+      expect(distance()).toBe(180);
+
+      scrollBy(180);
+      await grow(call);
+      expect(distance()).toBe(0);
+    });
+
+    it('should keep following when the content shrinks', async () => {
+      const call = await ask('Oi');
+      await grow(call, 500);
+
+      height -= 300;
+      scrolled();
+      await grow(call);
+
+      expect(distance()).toBe(0);
+    });
+
+    it('should go to the end when a new question is sent', async () => {
+      const call = await ask('Oi');
+      await grow(call);
+      scrollBy(-300);
+      await emit(call, answered());
+
+      height += 100;
+      await ask('Outra');
+
+      expect(distance()).toBe(0);
+    });
+  });
 });

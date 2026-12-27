@@ -173,6 +173,7 @@ test('acerto conta a nota igual à mínima e a meta é 90% (EVAL-04)', () => {
   const nine = summarize(items(9), 0.5);
   assert.equal(nine.hitRate, 0.9);
   assert.equal(nine.passed, true);
+  assert.equal(nine.wrongRefusalRate, 0.1);
   assert.deepEqual(
     nine.missed.map((item) => item.id),
     ['M0'],

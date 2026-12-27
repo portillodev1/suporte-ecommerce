@@ -31,5 +31,6 @@ Caixa marcada: a entrega está na `main`. Critério que ficou sem cumprir está 
 
 ## Processo
 - [ ] **T17 Specs e harness em ordem:** ADRs, regras, sensores e retomada de sessão. Aceite: `node scripts/harness.mjs` e os validadores de spec e tarefas da skill `tlc-spec-driven` sem erro. Não muda o produto, por isso não tem feature.
+- [ ] **T18 Provas que faltam:** testes para as regras do prompt, o motivo do 503, a prontidão depois da queda do Ollama, e o teclado e o foco. Só especificada, em `.specs/features/provas-que-faltam/`. Aceite: PROVA-01 a PROVA-08.
 
 As melhorias M2b e M5 esperam decisões do dono e ainda não têm tarefa.

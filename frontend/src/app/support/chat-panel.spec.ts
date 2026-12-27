@@ -2,8 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SupportApi, SupportApiError } from '../core/support-api';
 import { ChatEvent, ChatRequest, Source } from '../core/support-types';
 import { ChatPanel } from './chat-panel';
+import { CONTACT_EMAIL, CONTACT_REPLY_TIME } from './contact';
 
 const GENERIC = 'O atendimento está indisponível no momento. Tente de novo em instantes.';
+const REFUSAL = 'Não encontrei essa informação nos documentos da loja.';
 const DEVOLUCAO: Source = { documentId: 'devolucao', title: 'Devolução e arrependimento' };
 
 /** Uma chamada a `chat()` controlada pelo teste, evento a evento. */
@@ -105,6 +107,102 @@ describe('ChatPanel', () => {
     type: 'done',
     outcome: 'answered',
     sources,
+  });
+  const noContext: ChatEvent = { type: 'done', outcome: 'no_context', sources: [] };
+  const contact = () => element.querySelector('.answer .contact');
+
+  it('should say on opening that it does not look up orders and give the e-mail', () => {
+    const welcome = element.querySelector('.welcome')!;
+
+    expect(welcome.textContent).toContain('Não consulto pedidos.');
+    expect(welcome.querySelector('a')?.textContent).toBe(CONTACT_EMAIL);
+    expect(welcome.querySelector('a')?.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}`);
+    // O foco vai direto para o campo: sem a descrição, o leitor de tela pularia a abertura.
+    // A saudação fica de fora: a descrição pode ser relida a cada volta ao campo.
+    const description = textarea()
+      .getAttribute('aria-describedby')!
+      .split(' ')
+      .map((id) => element.querySelector(`#${id}`)!.textContent.trim())
+      .join(' ');
+    expect(description).toContain(
+      `Não consulto pedidos. Para isso, escreva para ${CONTACT_EMAIL}.`,
+    );
+    expect(description).toContain('assistente virtual');
+    expect(description).not.toContain('Olá');
+  });
+
+  it('should show and announce the contact with a refusal', async () => {
+    const call = await ask('Cadê o pedido 48213?');
+    await emit(call, delta(REFUSAL));
+    expect(contact()).toBeNull();
+
+    await emit(call, noContext);
+
+    const link = contact()?.querySelector('a');
+    expect(link?.textContent).toBe(CONTACT_EMAIL);
+    expect(link?.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}`);
+    expect(link?.tabIndex).toBe(0);
+    const text = `Escreva para ${CONTACT_EMAIL}. A resposta chega em ${CONTACT_REPLY_TIME}.`;
+    expect(contact()?.textContent?.trim()).toBe(text);
+    expect(status()).toBe(`Resposta: ${REFUSAL} ${text}`);
+  });
+
+  it('should not show the contact with an answer, an error or a stopped answer', async () => {
+    await emit(await ask('Respondida'), delta('7 dias.'), answered(DEVOLUCAO));
+    expect(status()).not.toContain(CONTACT_EMAIL);
+    await emit(await ask('Com erro'), delta(REFUSAL), new SupportApiError(GENERIC, 'x'));
+    expect(status()).toBe(GENERIC);
+    await emit(await ask('Vazia'), noContext);
+    await emit(await ask('Interrompida'), delta(REFUSAL));
+    button('Parar')!.click();
+    await settle();
+
+    expect(element.querySelectorAll('.answer')).toHaveLength(4);
+    expect(contact()).toBeNull();
+  });
+
+  it('should show the contact with each refusal of the same conversation', async () => {
+    await emit(await ask('Primeira'), delta(REFUSAL), noContext);
+    await emit(await ask('Segunda'), delta(REFUSAL), noContext);
+
+    const answers = [...element.querySelectorAll('.answer')];
+    expect(answers.map((answer) => answer.querySelectorAll('.contact').length)).toEqual([1, 1]);
+    expect(status()).toContain(CONTACT_EMAIL);
+  });
+
+  it('should not show the contact with an answer that has no sources', async () => {
+    await emit(await ask('Oi'), delta('7 dias.'), answered());
+
+    expect(contact()).toBeNull();
+    expect(status()).toBe('Resposta: 7 dias.');
+  });
+
+  it('should not send the contact in the history', async () => {
+    await emit(await ask('Cadê o meu pedido?'), delta(REFUSAL), noContext);
+
+    const { history } = (await ask('Última')).request;
+
+    expect(history).toEqual([
+      { role: 'user', content: 'Cadê o meu pedido?' },
+      { role: 'assistant', content: REFUSAL },
+    ]);
+  });
+
+  it('should not promise a human chat', async () => {
+    await emit(await ask('Oi'), delta(REFUSAL), noContext);
+
+    expect(element.textContent).not.toMatch(/atendentes? humanos?|\d+h\b/i);
+  });
+
+  it('should not scroll the conversation on opening', async () => {
+    const scrollTop = vi.spyOn(Element.prototype, 'scrollTop', 'set');
+
+    const opened = TestBed.createComponent(ChatPanel);
+    await opened.whenStable();
+
+    expect(scrollTop).not.toHaveBeenCalled();
+    scrollTop.mockRestore();
+    opened.destroy();
   });
 
   it('should show the waiting state and block a new message until the answer ends', async () => {
@@ -460,6 +558,14 @@ describe('ChatPanel', () => {
       height += pixels;
       await emit(call, delta('mais texto '));
     }
+
+    it('should stay at the top until the first question', async () => {
+      await type('um\ndois\ntrês');
+      expect(log().scrollTop).toBe(0);
+
+      await ask('Oi');
+      expect(distance()).toBe(0);
+    });
 
     it('should keep the end in view while the answer grows', async () => {
       const call = await ask('Oi');

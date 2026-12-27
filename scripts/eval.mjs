@@ -68,10 +68,7 @@ export function parseChat(body) {
     if (event === 'delta') result.answer += data.text;
     else {
       const { outcome, sources } = data;
-      Object.assign(result, {
-        outcome,
-        sources: sources.map((source) => source.documentId),
-      });
+      Object.assign(result, { outcome, sources: sources.map((source) => source.documentId) });
     }
   }
   return result;
@@ -281,10 +278,7 @@ async function runEval({ questions, baseUrl, retrievalOnly, log }) {
   const items = [];
   let minScore;
   for (const question of questions) {
-    const body = {
-      message: question.question,
-      history: question.history ?? [],
-    };
+    const body = { message: question.question, history: question.history ?? [] };
     const search = await (await request(`${baseUrl}/api/dev/search`, body)).json();
     minScore = search.minScore;
     const item = { ...question, results: search.results };
@@ -313,10 +307,7 @@ export async function main(args, evalDir, log = console.log) {
       retrievalOnly: values['retrieval-only'],
       log,
     });
-    const date = new Date().toLocaleString('sv-SE', {
-      dateStyle: 'short',
-      timeStyle: 'short',
-    });
+    const date = new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
     const report = buildReport({ items, minScore, label: values.label, date });
     await writeFile(join(evalDir, 'relatorio.md'), report);
     const summary = summarize(items, minScore);

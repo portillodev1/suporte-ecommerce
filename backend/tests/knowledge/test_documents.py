@@ -77,7 +77,9 @@ FACTS = {
     ],
     "garantia-defeito": [
         "Produtos duráveis, feitos para uso prolongado, têm garantia de 90 dias corridos após o "
-        "recebimento",
+        "recebimento, o que dá cerca de 3 meses",
+        "O prazo é contado em dias, a partir da entrega do pedido",
+        "Se o defeito aparecer depois de 90 dias corridos, o produto está fora da garantia",
         "resolve o problema em até 30 dias corridos",
         "o frete é por conta da loja",
     ],
@@ -165,7 +167,9 @@ FAQ_FACTS = {
     "garantia-defeito-1": ["até 30 dias corridos", "paga o frete"],
     "garantia-defeito-2": ["até 30 dias corridos após a sua solicitação", "paga o frete"],
     "garantia-defeito-3": [
-        "Para produtos duráveis, a garantia é de 90 dias corridos após o recebimento"
+        "Para produtos duráveis, a garantia é de 90 dias corridos após o recebimento, cerca de 3 "
+        "meses",
+        "Se o defeito aparecer depois disso, o produto está fora da garantia",
     ],
     "garantia-defeito-4": ["A loja. Você não paga nada"],
     "cupons-1": ["BEMVINDO10 e ganhe 10%", "não vale para o frete"],
@@ -222,7 +226,8 @@ AMOUNTS = {
         "30 minutos",
         "2 dias úteis",
     },
-    "garantia-defeito": {"90 dias corridos", "30 dias corridos", "7 dias corridos"},
+    # 3 meses é só a conversão aproximada dos 90 dias.
+    "garantia-defeito": {"90 dias corridos", "30 dias corridos", "7 dias corridos", "3 meses"},
     "cupons": {"10%", "R$ 199"},
     "conta-senha": {"30 minutos"},
     "privacidade": {"15 dias corridos"},

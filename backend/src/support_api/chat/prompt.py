@@ -4,7 +4,7 @@ from collections.abc import Iterable, Sequence
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 
-from support_api.common.requests import HistoryMessage
+from support_api.common.requests import HistoryMessage, escape_markup
 from support_api.retrieval.retriever import RetrievedChunk
 
 _REFUSAL_START = "Não encontrei essa informação"
@@ -47,17 +47,12 @@ def build_messages(
         SystemMessage(_SYSTEM_PROMPT),
         *(_history_message(message) for message in history),
         HumanMessage(
-            f"<trechos>\n{excerpts}\n</trechos>\n\nPergunta do cliente:\n{_escape(question)}"
+            f"<trechos>\n{excerpts}\n</trechos>\n\nPergunta do cliente:\n{escape_markup(question)}"
         ),
     ]
 
 
 def _history_message(message: HistoryMessage) -> BaseMessage:
     # O histórico vem do cliente e pode ser forjado: nunca vira mensagem de sistema.
-    content = _escape(message.content)
+    content = escape_markup(message.content)
     return HumanMessage(content) if message.role == "user" else AIMessage(content)
-
-
-def _escape(text: str) -> str:
-    """Impede que o cliente abra ou feche a marcação de trechos."""
-    return text.replace("<", "\N{SINGLE LEFT-POINTING ANGLE QUOTATION MARK}")

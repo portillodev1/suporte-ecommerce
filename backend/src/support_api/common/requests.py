@@ -27,6 +27,11 @@ class ChatRequest:
     history: tuple[HistoryMessage, ...]
 
 
+def escape_markup(text: str) -> str:
+    """Impede que o cliente abra ou feche as marcações usadas nos prompts."""
+    return text.replace("<", "\N{SINGLE LEFT-POINTING ANGLE QUOTATION MARK}")
+
+
 async def parse_chat_request(
     body: ChatRequestBody, context: Annotated[AppContext, Depends(get_context)]
 ) -> ChatRequest:

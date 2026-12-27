@@ -1,4 +1,4 @@
-"""POST /api/dev/search: contrato, ambiente e erros (RET-03, RET-04 e CHAT-12)."""
+"""POST /api/dev/search: contrato, ambiente e erros (RET-03, RET-04, CHAT-12 e CONV-01 a 03)."""
 
 from typing import Any
 
@@ -9,7 +9,7 @@ from support_api.app import Indexer
 from support_api.context import AppContext
 from support_api.settings import Settings
 from tests.conftest import MakeApp, make_settings
-from tests.fakes import FakeEmbeddings, make_providers
+from tests.fakes import ChatScript, FakeChatModel, FakeEmbeddings, make_providers
 from tests.retrieval.samples import QUESTION, store_chunks
 
 URL = "/api/dev/search"
@@ -33,10 +33,9 @@ def test_response_follows_contract_without_minimum_score(make_app: MakeApp) -> N
         settings=make_settings(rag_min_score=0.7),
         indexer=indexer_with({"frete": 0.2, "devolucao": 0.8}),
     )
-    history = [{"role": "user", "content": "Oi"}]
 
     with TestClient(app) as client:
-        response = client.post(URL, json={"message": f"  {QUESTION} ", "history": history})
+        response = client.post(URL, json={"message": f"  {QUESTION} "})
 
     def result(name: str, score: float) -> dict[str, Any]:
         return {
@@ -52,6 +51,32 @@ def test_response_follows_contract_without_minimum_score(make_app: MakeApp) -> N
         "minScore": 0.7,
         "results": [result("devolucao", 0.8), result("frete", 0.2)],
     }
+
+
+@pytest.mark.parametrize(
+    ("script", "query"),
+    [
+        (ChatScript(("Como devolvo um presente?",)), "Como devolvo um presente?"),
+        (ChatScript(("Como devolvo",), done=False), QUESTION),
+    ],
+    ids=["rewritten", "failed_rewrite"],
+)
+def test_query_is_the_text_used_in_the_search(
+    make_app: MakeApp, script: ChatScript, query: str
+) -> None:
+    """CONV-01 e CONV-03."""
+    embeddings = FakeEmbeddings()
+    providers = make_providers(embeddings=embeddings, rewrite_model=FakeChatModel(script))
+    app = make_app(providers=providers, indexer=indexer_with({"devolucao": 0.8}))
+    history = [{"role": "user", "content": "Oi"}]
+
+    with TestClient(app) as client:
+        response = client.post(URL, json={"message": QUESTION, "history": history})
+
+    assert response.status_code == 200
+    assert response.json()["query"] == query
+    assert embeddings.texts == [query]
+    assert [item["documentId"] for item in response.json()["results"]] == ["devolucao"]
 
 
 def test_results_are_limited_to_top_k(make_app: MakeApp) -> None:

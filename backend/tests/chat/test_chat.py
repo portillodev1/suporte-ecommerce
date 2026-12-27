@@ -1,4 +1,4 @@
-"""POST /api/chat: contrato, eventos SSE, erros e registro (CHAT-01 a CHAT-15 e CHAT-17)."""
+"""POST /api/chat: contrato, eventos, erros e registro (CHAT-01 a 15, CHAT-17 e CONV-01 a 03)."""
 
 import json
 import logging
@@ -17,9 +17,10 @@ from support_api.context import AppContext
 from support_api.settings import Settings
 from tests.conftest import MakeApp, make_settings
 from tests.fakes import ChatScript, FakeChatModel, FakeEmbeddings, make_providers
-from tests.retrieval.samples import QUESTION, store_chunks
+from tests.retrieval.samples import QUESTION, QUESTION_VECTOR, store_chunks
 
 URL = "/api/chat"
+REWRITTEN = "Como devolvo um presente?"
 ANSWER = ("Você pode devolver", " em até 7 dias corridos.")
 DELTAS = [("delta", {"text": text}) for text in ANSWER]
 SOURCE = {"documentId": "devolucao", "title": "Título de devolucao"}
@@ -56,10 +57,13 @@ def ask(
     scores: dict[str, float] | None = None,
     settings: Settings | None = None,
     embeddings: FakeEmbeddings | None = None,
+    rewrite_model: FakeChatModel | None = None,
 ) -> httpx2.Response:
     app = make_app(
         settings=settings,
-        providers=make_providers(chat_model=model, embeddings=embeddings),
+        providers=make_providers(
+            chat_model=model, embeddings=embeddings, rewrite_model=rewrite_model
+        ),
         indexer=indexer_with({"devolucao": 0.8} if scores is None else scores),
     )
     with TestClient(app) as client:
@@ -190,6 +194,7 @@ def test_long_history_is_trimmed_and_never_becomes_system(make_app: MakeApp) -> 
         model,
         body={"message": QUESTION, "history": history},
         settings=make_settings(chat_max_history_messages=3),
+        rewrite_model=FakeChatModel(ChatScript((REWRITTEN,))),
     )
 
     assert read_events(response)[-1] == ANSWERED
@@ -305,11 +310,80 @@ def test_log_has_outcome_duration_and_chunks_without_conversation(
         FakeChatModel(script),
         body={"message": QUESTION, "history": history},
         scores=scores,
+        rewrite_model=FakeChatModel(ChatScript((REWRITTEN,))),
     )
 
     finished = [r.getMessage() for r in caplog.records if "Pergunta encerrada" in r.getMessage()]
     assert len(finished) == 1
     assert f"resultado={outcome} duracao=0." in finished[0]
     assert finished[0].endswith(f"s trechos={chunks}")
-    for text in (QUESTION, "conversa anterior", *ANSWER, REFUSAL):
+    for text in (QUESTION, "conversa anterior", REWRITTEN, *ANSWER, REFUSAL):
         assert text not in caplog.text
+
+
+FOLLOW_UP = {
+    "message": "e se for presente?",
+    "history": [
+        {"role": "user", "content": QUESTION},
+        {"role": "assistant", "content": "Em até 7 dias corridos."},
+    ],
+}
+
+
+def test_follow_up_searches_with_the_rewrite_and_answers_the_original(make_app: MakeApp) -> None:
+    """CONV-01. A nota só passa do mínimo com o vetor da pergunta reescrita."""
+    embeddings = FakeEmbeddings(vectors={REWRITTEN: QUESTION_VECTOR}, default=[0.0, -1.0])
+    model = FakeChatModel(ChatScript(ANSWER))
+
+    response = ask(
+        make_app,
+        model,
+        body=FOLLOW_UP,
+        embeddings=embeddings,
+        rewrite_model=FakeChatModel(ChatScript((REWRITTEN,))),
+    )
+
+    assert read_events(response) == [*DELTAS, ANSWERED]
+    assert embeddings.texts == [REWRITTEN]
+    _, *previous, question = model.calls[0].messages
+    assert previous == [HumanMessage(QUESTION), AIMessage("Em até 7 dias corridos.")]
+    assert question.text.endswith("Pergunta do cliente:\ne se for presente?")
+    assert REWRITTEN not in question.text
+
+
+def test_question_without_history_is_searched_as_it_is(make_app: MakeApp) -> None:
+    """CONV-02."""
+    embeddings = FakeEmbeddings()
+    rewrite_model = FakeChatModel()
+
+    response = ask(
+        make_app,
+        FakeChatModel(ChatScript(ANSWER)),
+        embeddings=embeddings,
+        rewrite_model=rewrite_model,
+    )
+
+    assert read_events(response)[-1] == ANSWERED
+    assert embeddings.texts == [QUESTION]
+    assert rewrite_model.calls == []
+
+
+@pytest.mark.parametrize(
+    "script",
+    [ChatScript(error=httpx.ConnectError("segredo")), ChatScript((REWRITTEN,), done=False)],
+    ids=["failure", "without_done"],
+)
+def test_failed_rewrite_still_answers(make_app: MakeApp, script: ChatScript) -> None:
+    """CONV-03."""
+    embeddings = FakeEmbeddings()
+
+    response = ask(
+        make_app,
+        FakeChatModel(ChatScript(ANSWER)),
+        body=FOLLOW_UP,
+        embeddings=embeddings,
+        rewrite_model=FakeChatModel(script),
+    )
+
+    assert read_events(response) == [*DELTAS, ANSWERED]
+    assert embeddings.texts == ["e se for presente?"]

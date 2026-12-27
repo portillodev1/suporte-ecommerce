@@ -1,4 +1,4 @@
-"""O cliente cancela e a chamada à LLM para (CHAT-16)."""
+"""O cliente cancela e a chamada à LLM para, na resposta ou na reescrita (CHAT-16)."""
 
 import asyncio
 import gc
@@ -24,18 +24,26 @@ from tests.retrieval.samples import QUESTION, make_chunk, store_chunks
 
 
 @asynccontextmanager
-async def running_api(make_app: MakeApp, model: BaseChatModel) -> AsyncIterator[str]:
+async def running_api(
+    make_app: MakeApp,
+    model: BaseChatModel,
+    *,
+    rewrite_model: BaseChatModel | None = None,
+    path: str = "/api/chat",
+) -> AsyncIterator[str]:
     async def indexer(context: AppContext) -> None:
         store_chunks(context, {"devolucao": 0.8})
         context.readiness.mark_ready()
 
-    app = make_app(providers=make_providers(chat_model=model), indexer=indexer)
+    app = make_app(
+        providers=make_providers(chat_model=model, rewrite_model=rewrite_model), indexer=indexer
+    )
     listener = socket.create_server(("127.0.0.1", 0))
     config = uvicorn.Config(app, log_level="warning", log_config=None)
     server = uvicorn.Server(config)
     serving = asyncio.create_task(server.serve(sockets=[listener]))
     try:
-        yield f"http://127.0.0.1:{listener.getsockname()[1]}/api/chat"
+        yield f"http://127.0.0.1:{listener.getsockname()[1]}{path}"
     finally:
         server.should_exit = True
         await serving
@@ -115,6 +123,33 @@ async def test_client_disconnect_closes_the_ollama_connection(
                 assert not ollama.closed.is_set()
 
             await within_timeout(ollama.closed.wait())
+
+
+@pytest.mark.parametrize("path", ["/api/chat", "/api/dev/search"])
+async def test_client_disconnect_during_the_rewrite_cancels_it(
+    make_app: MakeApp, caplog: pytest.LogCaptureFixture, path: str
+) -> None:
+    """A resposta ainda não começou, e o FastAPI não avisa a rota sozinho."""
+    caplog.set_level(logging.INFO, "support_api")
+    body = {"message": "e se for presente?", "history": [{"role": "user", "content": QUESTION}]}
+    model = FakeChatModel()
+    rewrite_model = FakeChatModel(ChatScript(("a",), first_delay=60))
+    async with (
+        running_api(make_app, model, rewrite_model=rewrite_model, path=path) as url,
+        httpx.AsyncClient(trust_env=False) as client,
+    ):
+        sending = asyncio.create_task(client.post(url, json=body))
+        await wait_until(lambda: bool(rewrite_model.calls))
+        sending.cancel()
+
+        await wait_until(lambda: rewrite_model.calls[0].outcome != "running")
+        await wait_until(lambda: bool(caplog.records))
+
+    assert rewrite_model.calls[0].outcome == "cancelled"
+    assert model.calls == []
+    assert [(r.levelno, r.getMessage()) for r in caplog.records if r.name != "httpx"] == [
+        (logging.INFO, "O cliente desconectou antes da resposta")
+    ]
 
 
 async def test_closing_while_an_event_is_being_sent_closes_the_model(

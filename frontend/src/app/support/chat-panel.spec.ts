@@ -151,6 +151,22 @@ describe('ChatPanel', () => {
     expect(contact()).toBeNull();
   });
 
+  it('should show the contact with each refusal of the same conversation', async () => {
+    await emit(await ask('Primeira'), delta(REFUSAL), noContext);
+    await emit(await ask('Segunda'), delta(REFUSAL), noContext);
+
+    const answers = [...element.querySelectorAll('.answer')];
+    expect(answers.map((answer) => answer.querySelectorAll('.contact').length)).toEqual([1, 1]);
+    expect(status()).toContain(CONTACT_EMAIL);
+  });
+
+  it('should not show the contact with an answer that has no sources', async () => {
+    await emit(await ask('Oi'), delta('7 dias.'), answered());
+
+    expect(contact()).toBeNull();
+    expect(status()).toBe('Resposta: 7 dias.');
+  });
+
   it('should not send the contact in the history', async () => {
     await emit(await ask('Cadê o meu pedido?'), delta(REFUSAL), noContext);
 

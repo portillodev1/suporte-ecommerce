@@ -33,7 +33,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | Recusa feita pela LLM | Frase fixa, detectada pelo servidor, vira `no_context` | Torna a recusa mensurável no eval | n (AD-007) |
 | Pergunta de acompanhamento | Uma chamada extra à LLM reescreve a pergunta quando há histórico | É o que a T9 pede | n |
 | Limites numéricos | Os da tabela de configuração do design | Cabem em contexto de 8192 tokens com folga | n |
-| Nota mínima | 0,45 provisório até a T8 | Sondagem local separou dentro (0,52 ou mais) de fora (0,38 ou menos), com só 3 trechos | n |
+| Nota mínima | 0,43 | Calibrada na T8 com o eval; o 0,45 inicial vinha de uma sondagem com 3 trechos | n (AD-018) |
 
 **Open questions:** none. Tudo foi resolvido ou registrado acima.
 
@@ -286,7 +286,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | UI-08 | Tela | T7 | Verified |
 | UI-09 | Tela | T7 | Verified |
 | UI-10 | Tela | T7 | Verified |
-| UI-11 | Tela | T7 | Verified |
+| UI-11 | Tela | T7 | Not Proven (só conferência manual) |
 | UI-12 | Tela | T7 | Verified |
 | EVAL-01 | Avaliação | T8 | Verified |
 | EVAL-02 | Avaliação | T8 | Verified |
@@ -300,13 +300,13 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | CONV-04 | Acompanhamento | T9 | Not Met (E23) |
 | OPS-01 | Automação | T1 | Verified |
 | OPS-02 | Automação | T2 | Verified |
-| OPS-03 | Automação | T2 | Verified |
+| OPS-03 | Automação | T2 | Implementing |
 | OPS-04 | Automação | T2 | Verified |
-| OPS-05 | Automação | T2 | Implementing |
-| OPS-06 | Automação | T10 | Verified |
+| OPS-05 | Automação | T2 | Not Met (ruleset não exige o CI) |
+| OPS-06 | Automação | T10 | Not Proven (clone limpo não refeito na a0e61ef) |
 | OPS-07 | Automação | T2 | Verified |
-| KB-07 | Base e FAQ | T12 | Implementing |
-| KB-08 | Base e FAQ | T15 | In Tasks |
+| KB-07 | Base e FAQ | T12 | Not Met (E45) |
+| KB-08 | Base e FAQ | T15 | Verified |
 | KB-09 | Base e FAQ | T16 | In Tasks |
 | KB-10 | Base e FAQ | T16 | In Tasks |
 | KB-11 | Base e FAQ | T16 | In Tasks |
@@ -315,6 +315,11 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | EVAL-07 | Avaliação | T12 | Verified |
 
 **Coverage:** 81 total, 81 mapeados para tarefas, 0 sem tarefa.
+
+Situação conferida pelo verificador na `a0e61ef`: [validation.md](validation.md), veredito FAIL, 71 de 78 com prova.
+
+- **OPS-03:** na `a0e61ef`, o script só aceitava T1 a T10. A T17 passou a ler as tarefas dos `tasks.md`; falta o verificador conferir.
+- **SEC-01:** medida em 6 perguntas do eval (E31 a E35 e E40). As regras do prompt ainda não têm teste: é a T18, em [provas-que-faltam](../provas-que-faltam/spec.md).
 
 ---
 

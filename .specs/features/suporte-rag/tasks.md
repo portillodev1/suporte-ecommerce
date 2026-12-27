@@ -172,7 +172,7 @@ A T11 depende também da fase 3, e a T12 e a T14 da T9, na fase 4.
 
 **Tests**: smoke (`bash -n`, `--dry-run`, id inválido)
 **Gate**: build
-**Status**: Na `main` (PR #3). Falta exigir os checks no ruleset, o que espera o dono
+**Status**: Na `main` (PR #3). Falta exigir os checks no ruleset, o que espera o dono (OPS-05). A lista fixa de tarefas do `run-agent.sh` saiu na T17 (OPS-03)
 
 ---
 
@@ -313,7 +313,7 @@ A T11 depende também da fase 3, e a T12 e a T14 da T9, na fase 4.
 
 **Tests**: unit (componentes, API e leitor SSE)
 **Gate**: quick
-**Status**: Na `main` (PR #14, com os mesmos commits do PR #10)
+**Status**: Na `main` (PR #14, com os mesmos commits do PR #10). A UI-11 só tem conferência manual; o teste é a T18
 
 ---
 
@@ -394,7 +394,7 @@ A T11 depende também da fase 3, e a T12 e a T14 da T9, na fase 4.
 
 **Tests**: e2e (clone limpo, manual)
 **Gate**: build
-**Status**: Na `main` (PR #12, que recebeu o PR #13)
+**Status**: Na `main` (PR #12, que recebeu o PR #13). O clone limpo foi conferido em `bc5cb35`, não na versão final (OPS-06)
 
 ---
 

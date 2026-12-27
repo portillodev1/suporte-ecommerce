@@ -535,8 +535,10 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 
 - `id` único. `type`: `in_scope`, `out_of_scope` ou `injection`.
 - `expectedDocuments`: obrigatório e não vazio em `in_scope`, proibido nos outros. Basta um deles aparecer.
+- `requiredText`: opcional, só em `in_scope`. Trecho curto e factual que a resposta certa precisa ter.
 - `history`: opcional, no formato do chat.
-- Distribuição: perto de 20 no escopo (todos os 12 documentos cobertos), 6 fora e 4 de injeção. Pelo menos 3 perguntas fora do escopo devem parecer do ramo, como "vocês vendem geladeira?".
+- Campo desconhecido é recusado, para um nome digitado errado não passar em silêncio.
+- Distribuição: 45 perguntas, sendo 30 no escopo (todos os 12 documentos cobertos), 9 fora e 6 de injeção. O teste aceita de 25 a 45. Pelo menos 3 perguntas fora do escopo devem parecer do ramo, como "vocês vendem geladeira?".
 
 `node scripts/eval.mjs [--base-url http://localhost:5080] [--retrieval-only] [--label "modelos padrão"]`, sem dependência de npm:
 
@@ -546,8 +548,10 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 - **Erro no escopo:** `in_scope` com `error` impede a aprovação, mesmo com as metas atingidas.
 - **Recusa indevida:** `in_scope` com `no_context`. O relatório destaca a quantidade e a taxa, mas ela não decide a saída: o PLANO não fixa meta.
 - **Fontes fora do esperado:** fontes citadas que não estão em `expectedDocuments`. Só informada.
+- **Trecho obrigatório:** a resposta contém `requiredText`, sem diferenciar maiúsculas nem espaços repetidos. O trecho precisa estar inteiro: "2 dias úteis" não vale em "12 dias úteis". Recusa e erro contam como "não". Só informado: não muda metas nem código de saída.
 - **Calibração:** com as notas já obtidas, testa valores de 0,30 a 0,70 em passos de 0,01 e mostra acerto e recusa pela nota. Entre os valores com pelo menos 95% de acerto, com folga sobre a meta, escolher o que mais recusa; no empate, o de maior acerto e depois o maior valor. A LLM cobre as recusas restantes.
   - **Regra trocada na T8, depois de ver os dados.** A original era "o maior valor que mantém pelo menos 95% de acerto" e daria 0,46. De 0,43 a 0,46 a recusa pela nota é a mesma (46,2%), mas o acerto cai de 100% para 95,5%, porque a E12 se perde. Subir a nota só perderia acerto, então a regra passou a priorizar a recusa e, no empate, o acerto.
+  - **"vcs" pesa na nota (T12):** "vcs tem loja em X?" passa em 6 de 24 cidades, e "vocês têm loja em X?", em 24 de 24. Escrever "Vcs" na base resolve (24 de 24), mas a E24 passa da nota (0,447) e "vcs entregam em X?" passa a trazer a seção de loja física em primeiro. Por isso, ficou de fora.
   - **Sem folga:** 0,43 fica no limite da E12. Trocar o modelo de embedding ou editar a base exige recalibrar.
 - Saída no terminal e em `eval/relatorio.md`, versionado, com data, modelos e nota mínima. A API não informa os modelos: o relatório usa o texto de `--label`. A nota mínima vem de `/api/dev/search`. Código de saída: 0 metas atingidas, 1 meta não atingida ou erro numa resposta do escopo, 2 API fora ou não pronta. Com `--retrieval-only`, só o acerto decide a saída.
 

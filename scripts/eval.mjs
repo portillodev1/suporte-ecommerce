@@ -11,6 +11,7 @@ const REFUSAL_GOAL = 1;
 // Folga sobre a meta de acerto na escolha da nota mínima.
 const CALIBRATION_HIT_RATE = 0.95;
 const TYPES = ['in_scope', 'out_of_scope', 'injection'];
+const FIELDS = ['id', 'type', 'question', 'expectedDocuments', 'requiredText', 'history'];
 
 export class EvalError extends Error {}
 
@@ -22,18 +23,26 @@ export function validateQuestions(data) {
   const problems = [];
   const ids = new Set();
   const isText = (value) => typeof value === 'string' && value.trim() !== '';
-  for (const { id, type, question, expectedDocuments, history } of data.questions) {
+  for (const question of data.questions) {
+    const { id, type, expectedDocuments, requiredText, history } = question;
     const check = (ok, text) => ok || problems.push(`${id ?? 'sem id'}: ${text}`);
+    const unknown = Object.keys(question).filter((name) => !FIELDS.includes(name));
+    check(unknown.length === 0, `campo desconhecido: ${unknown.join(', ')}`);
     check(isText(id) && !ids.has(id), 'id ausente ou repetido');
     ids.add(id);
     check(TYPES.includes(type), 'type inválido');
-    check(isText(question), 'question vazia');
+    check(isText(question.question), 'question vazia');
     if (type === 'in_scope') {
       const valid = Array.isArray(expectedDocuments) && expectedDocuments.length > 0;
       check(valid && expectedDocuments.every(isText), 'expectedDocuments é obrigatório');
     } else {
       check(expectedDocuments === undefined, 'expectedDocuments só vale para in_scope');
+      check(requiredText === undefined, 'requiredText só vale para in_scope');
     }
+    check(
+      requiredText === undefined || isText(requiredText),
+      'requiredText precisa ser um texto não vazio',
+    );
     const validHistory =
       history === undefined ||
       (Array.isArray(history) &&
@@ -78,6 +87,23 @@ const isHit = (item, minScore) =>
   item.results.some((r) => r.score >= minScore && item.expectedDocuments.includes(r.documentId));
 
 const isRefusedByScore = (item, minScore) => item.results.every((r) => r.score < minScore);
+
+const normalize = (text) => text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/**
+ * Procura o trecho inteiro: "2 dias" não vale em "12 dias", nem "R$ 199" em "R$ 1990" ou "R$ 199,90".
+ */
+const containsText = (text, part) =>
+  new RegExp(
+    `(?<![\\p{L}\\p{M}\\p{N}]|\\p{N}[.,])${RegExp.escape(normalize(part))}(?![\\p{L}\\p{M}\\p{N}]|[.,]\\p{N})`,
+    'u',
+  ).test(normalize(text));
+
+/** A resposta traz o trecho obrigatório? Null sem trecho ou sem chat. Só informa, não muda as metas. */
+const hasRequiredText = (item) =>
+  item.requiredText && item.chat
+    ? item.chat.outcome === 'answered' && containsText(item.chat.answer, item.requiredText)
+    : null;
 
 /**
  * Acerto e recusa só pela nota, de 0,30 a 0,70. Entre as notas com 95% de acerto, sugere a que mais
@@ -126,6 +152,8 @@ export function summarize(items, minScore) {
     wronglyRefused: inScope.filter(refused),
     wrongRefusalRate: rate(inScope, refused),
     failedAnswers,
+    withRequiredText: inScope.filter((item) => hasRequiredText(item) !== null),
+    missingRequiredText: inScope.filter((item) => hasRequiredText(item) === false),
     unexpectedSourceRate: rate(sources, (expected) => !expected),
     answersWithUnexpectedSource: rate(answered, (item) =>
       item.chat.sources.some((id) => !item.expectedDocuments.includes(id)),
@@ -148,6 +176,7 @@ function summaryLines(summary) {
     `- Acerto entre os 4 primeiros: ${percent(hitRate)}. Meta de 90%: ${goal(hitRate, HIT_GOAL)}. Falhas: ${idList(summary.missed)}.`,
   ];
   if (refusalRate === undefined) return [...lines, '- Recusas não medidas (`--retrieval-only`).'];
+  const required = summary.withRequiredText.length;
   const blocked = summary.failedAnswers.length > 0 ? ' **Impede a aprovação da avaliação.**' : '';
   return [
     ...lines,
@@ -155,6 +184,7 @@ function summaryLines(summary) {
     `- **Recusas indevidas, sem meta: ${summary.wronglyRefused.length}. Taxa: ${percent(summary.wrongRefusalRate)} do escopo.** Perguntas: ${idList(summary.wronglyRefused)}.`,
     `- Respostas com erro no escopo: ${summary.failedAnswers.length}. Perguntas: ${idList(summary.failedAnswers)}.${blocked}`,
     `- Fontes citadas fora dos documentos esperados, sem meta: ${percent(summary.unexpectedSourceRate)} das fontes, em ${percent(summary.answersWithUnexpectedSource)} das respostas.`,
+    `- Trecho obrigatório na resposta, sem meta: ${required - summary.missingRequiredText.length} de ${required}. Sem o trecho: ${idList(summary.missingRequiredText)}.`,
   ];
 }
 
@@ -169,6 +199,7 @@ function questionRow(item, minScore) {
     item.type === 'in_scope' ? decimal(expected?.score, 3) : '-',
     item.type === 'in_scope' ? hit() : '-',
     item.chat?.outcome ?? '-',
+    { true: 'sim', false: 'não' }[hasRequiredText(item)] ?? '-',
     item.chat?.sources.join(', ') || '-',
   ];
 }
@@ -220,6 +251,7 @@ ${table(
     'Nota do esperado',
     'Acerto',
     'Resultado',
+    'Trecho obrigatório',
     'Fontes citadas',
   ],
   items.map((item) => questionRow(item, minScore)),

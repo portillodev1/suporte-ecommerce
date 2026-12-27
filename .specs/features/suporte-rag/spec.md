@@ -162,7 +162,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 
 **Acceptance Criteria**:
 
-1. **EVAL-01** WHEN o arquivo `eval/perguntas.json` é lido THEN ele SHALL ter cerca de 30 perguntas, dos tipos `in_scope`, `out_of_scope` e `injection`.
+1. **EVAL-01** WHEN o arquivo `eval/perguntas.json` é lido THEN ele SHALL ter de 25 a 45 perguntas (45 desde a T12), dos tipos `in_scope`, `out_of_scope` e `injection`.
 2. **EVAL-02** WHEN o script roda THEN ele SHALL gerar um relatório com acerto entre os 4 primeiros, recusas corretas, recusas indevidas e notas por pergunta.
 3. **EVAL-03** WHEN a nota mínima é escolhida THEN o relatório SHALL mostrar a comparação de valores que justifica a escolha.
 4. **EVAL-04** WHEN o eval roda com a nota calibrada THEN o acerto no escopo SHALL ser de pelo menos 90%.
@@ -300,10 +300,10 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | OPS-05 | Automação | T2 | Implementing |
 | OPS-06 | Automação | T10 | Verified |
 | OPS-07 | Automação | T2 | Verified |
-| KB-07 | Base e FAQ | T12 | In Tasks |
-| UI-13 | Tela | T11 | In Tasks |
-| UI-14 | Tela | T11 | In Tasks |
-| EVAL-07 | Avaliação | T12 | In Tasks |
+| KB-07 | Base e FAQ | T12 | Implementing |
+| UI-13 | Tela | T11 | Verified |
+| UI-14 | Tela | T11 | Verified |
+| EVAL-07 | Avaliação | T12 | Verified |
 
 **Coverage:** 77 total, 77 mapeados para tarefas, 0 sem tarefa.
 

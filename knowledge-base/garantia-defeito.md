@@ -30,6 +30,12 @@ A loja resolve o problema em até 30 dias corridos após a sua solicitação. Se
 - Desistiu da compra: peça a devolução em até 7 dias corridos após o recebimento.
 - Quer outro tamanho ou outra cor: peça a troca em até 30 dias corridos após o recebimento.
 
+## Produto que chegou quebrado
+
+Se o eletrodoméstico, o copo ou qualquer outro produto chegou todo quebrado, rachado ou amassado, fale com o atendimento. Escreva para atendimento@lojaexemplo.example ou chame no chat com atendentes humanos. Informe o número do pedido, conte o que aconteceu e, se puder, mande fotos.
+
+A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete.
+
 ## Perguntas frequentes
 
 ### Meu produto veio com defeito. O que faço?

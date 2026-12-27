@@ -23,6 +23,10 @@ No domingo, não há atendimento por chat. Fora do horário, mande um e-mail.
 
 A Loja Exemplo não atende por telefone e não tem loja física. A loja é só on-line, e o contato é por e-mail ou pelo chat com atendentes humanos.
 
+## Loja física na sua cidade
+
+Vocês têm loja física na minha cidade? Não. A Loja Exemplo não tem loja em nenhuma cidade, capital ou interior, nem um lugar para ver ou experimentar os produtos antes da compra. As vendas são só on-line.
+
 ## O que informar no contato
 
 Para agilizar, informe o número do pedido e conte o que aconteceu. Se o produto tem defeito, mande também fotos.

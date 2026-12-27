@@ -90,11 +90,12 @@ export class ChatPanel {
     });
     afterRenderEffect(() => {
       // O campo cresce com o rascunho e encolhe a conversa: também precisa acompanhar o fim.
-      this.exchanges();
+      const started = this.exchanges().length > 0;
       this.draft();
       // A pessoa pode ter subido e o evento de rolagem ainda não ter chegado.
       this.trackScroll();
-      if (this.followsEnd) {
+      // Antes da primeira pergunta fica no topo: em tela baixa, o fim cortaria a saudação.
+      if (started && this.followsEnd) {
         const log = this.log().nativeElement;
         log.scrollTop = log.scrollHeight;
         this.lastScrollTop = log.scrollTop;

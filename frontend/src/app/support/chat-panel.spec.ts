@@ -194,6 +194,17 @@ describe('ChatPanel', () => {
     expect(element.textContent).not.toMatch(/atendentes? humanos?|\d+h\b/i);
   });
 
+  it('should not scroll the conversation on opening', async () => {
+    const scrollTop = vi.spyOn(Element.prototype, 'scrollTop', 'set');
+
+    const opened = TestBed.createComponent(ChatPanel);
+    await opened.whenStable();
+
+    expect(scrollTop).not.toHaveBeenCalled();
+    scrollTop.mockRestore();
+    opened.destroy();
+  });
+
   it('should show the waiting state and block a new message until the answer ends', async () => {
     const call = await ask('Qual é o prazo?');
 
@@ -547,6 +558,14 @@ describe('ChatPanel', () => {
       height += pixels;
       await emit(call, delta('mais texto '));
     }
+
+    it('should stay at the top until the first question', async () => {
+      await type('um\ndois\ntrês');
+      expect(log().scrollTop).toBe(0);
+
+      await ask('Oi');
+      expect(distance()).toBe(0);
+    });
 
     it('should keep the end in view while the answer grows', async () => {
       const call = await ask('Oi');

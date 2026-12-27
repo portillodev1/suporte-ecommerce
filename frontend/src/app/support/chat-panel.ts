@@ -17,6 +17,7 @@ import {
   UNAVAILABLE_MESSAGE,
 } from '../core/support-api';
 import { ChatMessage, Source } from '../core/support-types';
+import { CONTACT_EMAIL, CONTACT_REPLY_TIME } from './contact';
 
 const MAX_MESSAGE_LENGTH = 1000;
 /**
@@ -34,6 +35,8 @@ interface Exchange {
   answer: string;
   status: 'waiting' | 'streaming' | 'done' | 'stopped' | 'error';
   sources: Source[];
+  /** O resultado foi `no_context`: a tela mostra o contato junto da recusa. */
+  refused: boolean;
   errorMessage: string;
 }
 
@@ -56,6 +59,8 @@ export class ChatPanel {
   private lastScrollTop = 0;
   private pressedSend = false;
 
+  protected readonly contactEmail = CONTACT_EMAIL;
+  protected readonly contactReplyTime = CONTACT_REPLY_TIME;
   protected readonly maxLength = MAX_MESSAGE_LENGTH;
   protected readonly exchanges = signal<Exchange[]>([]);
   protected readonly draft = signal('');
@@ -85,11 +90,12 @@ export class ChatPanel {
     });
     afterRenderEffect(() => {
       // O campo cresce com o rascunho e encolhe a conversa: também precisa acompanhar o fim.
-      this.exchanges();
+      const started = this.exchanges().length > 0;
       this.draft();
       // A pessoa pode ter subido e o evento de rolagem ainda não ter chegado.
       this.trackScroll();
-      if (this.followsEnd) {
+      // Antes da primeira pergunta fica no topo: em tela baixa, o fim cortaria a saudação.
+      if (started && this.followsEnd) {
         const log = this.log().nativeElement;
         log.scrollTop = log.scrollHeight;
         this.lastScrollTop = log.scrollTop;
@@ -201,11 +207,13 @@ export class ChatPanel {
           this.fail(id, INCOMPLETE_MESSAGE);
         } else {
           const { sources } = event;
+          const refused = event.outcome === 'no_context';
           const titles = sources.map((source) => source.title).join(', ');
+          const contact = `Escreva para ${CONTACT_EMAIL}. A resposta chega em ${CONTACT_REPLY_TIME}.`;
           this.finish(
             id,
-            { status: 'done', sources },
-            `Resposta: ${answer}${titles ? ` Fontes: ${titles}.` : ''}`,
+            { status: 'done', sources, refused },
+            `Resposta: ${answer}${titles ? ` Fontes: ${titles}.` : ''}${refused ? ` ${contact}` : ''}`,
           );
         }
       }
@@ -247,5 +255,13 @@ export class ChatPanel {
 }
 
 function newExchange(id: number, question: string): Exchange {
-  return { id, question, answer: '', status: 'waiting', sources: [], errorMessage: '' };
+  return {
+    id,
+    question,
+    answer: '',
+    status: 'waiting',
+    sources: [],
+    refused: false,
+    errorMessage: '',
+  };
 }

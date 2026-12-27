@@ -24,6 +24,7 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro.
 - **AD-019** A meta de recusa de 100% não foi mudada nem a pergunta que falha (E23, cartão de débito). A T8 usou as 3 tentativas do AGENTS.md, e o próximo passo é decisão do dono.
 - **AD-020** Só a busca usa a pergunta reescrita. A LLM de resposta recebe a pergunta original e o histórico.
 - **AD-021** Depois do merge dos PRs 2 a 6, as branches T2 a T5 foram reescritas no GitHub. Nada mais é enviado a elas. Correção de tarefa que já está na `main` ganha branch e PR próprios.
+- **AD-022** O dono aprovou a lista de `docs/melhorias.md` em 2026-12-27. Só começam os itens que não dependem de outra decisão: M1, M2a, M7 e M8.
 
 ## Handoff
 - **Feature**: `.specs/features/suporte-rag/` (spec, design com contratos, tasks).

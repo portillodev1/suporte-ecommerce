@@ -198,6 +198,7 @@ class AppContext:
 - `core/support-api.ts`: `getFaq()` e `chat(request, signal): AsyncGenerator<ChatEvent>`, com `fetch` e `ReadableStream`. `EventSource` não serve: só faz GET.
 - `core/sse-parser.ts`: função pura. Aceita evento partido entre blocos, `\r\n`, comentário `: ping`, várias linhas `data:` e caractere UTF-8 partido (usar `TextDecoder` com `stream: true`).
 - `support/support-page.ts`, `support/faq-list.ts`, `support/chat-panel.ts`: componentes standalone com signals.
+- `support/contact.ts` (T11): e-mail e prazo de resposta, mostrados na recusa (`no_context`); a abertura do chat mostra só o e-mail. São cópia de `canais-horarios.md`, e `scripts/contact.test.mjs` falha se divergirem. O contato é só da tela: não entra no histórico enviado à API.
 - `proxy.conf.json`: `/api` e `/health` para `http://localhost:5080`. Sem CORS na API.
 - Texto da LLM só por interpolação. Proibido `innerHTML`.
 
@@ -287,7 +288,7 @@ Cada evento tem `event:` e uma linha `data:` com JSON. Não há `id:` nem recone
 - `sources` segue a ordem da maior nota, sem repetir `documentId`.
 - `error.code`: `llm_failed` ou `llm_timeout`. Mensagem de `llm_timeout`: `A resposta demorou demais. Tente de novo.`
 - `delta` com texto vazio não é enviado.
-- Um `delta` com a recusa pode chegar antes do `done` com `no_context`; o front mantém o texto e não mostra fontes.
+- Um `delta` com a recusa pode chegar antes do `done` com `no_context`; o front mantém o texto, não mostra fontes e acrescenta o contato.
 
 Exemplo completo:
 

@@ -75,6 +75,16 @@ header strong {
   font-weight: 600;
 }
 
+.email {
+  color: var(--brand);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.contact {
+  margin-top: 0.75rem;
+}
+
 .hint {
   color: var(--ink-soft);
 }

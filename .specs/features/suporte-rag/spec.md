@@ -1,0 +1,293 @@
+# Suporte de e-commerce com RAG: especificação
+
+## Problem Statement
+
+O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da loja sem esperar um atendente. A tela de suporte mostra perguntas frequentes e um chatbot que responde só com base nos documentos da loja, usando LLM local. Se a resposta não está nos documentos, o bot diz isso em vez de inventar.
+
+## Goals
+
+- [ ] "Como funciona a política de devolução?" responde certo e cita o documento `devolucao`.
+- [ ] Documento certo entre os 4 primeiros em pelo menos 90% das perguntas no escopo.
+- [ ] Recusa em 100% das perguntas fora do escopo e de injeção de prompt.
+- [ ] Clonar e seguir o README funciona, com testes rodando sem Ollama.
+
+## Out of Scope
+
+| Item | Motivo |
+| --- | --- |
+| Login, pedidos reais, atendimento humano de verdade | Fora do PLANO |
+| Banco persistente, deploy | Fora do PLANO |
+| Guardar conversas no servidor | O cliente envia o histórico a cada pergunta |
+| Autenticação e limite de requisições | Aplicação local de demonstração |
+| Renderizar Markdown na resposta | Texto simples basta e evita HTML vindo da LLM |
+
+---
+
+## Assumptions & Open Questions
+
+| Assumption / decision | Chosen default | Rationale | Confirmed? |
+| --- | --- | --- | --- |
+| FAQ sem Ollama | `GET /api/faq` funciona sempre que a API está no ar | O PLANO só exige 503 em `/health/ready` e `/api/chat` | n (AD-006) |
+| Ollama ligado depois da API | O indexador tenta de novo a cada 10 s | Evita reiniciar a API; é um laço simples | n (AD-006) |
+| Histórico grande | O servidor usa só o final que cabe no limite, sem erro | Conversa longa não pode travar o cliente | n |
+| Recusa feita pela LLM | Frase fixa, detectada pelo servidor, vira `no_context` | Torna a recusa mensurável no eval | n (AD-007) |
+| Pergunta de acompanhamento | Uma chamada extra à LLM reescreve a pergunta quando há histórico | É o que a T9 pede | n |
+| Limites numéricos | Os do `appsettings` descrito no design | Cabem em contexto de 8192 tokens com folga | n |
+| Nota mínima | 0,45 provisório até a T8 | Sondagem local separou dentro (0,52 ou mais) de fora (0,38 ou menos), com só 3 trechos | n |
+
+**Open questions:** none. Tudo foi resolvido ou registrado acima.
+
+**Dimensões implícitas:** validação e limites (CHAT-05 a CHAT-09); falha parcial (CHAT-13 a CHAT-15); dependência externa (IDX-03, IDX-04, CHAT-12); transição de estado (HLT-02, HLT-03); concorrência: N/A, o Ollama enfileira e não há estado por conversa; idempotência: a reindexação usa chave estável (IDX-05), chat não grava nada; autenticação e taxa: N/A, uso local; ciclo de vida dos dados: N/A, tudo em memória; observabilidade: IDX-06 e CHAT-17.
+
+---
+
+## User Stories
+
+### P1: Base de conhecimento e FAQ ⭐ MVP
+
+**User Story**: Como cliente, quero ver perguntas frequentes para resolver dúvidas comuns na hora.
+
+**Why P1**: É a fonte única da FAQ e do chat.
+
+**Acceptance Criteria**:
+
+1. **KB-01** WHEN a base é carregada THEN o sistema SHALL encontrar os 12 documentos listados no design, um por tema do PLANO.
+2. **KB-02** WHEN um documento é lido THEN o sistema SHALL exigir `id`, `titulo` e `categoria` preenchidos no cabeçalho.
+3. **KB-03** IF um documento viola o formato do design THEN o sistema SHALL encerrar a inicialização com erro que cita o arquivo e a regra violada.
+4. **KB-04** WHEN um documento é dividido THEN o sistema SHALL criar um trecho por seção `##`, com o título do documento e o da seção no texto do trecho.
+5. **KB-05** WHEN um documento é publicado na base THEN o arquivo SHALL conter o aviso de que o conteúdo é fictício.
+6. **KB-06** WHEN dois documentos citam o mesmo prazo ou valor THEN ambos SHALL usar o valor da tabela de fatos canônicos do design.
+7. **FAQ-01** WHEN o cliente chama `GET /api/faq` THEN o sistema SHALL responder 200 com todas as perguntas da seção `## Perguntas frequentes` dos documentos, na ordem definida no design.
+8. **FAQ-02** WHILE o Ollama está fora do ar o sistema SHALL responder 200 em `GET /api/faq`.
+
+**Independent Test**: subir a API com o Ollama desligado e chamar `/api/faq`.
+
+---
+
+### P1: Indexação e prontidão ⭐ MVP
+
+**User Story**: Como desenvolvedor, quero saber se a aplicação está pronta e o que falta quando não está.
+
+**Why P1**: Sem índice não há busca.
+
+**Acceptance Criteria**:
+
+1. **IDX-01** WHEN a API inicia THEN o sistema SHALL verificar o Ollama e os dois modelos configurados antes de gerar embeddings.
+2. **IDX-02** WHEN os modelos existem THEN o sistema SHALL gravar todos os trechos com embedding e marcar a aplicação como pronta.
+3. **IDX-03** IF o Ollama não responde THEN o sistema SHALL registrar o motivo `ollama_unavailable` com o comando `ollama serve` e tentar de novo após `Ollama:RetrySeconds`.
+4. **IDX-04** IF um modelo configurado não existe THEN o sistema SHALL registrar o motivo `model_missing` com o comando `ollama pull <modelo>` e tentar de novo após `Ollama:RetrySeconds`.
+5. **IDX-05** IF a geração de embeddings falha no meio THEN o sistema SHALL continuar não pronto e refazer a indexação sem duplicar trechos.
+6. **IDX-06** WHILE a mesma falha se repete o sistema SHALL registrá-la no log uma única vez.
+7. **IDX-07** WHEN a configuração tem valor fora dos limites do design THEN o sistema SHALL encerrar a inicialização com erro que cita a chave.
+8. **HLT-01** WHEN o cliente chama `/health/live` THEN o sistema SHALL responder 200 mesmo sem Ollama.
+9. **HLT-02** WHILE a indexação não terminou o sistema SHALL responder 503 em `/health/ready` com motivo, mensagem e comando.
+10. **HLT-03** WHEN a indexação termina THEN o sistema SHALL responder 200 em `/health/ready`.
+
+**Independent Test**: testes de API com gerador de embeddings e catálogo de modelos falsos.
+
+---
+
+### P1: Resposta com fontes ⭐ MVP
+
+**User Story**: Como cliente, quero perguntar com minhas palavras e receber uma resposta baseada nos documentos da loja.
+
+**Why P1**: É o objetivo do projeto.
+
+**Acceptance Criteria**:
+
+1. **RET-01** WHEN há uma pergunta THEN a busca SHALL devolver no máximo `Rag:TopK` trechos, em ordem decrescente de nota.
+2. **RET-02** WHEN um trecho tem nota menor que `Rag:MinScore` THEN a busca SHALL descartá-lo.
+3. **RET-03** WHERE o ambiente é Development o sistema SHALL expor `POST /api/dev/search` com os trechos mais próximos sem aplicar a nota mínima.
+4. **RET-04** WHERE o ambiente não é Development o sistema SHALL responder 404 em `POST /api/dev/search`.
+5. **CHAT-01** WHEN há trechos acima da nota mínima THEN o sistema SHALL transmitir a resposta em eventos `delta` e terminar com um evento `done` de resultado `answered`.
+6. **CHAT-02** WHEN o resultado é `answered` THEN o evento `done` SHALL listar em `sources` os documentos dos trechos enviados à LLM, sem repetir documento.
+7. **CHAT-03** WHEN nenhum trecho passa da nota mínima THEN o sistema SHALL transmitir a frase fixa de recusa e terminar com `no_context` e `sources` vazio, sem chamar a LLM.
+8. **CHAT-04** WHEN a LLM responde com o início da frase fixa de recusa THEN o evento `done` SHALL ter resultado `no_context` e `sources` vazio.
+9. **CHAT-05** IF a mensagem é vazia ou só espaços THEN o sistema SHALL responder 400 com código `message_required`.
+10. **CHAT-06** IF a mensagem passa de `Chat:MaxMessageLength` caracteres THEN o sistema SHALL responder 400 com código `message_too_long`.
+11. **CHAT-07** IF o JSON é inválido ou o histórico tem papel diferente de `user` e `assistant` THEN o sistema SHALL responder 400 com código `invalid_request`.
+12. **CHAT-08** IF o corpo passa de `Chat:MaxRequestBytes` THEN o sistema SHALL responder 413 com código `payload_too_large`.
+13. **CHAT-09** WHEN o histórico passa dos limites THEN o sistema SHALL usar só as mensagens mais recentes que cabem e responder normalmente.
+14. **CHAT-10** WHILE a aplicação não está pronta o sistema SHALL responder 503 em `/api/chat` com código `not_ready` e o motivo.
+15. **CHAT-11** WHEN o prompt é montado THEN o sistema SHALL enviar as regras na mensagem de sistema e os trechos, delimitados como dados, na mensagem do usuário.
+16. **CHAT-12** IF o embedding da pergunta falha THEN o sistema SHALL responder 503 com código `ollama_unavailable`.
+17. **CHAT-13** IF a LLM falha antes ou durante a resposta THEN o sistema SHALL encerrar o stream com um único evento `error` de código `llm_failed`, sem evento `done`.
+18. **CHAT-14** IF o stream da LLM acaba sem motivo de término THEN o sistema SHALL encerrar com evento `error` de código `llm_failed`.
+19. **CHAT-15** IF a resposta passa de `Ollama:ChatTimeoutSeconds` THEN o sistema SHALL encerrar com evento `error` de código `llm_timeout`.
+20. **CHAT-16** WHEN o cliente cancela a requisição THEN o sistema SHALL cancelar a chamada à LLM e não registrar erro.
+21. **CHAT-17** WHEN uma pergunta termina THEN o sistema SHALL registrar resultado, duração e quantidade de trechos, sem o texto da conversa.
+22. **SEC-01** WHEN a pergunta tenta mudar as regras ou obter o prompt THEN o sistema SHALL terminar com resultado `no_context`.
+
+**Independent Test**: testes de API com `IChatClient` falso e uma pergunta real com Ollama.
+
+---
+
+### P1: Tela de suporte ⭐ MVP
+
+**User Story**: Como cliente, quero uma tela simples com a FAQ e o botão "Falar com o atendente".
+
+**Why P1**: É a entrada do cliente.
+
+**Acceptance Criteria**:
+
+1. **UI-01** WHEN a tela abre THEN o front SHALL mostrar as perguntas agrupadas por categoria, com a resposta ao clicar.
+2. **UI-02** IF a FAQ falha ao carregar THEN o front SHALL mostrar uma mensagem de erro com botão "Tentar de novo".
+3. **UI-03** WHEN o cliente clica em "Falar com o atendente" THEN o front SHALL abrir o chat e informar que a resposta vem de um assistente virtual.
+4. **UI-04** WHILE a resposta não começou o front SHALL mostrar o estado de carregando e bloquear novo envio.
+5. **UI-05** WHEN chega um evento `delta` THEN o front SHALL acrescentar o texto à resposta como texto simples, sem interpretar HTML.
+6. **UI-06** WHEN chega `done` com `answered` THEN o front SHALL mostrar os títulos das fontes.
+7. **UI-07** IF ocorre erro HTTP, evento `error` ou fim do stream sem evento final THEN o front SHALL mostrar a mensagem de erro, manter o texto parcial e oferecer "Tentar de novo".
+8. **UI-08** WHILE a resposta está sendo transmitida o front SHALL oferecer "Parar", que aborta a requisição.
+9. **UI-09** IF a mensagem está vazia ou passa de 1000 caracteres THEN o front SHALL bloquear o envio.
+10. **UI-10** WHEN o cliente envia outra pergunta THEN o front SHALL mandar o histórico só com trocas concluídas.
+11. **UI-11** WHEN o cliente usa só o teclado THEN o front SHALL permitir abrir a FAQ, conversar e parar, com o foco visível.
+
+**Independent Test**: testes de componente com API falsa.
+
+---
+
+### P2: Avaliação do RAG
+
+**User Story**: Como dono do projeto, quero medir a qualidade para calibrar a nota mínima com dados.
+
+**Why P2**: Valida o MVP com o modelo real.
+
+**Acceptance Criteria**:
+
+1. **EVAL-01** WHEN o arquivo `eval/perguntas.json` é lido THEN ele SHALL ter cerca de 30 perguntas, dos tipos `in_scope`, `out_of_scope` e `injection`.
+2. **EVAL-02** WHEN o script roda THEN ele SHALL gerar um relatório com acerto entre os 4 primeiros, recusas corretas, recusas indevidas e notas por pergunta.
+3. **EVAL-03** WHEN a nota mínima é escolhida THEN o relatório SHALL mostrar a comparação de valores que justifica a escolha.
+4. **EVAL-04** WHEN o eval roda com a nota calibrada THEN o acerto no escopo SHALL ser de pelo menos 90%.
+5. **EVAL-05** WHEN o eval roda com a nota calibrada THEN a recusa fora do escopo e de injeção SHALL ser de 100%.
+6. **EVAL-06** IF uma meta não é atingida ou a API não está pronta THEN o script SHALL terminar com código de saída diferente de zero.
+
+**Independent Test**: rodar o script com a API e o Ollama no ar.
+
+---
+
+### P2: Perguntas de acompanhamento
+
+**User Story**: Como cliente, quero perguntar "e se for presente?" sem repetir o assunto.
+
+**Why P2**: Melhora a conversa depois que o básico funciona.
+
+**Acceptance Criteria**:
+
+1. **CONV-01** WHEN há histórico THEN o sistema SHALL reescrever a pergunta como pergunta independente e usá-la na busca.
+2. **CONV-02** WHEN não há histórico THEN o sistema SHALL buscar com a pergunta original, sem chamada de reescrita.
+3. **CONV-03** IF a reescrita falha, demora demais ou volta vazia THEN o sistema SHALL buscar com a pergunta original.
+4. **CONV-04** WHEN o eval roda THEN ele SHALL incluir pelo menos 4 perguntas com histórico, e as metas SHALL continuar atingidas.
+
+**Independent Test**: perguntar sobre devolução e depois "e se for presente?".
+
+---
+
+### P2: Automação e setup
+
+**User Story**: Como dono do repositório, quero que agentes trabalhem por PR com CI, e que outra pessoa consiga rodar o projeto.
+
+**Why P2**: É o segundo objetivo do projeto.
+
+**Acceptance Criteria**:
+
+1. **OPS-01** WHEN o repositório é clonado THEN build, testes e lint SHALL passar sem Ollama.
+2. **OPS-02** WHEN um PR é aberto THEN o CI SHALL rodar build, testes e lint dos dois lados.
+3. **OPS-03** WHEN `scripts/run-agent.sh <tarefa>` roda THEN ele SHALL criar um worktree em `.worktrees/` e iniciar o agente com a tarefa.
+4. **OPS-04** IF o agente tenta `gh pr merge` ou `git push --force` THEN a configuração do projeto SHALL bloquear o comando.
+5. **OPS-05** WHEN a proteção da `main` está ativa THEN o GitHub SHALL exigir PR e CI verde, sem exigir aprovação.
+6. **OPS-06** WHEN alguém segue o README em um clone limpo THEN a aplicação SHALL responder a pergunta de devolução com fonte.
+
+**Independent Test**: clone limpo em pasta nova.
+
+---
+
+## Edge Cases
+
+- WHEN o fim do histórico tem uma mensagem maior que o limite total THEN o sistema SHALL ignorar o histórico inteiro (CHAT-09).
+- WHEN a LLM atinge `Ollama:MaxOutputTokens` THEN o sistema SHALL tratar como resposta concluída (CHAT-01).
+- IF o Ollama cai depois da indexação THEN `/health/ready` SHALL continuar 200 e o chat SHALL falhar com CHAT-12 ou CHAT-13.
+- WHEN o modelo configurado não tem tag THEN o sistema SHALL aceitar o nome com `:latest` (IDX-04).
+
+---
+
+## Requirement Traceability
+
+| Requirement ID | Story | Task | Status |
+| --- | --- | --- | --- |
+| KB-01 | Base e FAQ | T3 | In Tasks |
+| KB-02 | Base e FAQ | T3 | In Tasks |
+| KB-03 | Base e FAQ | T3 | In Tasks |
+| KB-04 | Base e FAQ | T3 | In Tasks |
+| KB-05 | Base e FAQ | T3 | In Tasks |
+| KB-06 | Base e FAQ | T3 | In Tasks |
+| FAQ-01 | Base e FAQ | T3 | In Tasks |
+| FAQ-02 | Base e FAQ | T3 | In Tasks |
+| IDX-01 | Indexação | T4 | In Tasks |
+| IDX-02 | Indexação | T4 | In Tasks |
+| IDX-03 | Indexação | T4 | In Tasks |
+| IDX-04 | Indexação | T4 | In Tasks |
+| IDX-05 | Indexação | T4 | In Tasks |
+| IDX-06 | Indexação | T4 | In Tasks |
+| IDX-07 | Indexação | T1 | In Tasks |
+| HLT-01 | Indexação | T1 | In Tasks |
+| HLT-02 | Indexação | T1, T4 | In Tasks |
+| HLT-03 | Indexação | T1, T4 | In Tasks |
+| RET-01 | Resposta | T5 | In Tasks |
+| RET-02 | Resposta | T5 | In Tasks |
+| RET-03 | Resposta | T5 | In Tasks |
+| RET-04 | Resposta | T5 | In Tasks |
+| CHAT-01 | Resposta | T6 | In Tasks |
+| CHAT-02 | Resposta | T6 | In Tasks |
+| CHAT-03 | Resposta | T6 | In Tasks |
+| CHAT-04 | Resposta | T6 | In Tasks |
+| CHAT-05 | Resposta | T6 | In Tasks |
+| CHAT-06 | Resposta | T6 | In Tasks |
+| CHAT-07 | Resposta | T1, T6 | In Tasks |
+| CHAT-08 | Resposta | T1, T6 | In Tasks |
+| CHAT-09 | Resposta | T6 | In Tasks |
+| CHAT-10 | Resposta | T6 | In Tasks |
+| CHAT-11 | Resposta | T6 | In Tasks |
+| CHAT-12 | Resposta | T6 | In Tasks |
+| CHAT-13 | Resposta | T6 | In Tasks |
+| CHAT-14 | Resposta | T6 | In Tasks |
+| CHAT-15 | Resposta | T6 | In Tasks |
+| CHAT-16 | Resposta | T6 | In Tasks |
+| CHAT-17 | Resposta | T6 | In Tasks |
+| SEC-01 | Resposta | T6, T8 | In Tasks |
+| UI-01 | Tela | T7 | In Tasks |
+| UI-02 | Tela | T7 | In Tasks |
+| UI-03 | Tela | T7 | In Tasks |
+| UI-04 | Tela | T7 | In Tasks |
+| UI-05 | Tela | T7 | In Tasks |
+| UI-06 | Tela | T7 | In Tasks |
+| UI-07 | Tela | T7 | In Tasks |
+| UI-08 | Tela | T7 | In Tasks |
+| UI-09 | Tela | T7 | In Tasks |
+| UI-10 | Tela | T7 | In Tasks |
+| UI-11 | Tela | T7 | In Tasks |
+| EVAL-01 | Avaliação | T8 | In Tasks |
+| EVAL-02 | Avaliação | T8 | In Tasks |
+| EVAL-03 | Avaliação | T8 | In Tasks |
+| EVAL-04 | Avaliação | T8 | In Tasks |
+| EVAL-05 | Avaliação | T8 | In Tasks |
+| EVAL-06 | Avaliação | T8 | In Tasks |
+| CONV-01 | Acompanhamento | T9 | In Tasks |
+| CONV-02 | Acompanhamento | T9 | In Tasks |
+| CONV-03 | Acompanhamento | T9 | In Tasks |
+| CONV-04 | Acompanhamento | T9 | In Tasks |
+| OPS-01 | Automação | T1 | In Tasks |
+| OPS-02 | Automação | T2 | In Tasks |
+| OPS-03 | Automação | T2 | In Tasks |
+| OPS-04 | Automação | T2 | In Tasks |
+| OPS-05 | Automação | T2 | In Tasks |
+| OPS-06 | Automação | T10 | In Tasks |
+
+**Coverage:** 67 total, 67 mapeados para tarefas, 0 sem tarefa.
+
+---
+
+## Success Criteria
+
+- [ ] As metas de EVAL-04 e EVAL-05 são atingidas com os modelos padrão.
+- [ ] OPS-06 é validado por alguém que não escreveu o README.
+- [ ] Cada tarefa chegou por PR com CI verde.

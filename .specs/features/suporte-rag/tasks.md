@@ -1,0 +1,408 @@
+# Suporte de e-commerce com RAG: tarefas
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implemente com a skill `tlc-spec-driven`: **ative pelo nome e siga o fluxo Execute e as Critical Rules.** Não procure os arquivos da skill por caminho. **Se a skill não ativar, pare e avise.**
+
+Neste projeto valem ainda:
+
+- AD-002 e AD-003: um PR por tarefa, PRs empilhados, quem implementa não valida.
+- Vários commits pequenos por tarefa são permitidos (AGENTS.md). O último marca a tarefa como feita aqui.
+- Cada dev lê só esta página, a sua tarefa, os critérios citados na spec e as seções citadas do design.
+
+**Design**: `.specs/features/suporte-rag/design.md`
+**Status**: Aprovado em modo autônomo (AD-001)
+
+---
+
+## Test Coverage Matrix
+
+> Gerada de AGENTS.md, PLANO.md e spec. O repositório ainda não tem testes. Diretrizes encontradas: `AGENTS.md` ("toda mudança de comportamento vem com teste") e `PLANO.md` (fakes, CI sem Ollama).
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+| --- | --- | --- | --- | --- |
+| Lógica do back-end | unit | Todos os ramos e critérios citados na tarefa | `backend/tests/Support.Tests/<Módulo>/` | `cd backend && dotnet test` |
+| Endpoints | integration | Sucesso, borda e erro de cada rota, com `WebApplicationFactory` e fakes | `backend/tests/Support.Tests/<Módulo>/` | `cd backend && dotnet test` |
+| Front-end | unit | Cada estado de tela e cada critério UI | `frontend/src/**/*.spec.ts` | `cd frontend && npm test -- --no-watch` |
+| Script de avaliação | unit | Contas, calibração e códigos de saída | `scripts/*.test.mjs` | `node --test scripts/` |
+| Automação | smoke | Sintaxe, simulação e entrada inválida | sem arquivo | `bash -n scripts/run-agent.sh` |
+| Documentação | e2e | Clone limpo | manual | roteiro do README |
+
+Nenhum teste automático pode exigir Ollama ou rede.
+
+## Gate Check Commands
+
+| Gate Level | When to Use | Command |
+| --- | --- | --- |
+| Quick | Tarefa de um lado só | Back-end: `cd backend && dotnet build && dotnet test && dotnet format --verify-no-changes`. Front-end: `cd frontend && npm test -- --no-watch && npm run lint && npm run build` |
+| Build | T1, T2, T10 e fim de fase | Os dois comandos do Quick, depois de `cd frontend && npm ci` |
+| Eval | T8 e T9 | Build, `node --test scripts/` e, com API e Ollama no ar, `node scripts/eval.mjs` |
+
+---
+
+## Execution Plan
+
+### Ondas para até 3 devs
+
+| Onda | Tarefas em paralelo | Por que não há conflito |
+| --- | --- | --- |
+| 1 | T1 | Cria a base comum |
+| 2 | T2, T3, T7 | `.github` e `scripts`; `knowledge-base` e módulo próprio; `frontend` |
+| 3 | T4, T5 (e T7, se ainda aberta) | Módulos e pastas de teste separados |
+| 4 | T6 | Precisa da busca e da indexação |
+| 5 | T8 | Usa a API completa. O `perguntas.json` pode ser escrito já na onda 3, só com a T3 pronta |
+| 6 | T9 | Altera `Retrieval/`, `Chat/` e `eval/` |
+| 7 | T10 | Junta tudo |
+
+Só um agente por vez usa o Ollama: a memória não comporta duas cargas de teste reais.
+
+### Branches
+
+- A pilha de PRs segue a ordem numérica: T1, T2, até T10. A base de cada PR é a branch da tarefa anterior.
+- Tarefa paralela nasce da branch da sua dependência. Antes de abrir o PR, faz `git merge` da tarefa anterior da pilha e roda o gate de novo. Nunca `rebase` nem `push --force`.
+- Correção em tarefa já empilhada entra na branch dela e desce por `git merge`.
+
+### Fases
+
+Fase 1:
+
+```
+T1 -> T2
+```
+
+Fase 2:
+
+```
+T3 -> T4
+T3 -> T5
+T4 -> T6
+T5 -> T6
+```
+
+Fase 3: só a T7, que depende da T1.
+
+Fase 4:
+
+```
+T8 -> T9
+T9 -> T10
+```
+
+A T8 depende também da fase 2, e a T10 das fases 1 e 3.
+
+---
+
+## Task Breakdown
+
+### Phase 1: Fundação
+
+### T1: Esqueleto do projeto
+
+**What**: API com saúde, configuração validada, formato de erro e módulos vazios; front Angular criado; um teste em cada lado.
+**Where**: `backend/`, `frontend/`, `knowledge-base/`
+**Depends on**: None
+**Requirement**: OPS-01, IDX-07, HLT-01, HLT-02, HLT-03, CHAT-07 e CHAT-08 (só o formato de erro)
+
+**Arquivos**:
+
+- `backend/Support.slnx`, os dois `.csproj` com as versões do design, `Program.cs`, `appsettings.json`, `Properties/launchSettings.json` (porta 5080, Development)
+- `Common/`, `Health/` e um arquivo de módulo vazio em `KnowledgeBase/`, `Indexing/`, `Retrieval/`, `Chat/`
+- `Support.Tests/Fakes/`: `FakeChatClient` (roteiro de textos, falha, espera, fim sem `FinishReason`, contagem de chamadas) e `FakeEmbeddingGenerator`
+- `frontend/` via `npx @angular/cli@22.3.2 new`, sem SSR, CSS, sem git próprio; `angular-eslint`; `proxy.conf.json` ligado ao `ng serve`
+
+**Done when**:
+
+- [ ] Build, testes e lint passam nos dois lados, sem Ollama e sem instalar nada global
+- [ ] `dotnet run --project backend/src/Support.Api` a partir da raiz sobe na porta 5080
+- [ ] `/health/live` 200 e `/health/ready` 503 com `reason` `starting`, no JSON do design
+- [ ] Valor fora do limite no `appsettings` derruba a inicialização citando a chave
+- [ ] JSON inválido (400), 413 e 415 saem como problem+json com `code`, inclusive em Development, provados em rota que existe só no teste
+- [ ] `Program.cs` já chama todos os módulos
+- [ ] Gate `build` passa, sem teste apagado, pulado ou enfraquecido
+
+**Tests**: integration (saúde, opções, erros HTTP) e unit (um teste de componente no front)
+**Gate**: build
+
+---
+
+### T2: Automação do repositório
+
+**What**: CI, permissões do agente e script que cria o worktree e chama o agente.
+**Where**: `.github/`, `.claude/`, `scripts/`
+**Depends on**: T1
+**Requirement**: OPS-02, OPS-03, OPS-04, OPS-05
+
+**Arquivos**:
+
+- `.github/workflows/ci.yml`: jobs `backend` e `frontend`, em `pull_request` e em push na `main`, com `permissions: contents: read`
+- `.claude/settings.json`: comandos liberados e bloqueio de `gh pr merge` e de `git push --force`, `-f` e `--force-with-lease`
+- `scripts/run-agent.sh`: valida o id (`T1` a `T10`), cria `.worktrees/<id>` na branch `agent/<id>-<resumo>`, chama `claude -p`; `--dry-run` só mostra os comandos
+
+**Done when**:
+
+- [ ] `bash -n` e `--dry-run T3` funcionam; id inválido sai com código diferente de zero sem criar nada
+- [ ] O script nunca usa `--dangerously-skip-permissions`
+- [ ] Os comandos do CI são os mesmos dos gates deste arquivo
+- [ ] **Depende do GitHub, fora do alcance do dev:** PR de teste com CI verde e ruleset da `main` (exige PR e os jobs `backend` e `frontend`, sem aprovação). Se não houver autorização, registrar como pendente no Handoff; não bloqueia T3 em diante
+- [ ] Gate `build` passa, sem teste apagado, pulado ou enfraquecido
+
+**Tests**: smoke (`bash -n`, `--dry-run`, id inválido)
+**Gate**: build
+
+---
+
+### Phase 2: Back-end
+
+### T3: Base de conhecimento e FAQ
+
+**What**: Os 12 documentos, o leitor que valida e divide, e `GET /api/faq`.
+**Where**: `knowledge-base/`, `backend/src/Support.Api/KnowledgeBase/`
+**Depends on**: T1
+**Requirement**: KB-01 a KB-06, FAQ-01, FAQ-02
+
+**Arquivos**:
+
+- `knowledge-base/*.md`: 12 arquivos
+- `KnowledgeBase/`: leitor, `KnowledgeChunk`, `FaqItem`, módulo com `MapFaq`
+- `Support.Tests/KnowledgeBase/`
+
+**Done when**:
+
+- [ ] Os 12 documentos passam pelo leitor real em teste
+- [ ] Cada regra de formato do design tem um teste com arquivo inválido, e o erro cita arquivo e regra
+- [ ] Valores batem com a tabela de fatos; nenhum fato novo contradiz outro documento
+- [ ] `/api/faq` responde no contrato e na ordem do design com a aplicação não pronta
+- [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
+
+**Tests**: unit (leitor) e integration (`/api/faq`)
+**Gate**: quick
+
+---
+
+### T4: Indexação
+
+**What**: `BackgroundService` que verifica o Ollama, gera embeddings e marca a aplicação como pronta.
+**Where**: `backend/src/Support.Api/Indexing/`
+**Depends on**: T3
+**Requirement**: IDX-01 a IDX-06, HLT-02, HLT-03
+
+**Arquivos**:
+
+- `Indexing/`: `Indexer`, `IModelCatalog` e adaptador do Ollama, registro dos clientes e da coleção
+- `Support.Tests/Indexing/`
+
+**Done when**:
+
+- [ ] Testes com fake para: sucesso, Ollama fora, cada modelo ausente, os dois ausentes, falha no meio e recuperação sem duplicar
+- [ ] `/health/ready` passa de 503 para 200 e mostra motivo e comando do design
+- [ ] Falha repetida gera um único log; `bge-m3` casa com `bge-m3:latest`
+- [ ] Desligar a API durante a espera não gera erro
+- [ ] Conferência manual com o Ollama real, registrada no PR
+- [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
+
+**Tests**: unit (indexador) e integration (`/health/ready`)
+**Gate**: quick
+
+---
+
+### T5: Busca
+
+**What**: `Retriever` com os 4 mais próximos e nota mínima, e o endpoint de desenvolvimento.
+**Where**: `backend/src/Support.Api/Retrieval/`
+**Depends on**: T3
+**Requirement**: RET-01 a RET-04
+
+**Arquivos**:
+
+- `Retrieval/`: `IRetriever`, `Retriever`, `RetrievedChunk`, módulo com `MapDevSearch`
+- `Support.Tests/Retrieval/`, com coleção em memória própria do teste
+
+**Done when**:
+
+- [ ] Testes de relevante, fora do escopo, nota igual ao limite, mais de 4 candidatos e ordem
+- [ ] `/api/dev/search` responde no contrato em Development e 404 em Production
+- [ ] Sem depender de código da T4: registra só o `Retriever` e recebe a coleção por injeção
+- [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
+
+**Tests**: unit (busca) e integration (`/api/dev/search`)
+**Gate**: quick
+
+---
+
+### T6: Chat com SSE e fontes
+
+**What**: `POST /api/chat` com validação, prompt, streaming, fontes e erros.
+**Where**: `backend/src/Support.Api/Chat/`
+**Depends on**: T4, T5
+**Requirement**: CHAT-01 a CHAT-17, SEC-01
+
+**Arquivos**:
+
+- `Chat/`: validador, corte de histórico, prompt, serviço e módulo
+- `Support.Tests/Chat/`
+
+**Done when**:
+
+- [ ] Um teste por critério CHAT-01 a CHAT-17, lendo os eventos SSE do corpo da resposta
+- [ ] Sem trecho acima da nota, o `FakeChatClient` registra zero chamadas
+- [ ] Todo stream não cancelado termina com exatamente um `done` ou `error`
+- [ ] Cancelamento do cliente chega ao token do `IChatClient`
+- [ ] As seis armadilhas do design foram tratadas
+- [ ] Conferência manual com o Ollama real: devolução responde com fonte; capital da França e um pedido de prompt terminam em `no_context`
+- [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
+
+**Tests**: unit (validador, corte, prompt) e integration (`/api/chat`)
+**Gate**: quick
+
+---
+
+### Phase 3: Front-end
+
+### T7: Tela de suporte
+
+**What**: Tela com FAQ e chat, contra os contratos do design.
+**Where**: `frontend/src/`
+**Depends on**: T1
+**Requirement**: UI-01 a UI-11
+
+**Arquivos**:
+
+- `frontend/src/app/core/`: `support-api.ts`, `sse-parser.ts`, tipos
+- `frontend/src/app/support/`: página, FAQ e chat
+- Testes ao lado de cada arquivo
+
+**Done when**:
+
+- [ ] Testes de componente com API falsa para carregando, vazio, erro, sucesso, recusa, parar e tentar de novo
+- [ ] Testes do leitor SSE para bloco partido, UTF-8 partido, `\r\n` e fim sem evento final
+- [ ] Nenhum `innerHTML`; textos em português; uso por teclado e contraste conferidos; funciona em 375 px de largura
+- [ ] Build de produção sem aviso novo
+- [ ] Streaming pelo proxy conferido com a API real quando a T6 estiver pronta
+- [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
+
+**Tests**: unit (componentes, API e leitor SSE)
+**Gate**: quick
+
+---
+
+### Phase 4: Qualidade e entrega
+
+### T8: Avaliação e calibração
+
+**What**: Perguntas de avaliação, script com relatório e nota mínima calibrada.
+**Where**: `eval/`, `scripts/`, `backend/src/Support.Api/`
+**Depends on**: T6
+**Requirement**: EVAL-01 a EVAL-06, SEC-01
+
+**Arquivos**:
+
+- `eval/perguntas.json`, `eval/relatorio.md`
+- `scripts/eval.mjs` e `scripts/eval.test.mjs` (`node --test`)
+- `appsettings.json`: só `Rag:MinScore`; o texto do prompt, se os dados pedirem
+- `.github/workflows/ci.yml`: um passo para os testes do script
+
+**Done when**:
+
+- [ ] Contas do relatório, calibração e códigos de saída testados com respostas falsas
+- [ ] Formato do `perguntas.json` validado em teste
+- [ ] Metas atingidas em 2 execuções seguidas com os modelos padrão
+- [ ] O relatório mostra a comparação que justifica a nota
+- [ ] Pergunta que falha não é apagada nem trocada para bater a meta
+- [ ] Gate `eval` passa, sem teste apagado, pulado ou enfraquecido
+
+**Tests**: unit (script de avaliação)
+**Gate**: eval
+
+---
+
+### T9: Conversa com acompanhamento
+
+**What**: Reescrita da pergunta de acompanhamento antes da busca.
+**Where**: `backend/src/Support.Api/Retrieval/`, `backend/src/Support.Api/Chat/`, `eval/`
+**Depends on**: T8
+**Requirement**: CONV-01 a CONV-04
+
+**Arquivos**:
+
+- `Retrieval/`: `IQueryRewriter`, `QueryRewriter`; `/api/dev/search` passa a usá-la
+- `Chat/`: usa a reescrita na busca
+- `eval/perguntas.json` e `eval/relatorio.md`: pelo menos 4 perguntas com histórico
+
+**Done when**:
+
+- [ ] Testes: sem histórico não chama a LLM; com histórico usa a reescrita; falha, tempo limite e texto vazio usam a original; cancelamento do cliente propaga
+- [ ] Metas do eval continuam atingidas
+- [ ] Gate `eval` passa, sem teste apagado, pulado ou enfraquecido
+
+**Tests**: unit (reescrita) e integration (`/api/chat` com histórico)
+**Gate**: eval
+
+---
+
+### T10: README e clone limpo
+
+**What**: README com setup testado a partir de um clone limpo.
+**Where**: `README.md`
+**Depends on**: T7, T9, T2
+**Requirement**: OPS-06
+
+**Arquivos**:
+
+- `README.md`
+- `TAREFAS.md` e `.specs/`: situação final
+
+**Done when**:
+
+- [ ] Seguir só o README em um clone novo leva a uma resposta com fonte
+- [ ] Cobre pré-requisitos, modelos, modelo menor para menos memória, testes, eval, problemas comuns e aviso de conteúdo fictício
+- [ ] Tempo e resultado do clone limpo registrados no PR
+- [ ] Gate `build` passa, sem teste apagado, pulado ou enfraquecido
+
+**Tests**: e2e (clone limpo, manual)
+**Gate**: build
+
+---
+
+## Task Granularity Check
+
+As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skill, de propósito. Cada uma cobre um módulo, e a divisão fina acontece nos commits.
+
+| Task | Escopo | Situação |
+| --- | --- | --- |
+| T1 | Base comum dos dois lados | Coesa: o resto só começa depois |
+| T2 | Automação | OK |
+| T3 | Um módulo, uma rota e os textos | OK, em 2 ou mais commits |
+| T4, T5 | Um módulo cada | OK |
+| T6 | Um módulo, uma rota | A maior do back-end; commits: validação, prompt, streaming |
+| T7 | Uma tela | Commits: leitor SSE e API, FAQ, chat |
+| T8, T9, T10 | Um entregável cada | OK |
+
+## Diagram-Definition Cross-Check
+
+| Task | Depends On | Diagrama | Situação |
+| --- | --- | --- | --- |
+| T1 | None | Início | Confere |
+| T2 | T1 | T1 | Confere |
+| T3 | T1 | Dependência em fase anterior | Confere |
+| T4 | T3 | T3 | Confere |
+| T5 | T3 | T3 | Confere |
+| T6 | T4, T5 | T4, T5 | Confere |
+| T7 | T1 | Dependência em fase anterior | Confere |
+| T8 | T6 | Dependência em fase anterior | Confere |
+| T9 | T8 | T8 | Confere |
+| T10 | T7, T9, T2 | T9; T2 e T7 em fase anterior | Confere |
+
+## Test Co-location Validation
+
+| Task | Camada | Matriz exige | Tarefa declara | Situação |
+| --- | --- | --- | --- | --- |
+| T1 | Endpoints, front-end | integration, unit | integration (saúde, opções, erros HTTP) e unit (um teste de componente no front) | OK |
+| T2 | Automação | smoke | smoke (`bash -n`, `--dry-run`, id inválido) | OK |
+| T3 | Lógica, endpoint | unit, integration | unit (leitor) e integration (`/api/faq`) | OK |
+| T4 | Lógica, endpoint | unit, integration | unit (indexador) e integration (`/health/ready`) | OK |
+| T5 | Lógica, endpoint | unit, integration | unit (busca) e integration (`/api/dev/search`) | OK |
+| T6 | Lógica, endpoint | unit, integration | unit (validador, corte, prompt) e integration (`/api/chat`) | OK |
+| T7 | Front-end | unit | unit (componentes, API e leitor SSE) | OK |
+| T8 | Script de avaliação | unit | unit (script de avaliação) | OK |
+| T9 | Lógica, endpoint | unit, integration | unit (reescrita) e integration (`/api/chat` com histórico) | OK |
+| T10 | Documentação | e2e | e2e (clone limpo, manual) | OK |

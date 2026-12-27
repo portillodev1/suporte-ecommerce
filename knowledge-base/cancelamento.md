@@ -21,7 +21,7 @@ Depois que o pedido é enviado, não dá mais para cancelar em "Meus pedidos". V
 
 ## Reembolso do pedido cancelado
 
-Se você cancelou antes do envio, o reembolso é feito após a confirmação do cancelamento: Pix em até 2 dias úteis, boleto por depósito em até 5 dias úteis e cartão em até 2 faturas.
+Se você cancelou antes do envio, não há análise de produto. O reembolso é feito após a confirmação do cancelamento: Pix em até 2 dias úteis, boleto por depósito em até 5 dias úteis e cartão em até 2 faturas.
 
 Se você recusou a entrega ou devolveu o produto, a loja primeiro faz a análise, em até 3 dias úteis após a chegada do produto. Depois valem os mesmos prazos por forma de pagamento.
 

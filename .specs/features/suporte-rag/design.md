@@ -168,6 +168,7 @@ class AppContext:
 ### indexing (T4)
 
 - `async run_indexer(context) -> None`. Um laço: verifica modelos, grava com `aadd_documents(ids=...)`, marca pronto e termina. Em falha atualiza `Readiness`, espera `ollama_retry_seconds` e tenta de novo. Exceção não prevista vira `indexing_failed` e segue o mesmo laço. `CancelledError` sempre propaga.
+- A indexação roda uma vez por início da API. Se o modelo de embedding for trocado no Ollama sem mudar de nome (novo `ollama pull` ou `ollama create`), os vetores em memória continuam sendo os do modelo antigo: é preciso reiniciar a API.
 - Embeddings em um lote só, sob `embedding_timeout`.
 
 ### retrieval (T5)
@@ -376,7 +377,7 @@ Mesmo corpo e mesmas regras de `/api/chat`. Serve à calibração do eval.
 
 ## Configuração por ambiente
 
-Padrões em `settings.py`. O `backend/.env.example` versionado traz só `NOME=`, sem valor (AD-013). Variável ausente ou vazia usa o padrão, então copiar o exemplo para `.env` funciona. Valor inválido encerra a inicialização e cita a variável. Nunca registrar valores no log.
+Padrões em `settings.py`. O `backend/.env.example` versionado traz só `NOME=`, sem valor (AD-013). Variável ausente ou vazia usa o padrão, então copiar o exemplo para `.env` funciona. Valor inválido encerra a inicialização e cita a variável. Nunca registrar valores no log, com uma exceção: o nome do modelo ausente, que aparece no aviso do indexador e em `/health/ready` para o usuário saber o que baixar.
 
 | Variável | Padrão | Limites aceitos |
 | --- | --- | --- |

@@ -29,10 +29,10 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro.
 
 ## Handoff
 - **Feature**: `.specs/features/suporte-rag/` (spec, design com contratos, tasks).
-- **Fase**: T1 a T7 na `main`. T8 a T10 prontas, com a meta de recusa não atingida pela E23 (cartão de débito). Melhorias: T11, T12, T14 e T15 prontas; faltam a T16 e a T13.
+- **Fase**: T1 a T7 na `main`. T8 a T10 prontas, com a meta de recusa não atingida pela E23 (cartão de débito). Melhorias: T11, T12, T14, T15 e T16 prontas; falta a T13.
 - **PRs abertos**, todos com base `main`: #11 (T8), #12 (T9 e T10), #15 (T11) e o da T12. Merge nessa ordem. O #13 entrou na branch da T9, então a T10 chega à `main` pelo #12.
 - **QA-cliente**: aprovado com ressalvas, como demonstração. Para clientes reais, reprovaria até corrigir as recusas e os textos que prometem atendente.
-- **Próximo passo**: T16, depois a T13, que precisa das regras da T16. O dono aprovou a lista de `docs/melhorias.md` e respondeu só a pergunta 2 (AD-023), o que liberou M4a (T15) e M4b (T16). As outras seguem abertas: a M2b espera a pergunta 1, e a M5, a 3.
+- **Próximo passo**: T13, que já tem as regras da T16 na base. O dono aprovou a lista de `docs/melhorias.md` e respondeu só a pergunta 2 (AD-023), o que liberou M4a (T15) e M4b (T16). As outras seguem abertas: a M2b espera a pergunta 1, e a M5, a 3.
 - **Descrição de PR**: o dono pediu detalhe: comandos, cenários, números, quem testou, o que não foi testado e limites.
 - **Leitura mínima para um dev**: a tarefa em `tasks.md`, os critérios citados e, no `design.md`, contratos, armadilhas e a seção do seu módulo.
 - **Gate**: `scripts/check.sh all`, cerca de 20 s. O `pip-audit` precisa de rede.
@@ -43,8 +43,10 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro.
 - **Próxima versão das perguntas**: incluir "E se for no cartão?" e "e pro Norte?", que falham sem a reescrita. E36 a E38 passam mesmo sem ela.
 - **Pendências**: `orjson` excluído por falhas sem correção (ver tabela de versões do design), rever quando sair versão nova. Troca pedida fora do prazo, em semanas ou meses, recebe "não encontrei" em vez de "o prazo passou": 3 tentativas pelo documento não resolveram, e a causa provável é a regra de recusa do prompt, como na E22 e em "vocês entregam em Portugal?".
 - **T12, KB-07 em parte**: "vcs tem loja em X?" ainda é recusada em 18 de 24 cidades (E45). As 3 tentativas pelo texto acabaram; a causa é a abreviação "vcs", e trocá-la por "vocês" antes da busca é ideia para outra tarefa; detalhes no design, em "Calibração".
-- **Respostas erradas conhecidas**: troca de tamanho com 6 semanas recebe "sim", e o eval não cobre esse erro: confere só um trecho obrigatório da resposta, em 26 das 49 perguntas.
+- **Respostas erradas conhecidas**: troca de tamanho com 6 semanas recebe "sim", e o eval não cobre esse erro: confere só um trecho obrigatório da resposta, em 31 das 54 perguntas.
+- **T16, produto quebrado**: em E41 e E42, 5 de 5 respostas acrescentam que ter descartado a embalagem não tira o direito, e na E41 o chat afirma que o cliente a descartou, sem ele ter dito. A orientação segue certa. Causa provável: "Já jogou fora a caixa ou a embalagem?" em `garantia-defeito.md`. As 3 tentativas de texto acabaram; a ideia para outra tarefa é usar só "A falta da embalagem não tira o seu direito."
+- **T16, chat humano**: "onde fica esse chat com humano?" é respondida, mas "quero falar com uma pessoa de verdade, onde clico?" ainda manda para o chat sem dizer que ele não fica na página, porque a FAQ de `canais-horarios.md` vem primeiro. A FAQ não mudou para não aproximar E24 e E26 da nota mínima. Só o número, sem outra palavra, é recusado, sem dado inventado.
 - **T15, item errado**: quem fala em "devolver" recebe `devolucao` na busca, e a seção de `troca` quase não aparece (5 de 24 frases). Por isso "Prazo e condições" de `devolucao.md` repete a regra: ao mudar uma, mude a outra. "pedi M e vcs mandaram GG", sem dizer o produto, ainda é recusada (0,397). A E02 depende de pouca folga na busca: meça de novo a cada seção nova.
-- **Dúvidas abertas ao dono, sem urgência**, sobre o erro da loja: o que vale para quantidade errada ("comprei 4 copos e só veio 2"), em quanto tempo a loja resolve e o que acontece com quem avisa depois de 30 dias. A base não diz nada sobre elas.
+- **Dúvidas abertas ao dono, sem urgência**, sobre o erro da loja: o que vale para quantidade errada ("comprei 4 copos e só veio 2"), em quanto tempo a loja resolve e o que acontece com quem avisa depois de 30 dias. Sobre o atraso, o que a loja faz depois do e-mail. Sobre o chat com atendentes humanos, onde ele fica. A base não diz nada sobre elas.
 - **Esperam o dono**: as outras perguntas de `docs/melhorias.md`; medir uma vez o prompt da primeira tentativa da T8 com nota 0,43; exigir os checks `backend` e `frontend` no ruleset.
 - **Bloqueios**: EVAL-05, pela E23.

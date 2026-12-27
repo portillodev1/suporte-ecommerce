@@ -224,12 +224,34 @@ describe('ChatPanel', () => {
     await settle();
 
     expect(calls[1].request).toEqual({ message: 'Qual é o prazo?', history: [] });
-    expect(document.activeElement).toBe(button('Parar'));
+    expect(document.activeElement).toBe(textarea());
     expect(element.querySelector('.error')).toBeNull();
 
     await emit(calls[1], delta('7 dias.'), answered());
     expect([...element.querySelectorAll('.text')].map((p) => p.textContent)).toEqual(['7 dias.']);
     expect(document.activeElement).toBe(textarea());
+  });
+
+  it('should not stop the new answer on a second Enter on retry', async () => {
+    const first = await ask('Oi');
+    await emit(first, new SupportApiError(GENERIC, 'unavailable'));
+    await type('rascunho');
+
+    button('Tentar de novo')!.click();
+    await settle();
+    // No navegador, Enter num botão focado é um clique.
+    const focused = document.activeElement as HTMLElement;
+    if (focused instanceof HTMLButtonElement) {
+      focused.click();
+    } else {
+      focused.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    }
+    await settle();
+
+    expect(calls).toHaveLength(2);
+    expect(calls[1].signal.aborted).toBe(false);
+    expect(button('Parar')).toBeDefined();
+    expect(textarea().value).toBe('rascunho');
   });
 
   it.each([

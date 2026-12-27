@@ -3,7 +3,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  Injector,
   afterNextRender,
   afterRenderEffect,
   computed,
@@ -43,7 +42,6 @@ interface Exchange {
 })
 export class ChatPanel {
   private readonly api = inject(SupportApi);
-  private readonly injector = inject(Injector);
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
   private readonly input = viewChild.required<ElementRef<HTMLTextAreaElement>>('input');
   private readonly log = viewChild.required<ElementRef<HTMLElement>>('log');
@@ -142,9 +140,9 @@ export class ChatPanel {
       return;
     }
     this.exchanges.update((list) => [...list.slice(0, -1), newExchange(last.id, last.question)]);
+    // O botão clicado some. O foco não vai para "Parar": um segundo Enter interromperia a resposta.
+    this.input().nativeElement.focus();
     void this.run(last.id);
-    // O botão clicado some: o foco vai para "Parar", que aparece no próximo desenho da tela.
-    afterNextRender(() => this.stopButton()?.nativeElement.focus(), { injector: this.injector });
   }
 
   protected stop(): void {

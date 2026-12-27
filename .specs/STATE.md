@@ -217,9 +217,9 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro. O contexto e a
 
 - **Feature**: `.specs/features/suporte-rag/`
 - **Phase / Task**: T17, specs e harness. A T16 e a T13 estão pausadas pelo dono até a T17 terminar
-- **Completed**: T1 a T12, T14 e T15, na `main` em `a0e61ef`. Sem cumprir: EVAL-05 e CONV-04 (E23), OPS-05 (checks no ruleset) e parte da KB-07 (E45)
+- **Completed**: T1 a T12, T14 e T15, na `main` em `a0e61ef`. Verificação da `suporte-rag`: FAIL, 71 de 78. Não cumpridos: EVAL-05 e CONV-04 (E23), KB-07 (E45), OPS-05 (ruleset) e OPS-03. Sem prova: UI-11 e OPS-06
 - **In-progress**: T16 no PR #19, rascunho, à espera da última tentativa de texto autorizada pelo dono
-- **Next step**: o verificador escreve o `validation.md` da `suporte-rag`; depois do merge da T17, retomar a T16 e então especificar a T13 em feature própria
+- **Next step**: revisão do dev sênior e merge da T17 pelo dono; o verificador confere a OPS-03; depois, T18 (`.specs/features/provas-que-faltam/`), T16 e a T13 em feature própria
 - **Blockers**: respostas do dono, na lista de [limites conhecidos](../docs/limites-conhecidos.md#esperam-o-dono)
 - **Uncommitted files**: nenhum
 - **Branch**: `agent/t17-harness-specs`

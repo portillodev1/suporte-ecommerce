@@ -11,7 +11,7 @@ Achou um limite novo? Acrescente aqui, com a evidência. Resolveu? Tire a linha 
 | L01 | "aceita cartao de debito?" (E23) é respondida em vez de recusada. A recusa fica em 93,3%, e a meta é 100%: EVAL-05 e CONV-04 sem cumprir | 14 de 15 no eval | Alta | Dono, pergunta 4 |
 | L02 | Troca de tamanho pedida com 6 semanas recebe "sim", e o prazo é de 30 dias. O eval não percebe | Caso da jaqueta em [melhorias](melhorias.md) | Alta | Dono, pergunta 1 |
 | L03 | Quem pergunta depois do prazo, em semanas ou meses, recebe "não encontrei" em vez de "o prazo passou". O mesmo na E22 e em "vocês entregam em Portugal?" | 3 tentativas pelo documento falharam; a causa provável é a regra de recusa do prompt | Média | Dono, pergunta 1 |
-| L04 | "vcs tem loja em X?" é recusada: KB-07 em parte (E45) | 18 de 24 cidades. Ideia: trocar "vcs" por "vocês" antes da busca | Média | - |
+| L04 | "vcs tem loja em X?" é recusada: KB-07 em parte (E45) | 18 de 24 cidades; nota 0,421 na E45. Ideia: trocar "vcs" por "vocês" antes da busca, e definir na spec quais frases precisam passar | Média | - |
 | L05 | A continuação da conversa perde o assunto (E3, E4 e B1). "ja joguei a caixa fora", sobre produto quebrado, ainda recebe a exigência da embalagem | [melhorias](melhorias.md), item 7 (T13) | Média | T16 |
 | L06 | "pedi M e vcs mandaram GG", sem dizer o produto, é recusada | Nota 0,397, abaixo de 0,43 | Baixa | - |
 | L07 | Pedido atrasado com pedido de dinheiro de volta é recusado, sem indicar o e-mail | "passou do prazo de entrega e ngm me fala nada, quero meu dinheiro de volta!!" | Média | T16 |
@@ -51,6 +51,9 @@ Medidos na branch `agent/t16-atraso-embalagem-canais` (PR #19, rascunho).
 | L24 | `retrieval.rewriter` importa `chat.history`, e `chat` importa `retrieval`: dependência circular entre módulos | Exceção declarada em `backend/tests/test_architecture.py` | Baixa | - |
 | L25 | Nada foi testado em Safari, Firefox, celular físico ou leitor de tela real, nem com várias pessoas ao mesmo tempo | Relatórios de QA | Média | - |
 | L26 | O harness tem lacunas próprias | [HARNESS](../HARNESS.md#5-lacunas), seção Lacunas | Média | - |
+| L27 | Regras sem teste que as proteja: recusa e segurança do prompt, motivo do 503 do chat, prontidão depois que o Ollama cai, teclado e foco | 6 de 37 mutantes do verificador sobreviveram (B07, B23, B24, B25, F08 e F09). Tarefa T18, em [provas-que-faltam](../.specs/features/provas-que-faltam/spec.md) | Alta | - |
+| L28 | O clone limpo com o modelo real não foi refeito na versão final, e o resultado não está no repositório (OPS-06) | QA manual em `bc5cb35`; precisa do Ollama | Média | - |
+| L29 | Critérios que não dizem o que basta: KB-07 (quais frases), SEC-01 (quais tentativas), UI-11 (medida do foco), OPS-03 (quais tarefas), OPS-06 (quem prova e onde registra) | [validation.md](../.specs/features/suporte-rag/validation.md), lacunas de precisão | Média | Dono, para mudar critério |
 
 ## Esperam o dono
 

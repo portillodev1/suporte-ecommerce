@@ -37,6 +37,7 @@ Guia age antes; sensor, depois. Comp. é computacional (determinístico); Inf. �
 | Testes com fakes, 90% de cobertura no back-end | Sensor | Comp. | Gate e CI | Teste e valor esperado |
 | `scripts/eval.mjs`, com o Ollama real | Sensor | Comp. | Manual | Pergunta que falhou e meta |
 | Mutação em cópia | Sensor | Comp. | Manual, por tarefa | Mutante que sobreviveu |
+| `.specs/LESSONS.md`, só as confirmadas | Guia | Inf. | Ao especificar | Regra e evidência |
 | QA, QA-cliente e verificador | Sensor | Inf. | Por tarefa | Relatório e `validation.md` |
 
 ## 3. Modos de falha
@@ -62,8 +63,9 @@ Guia age antes; sensor, depois. Comp. é computacional (determinístico); Inf. �
 
 - O ruleset não exige os checks do CI (L22): o dono decide.
 - O eval não roda no CI, porque precisa do Ollama, e confere um trecho em só parte das respostas (L14).
-- Não há teste de ponta a ponta no navegador dentro do gate. A tela é conferida pelo QA, à mão.
-- Mutação é manual, e nada confere se foi feita.
+- Não há teste no navegador dentro do gate. O jsdom não move o foco com Tab nem abre a FAQ com Enter: a UI-11 depende do QA, à mão. Um navegador no gate pede dependência nova.
+- As regras de recusa do prompt podem ser apagadas sem que o gate falhe; só o eval pegaria. A T18 fecha isso (L27).
+- Mutação é manual, e nada confere se foi feita. Na última, 6 de 37 escaparam.
 - Os validadores da skill `tlc-spec-driven` não rodam no CI. O `harness.mjs` cobre a rastreabilidade e as dependências, não o formato dos critérios.
 - Nada confere a mensagem de commit nem a descrição do PR.
 - `session-start.sh` não roda sozinho: ligá-lo a um hook muda `.claude/settings.json`, e isso é do dono (AD-011).
@@ -84,4 +86,5 @@ Todos de 2026-12-27, da execução das tarefas T1 a T17.
 | Handoff virou diário, com PRs fundidos descritos como abertos | Limite de linhas no `harness.mjs`; `session-start.sh` lê o Git |
 | E-mail da tela podia divergir da base | `scripts/contact.test.mjs` |
 | Setas do diagrama não batiam com `Depends on` em 5 pontos | Conferência no `harness.mjs` |
+| A lista fixa de tarefas do `run-agent.sh` parou na T10 | O script lê os `tasks.md`, com teste |
 | 3 tentativas de texto se esgotaram na T8, na T12 e na T16 | Limites conhecidos guardam o que já foi tentado |

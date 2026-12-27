@@ -19,7 +19,7 @@ Revise a lista e copie para `.claude/settings.local.json`, na pasta principal do
       "Bash(npm test *)",
       "Bash(npm run lint)",
       "Bash(npm run build)",
-      "Bash(node --test scripts/)",
+      "Bash(node --test 'scripts/*.test.mjs')",
       "Bash(git add *)",
       "Bash(git commit *)",
       "Bash(git push -u origin agent/*)",

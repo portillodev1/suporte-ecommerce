@@ -243,11 +243,13 @@ A recusa que faltou foi na pergunta "aceita cartao de debito?". Os documentos fa
 ## Limites conhecidos
 
 - **A meta de recusa não foi atingida.** Veja a [última medição](#última-medição).
-- **Às vezes o chat recusa o que sabe.** Ao perguntar o endereço para visitar a loja, ele diz que não encontrou, embora os documentos expliquem que não há loja física.
-- **O modelo pode errar**, mesmo quando cita a fonte certa. As fontes são os documentos encontrados na busca, e algumas podem não ter relação com a resposta.
+- **Às vezes o chat recusa o que sabe.** Ao perguntar o endereço para visitar a loja, ele diz que não encontrou, embora os documentos expliquem que não há loja física. O resultado pode mudar com a forma de escrever a pergunta.
+- **O modelo pode errar**, mesmo quando cita a fonte certa. Dois erros conhecidos: dizer "sim" a uma troca de tamanho pedida com 6 semanas, quando o prazo é de 30 dias, e mandar cancelar o pedido quem já recebeu o produto errado. A avaliação não percebe erros assim, porque confere os documentos e a recusa, não o texto da resposta. As fontes são os documentos encontrados na busca, e algumas podem não ter relação com a resposta.
 - **É uma demonstração local.** A API só aceita conexões do próprio computador. Não há login nem limite de uso, e não foi feita para ser publicada na internet.
 - **Nada fica salvo.** A conversa some ao recarregar a página, e o índice é refeito a cada início da API. Depois de editar um documento, reinicie a API.
 - **Não há atendimento humano.** O botão "Falar com o atendente" abre o assistente virtual.
+
+As correções propostas estão em [melhorias](docs/melhorias.md).
 
 ## Problemas comuns
 

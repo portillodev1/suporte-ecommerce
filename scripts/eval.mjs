@@ -142,14 +142,14 @@ function summaryLines(summary) {
 
 function questionRow(item, minScore) {
   const expected = item.results.find((r) => item.expectedDocuments?.includes(r.documentId));
-  const hit = isHit(item, minScore) ? 'sim' : 'não';
+  const hit = () => (isHit(item, minScore) ? 'sim' : 'não');
   return [
     item.id,
     item.type,
     cell(item.question),
     decimal(item.results[0]?.score),
     item.type === 'in_scope' ? decimal(expected?.score) : '-',
-    item.type === 'in_scope' ? hit : '-',
+    item.type === 'in_scope' ? hit() : '-',
     item.chat?.outcome ?? '-',
     item.chat?.sources.join(', ') || '-',
   ];

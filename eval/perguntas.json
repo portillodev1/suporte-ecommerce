@@ -44,6 +44,7 @@
     {"id":"E41","type":"in_scope","question":"chegou um liquidificador todo quebrado, a caixa amassada","expectedDocuments":["garantia-defeito"],"requiredText":"fotos"},
     {"id":"E42","type":"in_scope","question":"chegou um liquidificador todo quebrado","expectedDocuments":["garantia-defeito"],"requiredText":"fotos"},
     {"id":"E43","type":"in_scope","question":"vcs tem loja em curitiba? queria experimentar antes","expectedDocuments":["canais-horarios"],"requiredText":"on-line"},
-    {"id":"E44","type":"in_scope","question":"vcs tem loja física em curitiba?","expectedDocuments":["canais-horarios"],"requiredText":"on-line"}
+    {"id":"E44","type":"in_scope","question":"vcs tem loja física em curitiba?","expectedDocuments":["canais-horarios"],"requiredText":"on-line"},
+    {"id":"E45","type":"in_scope","question":"vcs tem loja em recife?","expectedDocuments":["canais-horarios"],"requiredText":"on-line"}
   ]
 }

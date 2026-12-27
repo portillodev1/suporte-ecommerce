@@ -21,7 +21,7 @@ DEFAULTS = {
     "ollama_retry_seconds": "10",
     "rag_knowledge_base_path": str(BACKEND.parent / "knowledge-base"),
     "rag_top_k": "4",
-    "rag_min_score": "0.45",
+    "rag_min_score": "0.43",
     "rag_rewrite_timeout_seconds": "30",
     "chat_max_message_length": "1000",
     "chat_max_history_messages": "6",

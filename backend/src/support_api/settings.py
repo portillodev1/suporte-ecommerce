@@ -38,7 +38,7 @@ class Settings(BaseSettings):
 
     rag_knowledge_base_path: DirectoryPath = _BACKEND_DIR.parent / "knowledge-base"
     rag_top_k: int = Field(default=4, ge=1, le=20)
-    rag_min_score: float = Field(default=0.45, ge=0, le=1, allow_inf_nan=False)
+    rag_min_score: float = Field(default=0.43, ge=0, le=1, allow_inf_nan=False)
     rag_rewrite_timeout_seconds: int = Field(default=30, ge=1, le=600)
 
     chat_max_message_length: int = Field(default=1000, ge=1, le=4000)

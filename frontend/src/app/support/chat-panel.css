@@ -3,8 +3,8 @@
 
   display: flex;
   flex-direction: column;
-  height: min(44rem, calc(100dvh - 2rem));
-  min-height: 24rem;
+  /* Altura mínima, não fixa: com zoom alto e rascunho longo o painel cresce em vez de cortar. */
+  min-height: max(24rem, min(44rem, 100dvh - 2rem));
   overflow: hidden;
   scroll-margin: 1rem;
   border: 1px solid var(--line);
@@ -34,7 +34,8 @@ header strong {
 }
 
 .log {
-  flex: 1;
+  /* A base fixa faz a conversa rolar por dentro, sem esticar o painel. */
+  flex: 1 0 6rem;
   min-height: 0;
   padding: 1.5rem var(--chat-gutter);
   overflow-y: auto;

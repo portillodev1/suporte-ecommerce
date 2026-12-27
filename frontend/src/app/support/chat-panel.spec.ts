@@ -369,6 +369,20 @@ describe('ChatPanel', () => {
     expect(mousedown(textarea()).defaultPrevented).toBe(false);
   });
 
+  it('should let the panel grow instead of clipping a long draft on a short screen', () => {
+    // O jsdom não calcula tamanhos: garante só as regras que evitam o corte.
+    const panel = getComputedStyle(element.querySelector('.chat')!);
+    const { flexShrink, flexBasis, overflowY } = getComputedStyle(log());
+
+    expect(panel.height).toBe('auto');
+    expect(panel.maxHeight).toBe('none');
+    expect({ flexShrink, flexBasis, overflowY }).toEqual({
+      flexShrink: '0',
+      flexBasis: '96px',
+      overflowY: 'auto',
+    });
+  });
+
   it('should not send on Shift+Enter or while composing text', async () => {
     await type('Oi');
 

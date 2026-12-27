@@ -280,16 +280,16 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | EVAL-04 | Avaliação | T8 | Verified |
 | EVAL-05 | Avaliação | T8 | Not Met (E23) |
 | EVAL-06 | Avaliação | T8 | Verified |
-| CONV-01 | Acompanhamento | T9 | Implementing |
-| CONV-02 | Acompanhamento | T9 | Implementing |
-| CONV-03 | Acompanhamento | T9 | Implementing |
+| CONV-01 | Acompanhamento | T9 | Verified |
+| CONV-02 | Acompanhamento | T9 | Verified |
+| CONV-03 | Acompanhamento | T9 | Verified |
 | CONV-04 | Acompanhamento | T9 | Not Met (E23) |
 | OPS-01 | Automação | T1 | Verified |
 | OPS-02 | Automação | T2 | Verified |
 | OPS-03 | Automação | T2 | Verified |
 | OPS-04 | Automação | T2 | Verified |
 | OPS-05 | Automação | T2 | Implementing |
-| OPS-06 | Automação | T10 | Implementing |
+| OPS-06 | Automação | T10 | Verified |
 | OPS-07 | Automação | T2 | Verified |
 
 **Coverage:** 72 total, 72 mapeados para tarefas, 0 sem tarefa.
@@ -299,5 +299,5 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 ## Success Criteria
 
 - [ ] As metas de EVAL-04 e EVAL-05 são atingidas com os modelos padrão.
-- [ ] OPS-06 é validado por alguém que não escreveu o README.
+- [x] OPS-06 é validado por alguém que não escreveu o README.
 - [ ] Cada tarefa chegou por PR com CI verde.

@@ -11,10 +11,10 @@ Casos citados, que são diferentes das perguntas E01 a E40 da avaliação:
 | E3 | "nao achei esse email", falando de rastreio | Responde sobre a senha | Reescrita |
 | E4 | "ja joguei a caixa fora", sobre produto quebrado | Responde com a regra de troca | Reescrita |
 | E5 | Informa o número do pedido | Recusa | O texto não existe na base |
-| E6 | "como troco? recebi o numero errado, nao fui eu que errei" | Recusa | LLM, sem regra de erro da loja na base |
+| E6 | "como troco? recebi o numero errado, nao fui eu que errei" | Resolvido na T15 pela base. Antes, recusava | LLM, sem regra de erro da loja na base |
 | B1 | "só outro número em vez de devolver", em conversa longa | Corrigido na T9 pelo documento | Reescrita |
 | Jaqueta | "ganhei uma jaqueta faz 6 semanas, dá pra trocar o tamanho?" | **Responde "sim", e o prazo é de 30 dias** | LLM |
-| Produto errado | "mandaram o produto errado" | **Orienta a cancelar antes do envio** | O texto não existe na base |
+| Produto errado | "mandaram o produto errado" | Resolvido na T15 pela base. Antes, orientava a cancelar e, depois da T12, recusava | O texto não existe na base |
 
 ## Acordo final
 

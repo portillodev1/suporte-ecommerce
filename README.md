@@ -21,7 +21,7 @@ flowchart LR
 
 1. Ao iniciar, a API lê os arquivos de `knowledge-base/`, divide cada um em trechos e transforma cada trecho em números que representam o significado (embeddings).
 2. A pergunta passa pela mesma transformação. A busca pega os trechos mais próximos e descarta os que ficam abaixo de uma nota mínima.
-3. Se sobra algum trecho, o modelo escreve a resposta, que aparece aos poucos. Se não sobra, o chat diz que não encontrou, sem chamar o modelo de resposta.
+3. Se sobra algum trecho, o modelo escreve a resposta, que aparece aos poucos. Se não sobra, o chat diz que não encontrou, sem chamar o modelo de resposta. Sempre que diz que não encontrou, a página mostra o e-mail da loja e o prazo de resposta.
 4. Em perguntas de continuação, como "e se for presente?", o modelo primeiro reescreve a pergunta com o assunto da conversa, só para a busca.
 
 As perguntas frequentes da página saem dos mesmos arquivos e funcionam mesmo sem o Ollama.
@@ -247,7 +247,7 @@ A recusa que faltou foi na pergunta "aceita cartao de debito?". Os documentos fa
 - **O modelo pode errar**, mesmo quando cita a fonte certa. Dois erros conhecidos: dizer "sim" a uma troca de tamanho pedida com 6 semanas, quando o prazo é de 30 dias, e mandar cancelar o pedido quem já recebeu o produto errado. A avaliação não percebe erros assim, porque confere os documentos e a recusa, não o texto da resposta. As fontes são os documentos encontrados na busca, e algumas podem não ter relação com a resposta.
 - **É uma demonstração local.** A API só aceita conexões do próprio computador. Não há login nem limite de uso, e não foi feita para ser publicada na internet.
 - **Nada fica salvo.** A conversa some ao recarregar a página, e o índice é refeito a cada início da API. Depois de editar um documento, reinicie a API.
-- **Não há atendimento humano.** O botão "Falar com o atendente" abre o assistente virtual.
+- **Não há atendimento humano.** O botão "Falar com o atendente" abre o assistente virtual, que não consulta pedidos. O e-mail que a página indica também é fictício.
 
 As correções propostas estão em [melhorias](docs/melhorias.md).
 

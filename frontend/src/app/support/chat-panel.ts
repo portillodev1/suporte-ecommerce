@@ -121,10 +121,11 @@ export class ChatPanel {
 
   /**
    * O segundo clique de um clique duplo em "Enviar" cai no botão já desabilitado ou no espaço ao
-   * redor, e o navegador tiraria o foco do campo.
+   * redor, e o navegador tiraria o foco do campo. O rótulo fica de fora: com texto selecionado na
+   * página, o clique nele só foca o campo se o `mousedown` seguir normal.
    */
   protected keepFocus(event: Event): void {
-    if (!(event.target as Element).closest('textarea, button:enabled')) {
+    if (!(event.target as Element).closest('textarea, label, button:enabled')) {
       event.preventDefault();
     }
   }

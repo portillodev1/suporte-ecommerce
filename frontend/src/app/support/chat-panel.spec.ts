@@ -385,6 +385,8 @@ describe('ChatPanel', () => {
     expect(getComputedStyle(send).pointerEvents).toBe('none');
     expect(mousedown(send.parentElement!).defaultPrevented).toBe(true);
     expect(mousedown(textarea()).defaultPrevented).toBe(false);
+    // Com texto selecionado, cancelar o `mousedown` no rótulo impediria o clique de focar o campo.
+    expect(mousedown(element.querySelector('label')!).defaultPrevented).toBe(false);
   });
 
   it('should let the panel grow instead of clipping a long draft on a short screen', () => {

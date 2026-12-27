@@ -51,6 +51,8 @@ def load_settings() -> Settings:
     """Lê a configuração ou encerra com código 1, citando as variáveis sem mostrar os valores."""
     try:
         return Settings()
+    except UnicodeDecodeError:
+        sys.exit("O arquivo backend/.env não está em UTF-8. Salve-o em UTF-8.")
     except ValidationError as error:
         names = sorted({f"{_ENV_PREFIX}{str(item['loc'][0]).upper()}" for item in error.errors()})
     sys.exit("Configuração com valor inválido ou fora do limite: " + ", ".join(names))

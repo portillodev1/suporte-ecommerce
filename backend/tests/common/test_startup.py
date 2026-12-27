@@ -25,6 +25,23 @@ def test_invalid_setting_exits_with_code_1_without_showing_value() -> None:
     assert "98765" not in result.stdout + result.stderr
 
 
+def test_env_file_not_in_utf8_exits_with_friendly_message(tmp_path: Path) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_bytes("SUPPORT_OLLAMA_CHAT_MODEL=segredo-ção".encode("latin-1"))
+    code = (
+        "import sys\n"
+        "from support_api.settings import Settings, load_settings\n"
+        "Settings.model_config['env_file'] = sys.argv[1]\n"
+        "load_settings()"
+    )
+
+    result = run_python("-c", code, str(env_file))
+
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr == "O arquivo backend/.env não está em UTF-8. Salve-o em UTF-8.\n"
+
+
 def test_langsmith_tracing_stays_off_when_enabled_in_terminal() -> None:
     code = (
         "import support_api.app\n"

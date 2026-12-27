@@ -16,7 +16,8 @@ class HistoryMessage(BaseModel):
 
 
 class ChatRequestBody(BaseModel):
-    message: str | None = None
+    # A restrição também faz o Pydantic recusar surrogate isolado, que quebraria no Ollama.
+    message: Annotated[str, StringConstraints(strip_whitespace=True)] | None = None
     history: list[HistoryMessage] | None = None
 
 

@@ -82,6 +82,8 @@ def test_message_length_limit_counts_trimmed_characters(ready_client: TestClient
         (b'{"message": "\xff"}', JSON),
         (b"", JSON),
         (b"null", JSON),
+        (b'{"message": "segredo \\ud800"}', JSON),
+        (b'{"message": "Oi", "history": [{"role": "user", "content": "segredo \\ud800"}]}', JSON),
         (b'{"message": 1}', JSON),
         (b'{"message": "segredo"}', {"content-type": "text/plain"}),
         (b'{"message": "segredo"}', {}),

@@ -40,6 +40,7 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro.
 - **T6 sem a T8**: o chat responde pedidos mistos e às vezes cola a recusa numa resposta certa. O prompt da T8 corrige os dois.
 - **Próxima versão das perguntas**: incluir "E se for no cartão?" e "e pro Norte?", que falham sem a reescrita. E36 a E38 passam mesmo sem ela.
 - **Pendências**: `orjson` excluído por falhas sem correção (ver tabela de versões do design), rever quando sair versão nova. Troca pedida fora do prazo, em semanas ou meses, recebe "não encontrei" em vez de "o prazo passou": 3 tentativas pelo documento não resolveram, e a causa provável é a regra de recusa do prompt, como na E22 e em "vocês entregam em Portugal?".
-- **Respostas erradas conhecidas**: troca de tamanho com 6 semanas recebe "sim"; "mandaram o produto errado" recebe orientação de cancelar. O eval confere só um trecho obrigatório da resposta, em 21 das 44 perguntas (T12), e nenhuma delas cobre estes dois erros.
+- **T12, KB-07 em parte**: "vcs tem loja em X?" ainda é recusada em 18 de 24 cidades (E45). As 3 tentativas pelo texto acabaram; detalhes no design, em "Calibração".
+- **Respostas erradas conhecidas**: troca de tamanho com 6 semanas recebe "sim"; "mandaram o produto errado" recebe orientação de cancelar. O eval confere só um trecho obrigatório da resposta, em 22 das 45 perguntas (T12), e nenhuma delas cobre estes dois erros.
 - **Esperam o dono**: as perguntas de `docs/melhorias.md`; medir uma vez o prompt da primeira tentativa da T8 com nota 0,43; exigir os checks `backend` e `frontend` no ruleset.
 - **Bloqueios**: EVAL-05, pela E23.

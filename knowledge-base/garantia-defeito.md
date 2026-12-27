@@ -8,7 +8,9 @@ categoria: Trocas e devoluções
 
 ## Prazo da garantia
 
-Produtos duráveis, feitos para uso prolongado, têm garantia de 90 dias corridos após o recebimento. Se aparecer um defeito nesse período, avise a loja.
+Produtos duráveis, feitos para uso prolongado, têm garantia de 90 dias corridos após o recebimento, o que dá cerca de 3 meses. Se aparecer um defeito nesse período, avise a loja.
+
+O prazo é contado em dias, a partir da entrega do pedido. Se o defeito aparecer depois de 90 dias corridos, o produto está fora da garantia.
 
 Se o seu produto não é durável e veio com problema, fale com o atendimento assim que perceber.
 
@@ -40,7 +42,7 @@ Fale com o atendimento por e-mail ou pelo chat com atendentes humanos. Informe o
 
 ### Qual é o prazo da garantia?
 
-Para produtos duráveis, a garantia é de 90 dias corridos após o recebimento.
+Para produtos duráveis, a garantia é de 90 dias corridos após o recebimento, cerca de 3 meses. Se o defeito aparecer depois disso, o produto está fora da garantia.
 
 ### Quem paga o frete do produto com defeito?
 

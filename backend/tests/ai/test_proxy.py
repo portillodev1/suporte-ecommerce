@@ -47,9 +47,13 @@ class RecordingServer:
 
     @asynccontextmanager
     async def running(self) -> AsyncIterator["RecordingServer"]:
-        async with await asyncio.start_server(self.handle, "127.0.0.1", 0) as server:
-            self.url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+        server = await asyncio.start_server(self.handle, "127.0.0.1", 0)
+        self.url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+        try:
             yield self
+        finally:
+            # Sem `async with`: ele esperaria as conexões abertas, e um vazamento travaria o teste.
+            server.close()
 
 
 @pytest.mark.parametrize("path", CALLS)

@@ -21,7 +21,7 @@ No domingo, não há atendimento por chat. Fora do horário, mande um e-mail.
 
 ## Telefone e loja física
 
-A Loja Exemplo não atende por telefone e não tem loja física. A loja é só on-line, e o contato é por e-mail ou chat.
+A Loja Exemplo não atende por telefone e não tem loja física. A loja é só on-line, e o contato é por e-mail ou pelo chat com atendentes humanos.
 
 ## O que informar no contato
 
@@ -31,7 +31,7 @@ Para agilizar, informe o número do pedido e conte o que aconteceu. Se o produto
 
 ### Como falo com um atendente?
 
-Pelo chat, de segunda a sexta das 9h às 18h e sábado das 9h às 13h, ou pelo e-mail atendimento@lojaexemplo.example, com resposta em até 1 dia útil.
+Pelo chat com atendentes humanos, de segunda a sexta das 9h às 18h e sábado das 9h às 13h, ou pelo e-mail atendimento@lojaexemplo.example, com resposta em até 1 dia útil.
 
 ### Vocês atendem no fim de semana?
 
@@ -39,4 +39,4 @@ No sábado, o chat funciona das 9h às 13h. No domingo, não há chat, mas você
 
 ### Vocês têm telefone ou loja física?
 
-Não. O atendimento é por e-mail ou chat, e as vendas são só on-line.
+Não. O atendimento é por e-mail ou pelo chat com atendentes humanos, e as vendas são só on-line.

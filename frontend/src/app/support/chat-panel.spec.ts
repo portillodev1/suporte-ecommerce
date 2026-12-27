@@ -118,7 +118,17 @@ describe('ChatPanel', () => {
     expect(welcome.querySelector('a')?.textContent).toBe(CONTACT_EMAIL);
     expect(welcome.querySelector('a')?.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}`);
     // O foco vai direto para o campo: sem a descrição, o leitor de tela pularia a abertura.
-    expect(textarea().getAttribute('aria-describedby')?.split(' ')).toContain(welcome.id);
+    // A saudação fica de fora: a descrição pode ser relida a cada volta ao campo.
+    const description = textarea()
+      .getAttribute('aria-describedby')!
+      .split(' ')
+      .map((id) => element.querySelector(`#${id}`)!.textContent.trim())
+      .join(' ');
+    expect(description).toContain(
+      `Não consulto pedidos. Para isso, escreva para ${CONTACT_EMAIL}.`,
+    );
+    expect(description).toContain('assistente virtual');
+    expect(description).not.toContain('Olá');
   });
 
   it('should show and announce the contact with a refusal', async () => {

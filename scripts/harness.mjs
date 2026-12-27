@@ -39,7 +39,7 @@ const DECISION_FIELDS = ['Decision', 'Reason', 'Trade-off', 'Scope', 'Date', 'St
 const HANDOFF_FIELDS = ['Feature', 'Phase / Task', 'Next step', 'Blockers', 'Branch'];
 const ADR_FIELDS = ['Status', 'Data', 'Decisores'];
 const ADR_SECTIONS = ['Contexto', 'Decisão', 'Alternativas consideradas', 'Consequências'];
-const REQUIREMENT_STATUS = /^(Pending|In Tasks|Implementing|Verified|Not Met \(.+\))$/;
+const REQUIREMENT_STATUS = /^(Pending|In Tasks|Implementing|Verified|Not (Met|Proven) \(.+\))$/;
 
 export function checkHarness(root) {
   const documents = readDocuments(root);

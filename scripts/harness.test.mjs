@@ -80,7 +80,7 @@ c
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| CHAT-01 | Chat | T1 | Verified |
+| CHAT-01 | Chat | T1 | Not Proven (falta teste) |
 | CHAT-02 | Chat | T1, T2 | Not Met (E23) |
 | CHAT-03 | Chat | T3 | In Tasks |
 

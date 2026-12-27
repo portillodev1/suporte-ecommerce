@@ -10,7 +10,7 @@ Para quem planeja uma mudança ou registra um problema. O formato vem da skill `
 | Requisitos, com ID e no formato "WHEN ... THEN ... SHALL" | `spec.md` da feature |
 | Arquitetura, só quando há escolha a fazer | `design.md` da feature |
 | Passos, dependências, testes e gate | `tasks.md` da feature |
-| Prova de cada critério, escrita por quem não implementou | `validation.md` da feature |
+| Prova de cada critério, escrita por quem não implementou; ninguém mais muda o veredito | `validation.md` da feature |
 | Decisão que vale para o projeto | `.specs/STATE.md`; se for de arquitetura ou dependência, também um [ADR](../docs/adr/README.md) |
 | Lista e situação das tarefas | `TAREFAS.md` |
 
@@ -21,7 +21,7 @@ Para quem planeja uma mudança ou registra um problema. O formato vem da skill `
 - Números não se repetem: o ID da tarefa (`T18`) é único no projeto, e o da decisão (`AD-026`) é o próximo livre.
 - Cada critério tem uma linha na tabela de rastreabilidade, com a tarefa. A tarefa cita o critério de volta.
 - Cada tarefa tem `Depends on`, `Requirement`, `Done when`, `Tests` e `Gate`. Dependência na mesma fase aparece como seta no diagrama.
-- "Não cumprido" é um status válido: `Not Met (motivo)`. Não marque como feito o que falhou.
+- O que falhou é `Not Met (motivo)`; o que ninguém provou é `Not Proven (motivo)`. Não marque como `Verified` sem prova.
 - Documento novo tem até 100 linhas. Passou disso, divida e ligue.
 - Com devs em paralelo, `tasks.md`, `TAREFAS.md` e `STATE.md` só são editados por quem coordena. O dev relata a situação ao terminar.
 - O Handoff do `STATE.md` é uma foto: substitua a anterior, em até 15 linhas. Limite conhecido vai para `docs/limites-conhecidos.md`.

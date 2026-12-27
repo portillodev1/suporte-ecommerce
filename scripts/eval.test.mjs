@@ -132,6 +132,10 @@ test('perguntas.json é válido, equilibrado e cobre todos os documentos (EVAL-0
     const id = `E${number}`;
     assert.ok(questions.find((question) => question.id === id)?.requiredText, `${id} sem trecho`);
   }
+  // Sem a conversa anterior, "o numero é 48213" deixa de ser o caso da E5.
+  for (const id of ['E52', 'E53']) {
+    assert.ok(questions.find((question) => question.id === id).history?.length >= 2, id);
+  }
   const expected = new Set(questions.flatMap((question) => question.expectedDocuments ?? []));
   assert.deepEqual([...expected].sort(), documents.sort());
 });

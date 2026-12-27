@@ -539,6 +539,8 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 - **Recusa indevida:** `in_scope` com `no_context`. O relatório destaca a quantidade e a taxa, mas ela não decide a saída: o PLANO não fixa meta.
 - **Fontes fora do esperado:** fontes citadas que não estão em `expectedDocuments`. Só informada.
 - **Calibração:** com as notas já obtidas, testa valores de 0,30 a 0,70 em passos de 0,01 e mostra acerto e recusa pela nota. Entre os valores com pelo menos 95% de acerto, com folga sobre a meta, escolher o que mais recusa; no empate, o de maior acerto e depois o maior valor. A LLM cobre as recusas restantes.
+  - **Regra trocada na T8, depois de ver os dados.** A original era "o maior valor que mantém pelo menos 95% de acerto" e daria 0,46. De 0,43 a 0,46 a recusa pela nota é a mesma (46,2%), mas o acerto cai de 100% para 95,5%, porque a E12 se perde. Subir a nota só perderia acerto, então a regra passou a priorizar a recusa e, no empate, o acerto.
+  - **Sem folga:** 0,43 fica no limite da E12. Trocar o modelo de embedding ou editar a base exige recalibrar.
 - Saída no terminal e em `eval/relatorio.md`, versionado, com data, modelos e nota mínima. A API não informa os modelos: o relatório usa o texto de `--label`. A nota mínima vem de `/api/dev/search`. Código de saída: 0 metas atingidas, 1 meta não atingida ou erro numa resposta do escopo, 2 API fora ou não pronta. Com `--retrieval-only`, só o acerto decide a saída.
 
 ---

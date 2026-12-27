@@ -8,9 +8,11 @@ categoria: Trocas e devoluções
 
 ## Prazo e condições
 
-O tamanho não serviu ou a cor não agradou? Você pode trocar em até 30 dias corridos após o recebimento. O produto deve estar sem sinais de uso e com a embalagem.
+O tamanho não serviu ou a cor não agradou? Você pode trocar em até 30 dias corridos após o recebimento, o que dá cerca de 1 mês. O produto deve estar sem sinais de uso e com a embalagem.
 
-A troca é pelo mesmo produto, em outro tamanho ou outra cor. Para levar um produto diferente, devolva o que recebeu em até 7 dias corridos após o recebimento e faça um novo pedido.
+O prazo é contado em dias, a partir da entrega do pedido. Se você pedir a troca depois de 30 dias corridos, ela está fora do prazo.
+
+A troca é pelo mesmo produto, em outro tamanho ou outra cor. Em calçados, o tamanho é o número: mudar a numeração do mesmo modelo é troca de tamanho. Para levar um produto diferente, devolva o que recebeu em até 7 dias corridos após o recebimento e faça um novo pedido.
 
 ## Como pedir a troca
 
@@ -30,7 +32,7 @@ Quem ganhou o presente pode pedir a troca de tamanho ou cor. Basta ter o número
 
 ### Até quando posso trocar o tamanho ou a cor?
 
-Você pode trocar em até 30 dias corridos após o recebimento. O produto precisa estar sem sinais de uso e com a embalagem.
+Você pode trocar em até 30 dias corridos após o recebimento, cerca de 1 mês. Se você pedir depois disso, a troca está fora do prazo. O produto precisa estar sem sinais de uso e com a embalagem.
 
 ### A troca é grátis?
 
@@ -42,4 +44,4 @@ Sim. Peça o número do pedido a quem comprou e fale com o atendimento em até 3
 
 ### Posso trocar por um produto diferente?
 
-A troca é só de tamanho ou cor. Para levar outro produto, faça a devolução em até 7 dias corridos após o recebimento e compre o que você prefere em um novo pedido.
+A troca é só de tamanho ou cor. Em calçados, o tamanho é o número: mudar a numeração do mesmo modelo é troca de tamanho. Para levar outro produto, faça a devolução em até 7 dias corridos após o recebimento e compre o que você prefere em um novo pedido.

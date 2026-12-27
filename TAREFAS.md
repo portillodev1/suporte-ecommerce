@@ -10,9 +10,9 @@
 - [ ] **T2 Automação:** CI, `.claude/settings.json`, `.mcp.json`, `scripts/run-agent.sh`, ruleset da `main`. Aceite: um PR de teste roda o CI e o agente não consegue fazer merge.
 
 ## Autônomas
-- [ ] **T3 Base de conhecimento:** documentos da loja. Aceite: todos os temas do plano, cabeçalho válido, sem contradições.
-- [ ] **T4 Indexação:** worker de embeddings. Aceite: testes com fake; 503 antes de pronto; erro claro sem Ollama.
-- [ ] **T5 Busca:** top 4 com nota mínima. Aceite: testes de relevante e fora do escopo.
+- [x] **T3 Base de conhecimento:** documentos da loja. Aceite: todos os temas do plano, cabeçalho válido, sem contradições.
+- [x] **T4 Indexação:** worker de embeddings. Aceite: testes com fake; 503 antes de pronto; erro claro sem Ollama.
+- [x] **T5 Busca:** top 4 com nota mínima. Aceite: testes de relevante e fora do escopo.
 - [ ] **T6 Chat:** `/api/chat` com SSE e fontes. Aceite: testes de API; sem contexto, a LLM não é chamada.
 - [ ] **T7 Tela de suporte:** FAQ e chatbot. Aceite: testes de componente; estados de carregando e erro.
 - [ ] **T8 Avaliação:** `eval/perguntas.json` e script com relatório. Aceite: nota mínima calibrada e metas do plano atingidas.

@@ -1,9 +1,11 @@
 """Corpo e verificações comuns a /api/chat e /api/dev/search."""
 
+import asyncio
+from collections.abc import Coroutine
 from dataclasses import dataclass
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from pydantic import BaseModel, StringConstraints
 
 from support_api.common.problems import ProblemError
@@ -25,6 +27,11 @@ class ChatRequestBody(BaseModel):
 class ChatRequest:
     message: str
     history: tuple[HistoryMessage, ...]
+
+
+def escape_markup(text: str) -> str:
+    """Impede que o cliente abra ou feche as marcações usadas nos prompts."""
+    return text.replace("<", "\N{SINGLE LEFT-POINTING ANGLE QUOTATION MARK}")
 
 
 async def parse_chat_request(
@@ -67,3 +74,35 @@ async def ready_chat_request(
     """
     await require_ready(context)
     return request
+
+
+class ClientDisconnectedError(ProblemError):
+    """O cliente saiu antes da resposta. Ninguém recebe este erro: ele só encerra a rota."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            499, "client_disconnected", "Requisição cancelada", "O cliente cancelou a requisição."
+        )
+
+
+async def cancel_on_disconnect[T](request: Request, work: Coroutine[Any, Any, T]) -> T:
+    """Roda `work` e o cancela se o cliente desconectar. O corpo já precisa ter sido lido.
+
+    O FastAPI só percebe a desconexão depois que a resposta começa.
+    """
+    working = asyncio.create_task(work)
+    leaving = asyncio.create_task(_wait_for_disconnect(request))
+    try:
+        await asyncio.wait((working, leaving), return_when=asyncio.FIRST_COMPLETED)
+        if working.done():
+            return working.result()
+        raise ClientDisconnectedError
+    finally:
+        working.cancel()
+        leaving.cancel()
+        await asyncio.gather(working, leaving, return_exceptions=True)
+
+
+async def _wait_for_disconnect(request: Request) -> None:
+    while (await request.receive())["type"] != "http.disconnect":
+        pass

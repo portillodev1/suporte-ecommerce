@@ -3,8 +3,9 @@
 import asyncio
 import logging
 import time
-from collections.abc import AsyncGenerator, Sequence
-from contextlib import aclosing
+from collections.abc import AsyncGenerator, Iterator, Sequence
+from contextlib import aclosing, contextmanager
+from dataclasses import dataclass
 from typing import Literal, cast
 
 from fastapi.sse import ServerSentEvent
@@ -28,52 +29,67 @@ class IncompleteAnswerError(Exception):
     """O modelo parou sem avisar que terminou, ou terminou sem texto."""
 
 
-async def stream_answer(
-    context: AppContext, request: ChatRequest, chunks: Sequence[RetrievedChunk]
-) -> AsyncGenerator[ServerSentEvent]:
-    """Transmite a resposta e termina com exatamente um `done` ou `error`, salvo cancelamento."""
-    started = time.perf_counter()
-    # Só muda quando a resposta termina: o cancelamento interrompe o gerador em qualquer ponto.
-    outcome = "cancelled"
-    try:
-        if not chunks:
-            yield _delta(REFUSAL)
-            outcome = "no_context"
-            yield _done("no_context", ())
-            return
+@dataclass(slots=True)
+class QuestionRecord:
+    # Só muda quando a pergunta termina: o cancelamento pode interromper em qualquer ponto.
+    outcome: str = "cancelled"
+    chunks: int = 0
 
-        history = trim_history(request.history, context.settings)
-        messages = build_messages(request.message, history, chunks)
-        answer = ""
-        try:
-            async with aclosing(_generate(context, messages)) as texts:
-                async for text in texts:
-                    answer += text
-                    yield _delta(text)
-            if not answer.strip():
-                raise IncompleteAnswerError
-        except TimeoutError:
-            outcome = "llm_timeout"
-            yield _error("llm_timeout")
-        except Exception as error:
-            # Cada provedor falha com exceções próprias. O log leva só o tipo, nunca a conversa.
-            logger.warning("A LLM falhou: %s", type(error).__name__)
-            outcome = "llm_failed"
-            yield _error("llm_failed")
-        else:
-            if is_refusal(answer):
-                outcome = "no_context"
-                yield _done("no_context", ())
-            else:
-                outcome = "answered"
-                yield _done("answered", chunks)
+
+@contextmanager
+def log_question() -> Iterator[QuestionRecord]:
+    """Registra uma única linha ao sair, com a duração desde a entrada e sem nada da conversa."""
+    started = time.perf_counter()
+    record = QuestionRecord()
+    try:
+        yield record
     finally:
         logger.info(
             "Pergunta encerrada: resultado=%s duracao=%.1fs trechos=%d",
-            outcome,
+            record.outcome,
             time.perf_counter() - started,
-            len(chunks),
+            record.chunks,
         )
+
+
+async def stream_answer(
+    context: AppContext,
+    request: ChatRequest,
+    chunks: Sequence[RetrievedChunk],
+    record: QuestionRecord,
+) -> AsyncGenerator[ServerSentEvent]:
+    """Transmite a resposta e termina com exatamente um `done` ou `error`, salvo cancelamento."""
+    if not chunks:
+        yield _delta(REFUSAL)
+        record.outcome = "no_context"
+        yield _done("no_context", ())
+        return
+
+    history = trim_history(request.history, context.settings)
+    messages = build_messages(request.message, history, chunks)
+    answer = ""
+    try:
+        async with aclosing(_generate(context, messages)) as texts:
+            async for text in texts:
+                answer += text
+                yield _delta(text)
+        if not answer.strip():
+            raise IncompleteAnswerError
+    except TimeoutError:
+        record.outcome = "llm_timeout"
+        yield _error("llm_timeout")
+    except Exception as error:
+        # Cada provedor falha com exceções próprias. O log leva só o tipo, nunca a conversa.
+        logger.warning("A LLM falhou: %s", type(error).__name__)
+        record.outcome = "llm_failed"
+        yield _error("llm_failed")
+    else:
+        if is_refusal(answer):
+            record.outcome = "no_context"
+            yield _done("no_context", ())
+        else:
+            record.outcome = "answered"
+            yield _done("answered", chunks)
 
 
 async def _generate(context: AppContext, messages: list[BaseMessage]) -> AsyncGenerator[str]:

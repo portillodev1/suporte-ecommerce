@@ -1,8 +1,9 @@
-"""O cliente cancela e a chamada à LLM para (CHAT-16)."""
+"""O cliente cancela e a chamada à LLM para, na resposta ou na reescrita (CHAT-16)."""
 
 import asyncio
 import gc
 import logging
+import re
 import socket
 from collections.abc import AsyncGenerator, AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -11,37 +12,61 @@ from typing import cast
 import httpx
 import pytest
 import uvicorn
+from fastapi import Request
 from fastapi.sse import ServerSentEvent
 from langchain_core.language_models import BaseChatModel
+from starlette.types import Message
 
 from support_api.ai.providers import create_providers
 from support_api.chat.router import open_answer
-from support_api.chat.service import stream_answer
+from support_api.chat.service import log_question, stream_answer
 from support_api.common.requests import ChatRequest
 from support_api.context import AppContext
 from support_api.retrieval.retriever import RetrievedChunk
 from tests.ai.test_cancellation import TIMEOUT, HangingOllama, within_timeout
 from tests.conftest import MakeApp, MakeContext, make_settings
-from tests.fakes import ChatScript, FakeChatModel, make_providers
+from tests.fakes import ChatScript, FakeChatModel, FakeEmbeddings, make_providers
 from tests.retrieval.samples import QUESTION, make_chunk, store_chunks
 
 
 @asynccontextmanager
-async def running_api(make_app: MakeApp, model: BaseChatModel) -> AsyncIterator[str]:
+async def running_api(
+    make_app: MakeApp,
+    model: BaseChatModel,
+    *,
+    rewrite_model: BaseChatModel | None = None,
+    embeddings: FakeEmbeddings | None = None,
+    path: str = "/api/chat",
+) -> AsyncIterator[str]:
     async def indexer(context: AppContext) -> None:
         store_chunks(context, {"devolucao": 0.8})
         context.readiness.mark_ready()
 
-    app = make_app(providers=make_providers(chat_model=model), indexer=indexer)
+    app = make_app(
+        providers=make_providers(
+            chat_model=model, rewrite_model=rewrite_model, embeddings=embeddings
+        ),
+        indexer=indexer,
+    )
     listener = socket.create_server(("127.0.0.1", 0))
     config = uvicorn.Config(app, log_level="warning", log_config=None)
     server = uvicorn.Server(config)
     serving = asyncio.create_task(server.serve(sockets=[listener]))
     try:
-        yield f"http://127.0.0.1:{listener.getsockname()[1]}/api/chat"
+        yield f"http://127.0.0.1:{listener.getsockname()[1]}{path}"
     finally:
         server.should_exit = True
         await serving
+
+
+def connected_request() -> Request:
+    """Requisição de um cliente que nunca desconecta."""
+
+    async def receive() -> Message:
+        await asyncio.Event().wait()
+        raise AssertionError("inalcançável")
+
+    return Request({"type": "http"}, receive)
 
 
 async def wait_until(condition: Callable[[], bool]) -> None:
@@ -52,11 +77,16 @@ async def wait_until(condition: Callable[[], bool]) -> None:
     pytest.fail("A condição não foi atingida no prazo")
 
 
-def assert_only_cancelled_was_logged(caplog: pytest.LogCaptureFixture) -> None:
+def assert_single_info(caplog: pytest.LogCaptureFixture, line: str) -> None:
     names = ("support_api", "uvicorn", "asyncio")
     records = [r for r in caplog.records if r.name.startswith(names) and r.levelno > logging.DEBUG]
     assert [r.levelno for r in records] == [logging.INFO]
-    assert "resultado=cancelled" in records[0].getMessage()
+    assert re.fullmatch(line, records[0].getMessage())
+
+
+def assert_only_cancelled_was_logged(caplog: pytest.LogCaptureFixture) -> None:
+    line = r"Pergunta encerrada: resultado=cancelled duracao=\d+\.\ds trechos=1"
+    assert_single_info(caplog, line)
 
 
 @pytest.mark.parametrize(
@@ -120,6 +150,60 @@ async def test_client_disconnect_closes_the_ollama_connection(
             await within_timeout(ollama.closed.wait())
 
 
+FOLLOW_UP = {"message": "e se for presente?", "history": [{"role": "user", "content": QUESTION}]}
+CANCELLED_LINE = r"Pergunta encerrada: resultado=cancelled duracao=\d+\.\ds trechos=0"
+
+
+@pytest.mark.parametrize(
+    ("path", "line"),
+    [
+        ("/api/chat", CANCELLED_LINE),
+        ("/api/dev/search", "O cliente desconectou antes da resposta"),
+    ],
+)
+async def test_client_disconnect_during_the_rewrite_cancels_it(
+    make_app: MakeApp, caplog: pytest.LogCaptureFixture, path: str, line: str
+) -> None:
+    """A resposta ainda não começou, e o FastAPI não avisa a rota sozinho."""
+    caplog.set_level(logging.INFO, "support_api")
+    model = FakeChatModel()
+    rewrite_model = FakeChatModel(ChatScript(("a",), first_delay=60))
+    async with (
+        running_api(make_app, model, rewrite_model=rewrite_model, path=path) as url,
+        httpx.AsyncClient(trust_env=False) as client,
+    ):
+        sending = asyncio.create_task(client.post(url, json=FOLLOW_UP))
+        await wait_until(lambda: bool(rewrite_model.calls))
+        sending.cancel()
+
+        await wait_until(lambda: rewrite_model.calls[0].outcome != "running")
+        await wait_until(lambda: bool(caplog.records))
+
+    assert rewrite_model.calls[0].outcome == "cancelled"
+    assert model.calls == []
+    assert_single_info(caplog, line)
+
+
+async def test_client_disconnect_during_the_search_cancels_it(
+    make_app: MakeApp, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO, "support_api")
+    model = FakeChatModel()
+    embeddings = FakeEmbeddings(delay=60)
+    async with (
+        running_api(make_app, model, embeddings=embeddings) as url,
+        httpx.AsyncClient(trust_env=False) as client,
+    ):
+        sending = asyncio.create_task(client.post(url, json={"message": QUESTION}))
+        await wait_until(lambda: bool(embeddings.texts))
+        sending.cancel()
+
+        await wait_until(lambda: bool(caplog.records))
+
+    assert model.calls == []
+    assert_single_info(caplog, CANCELLED_LINE)
+
+
 async def test_closing_while_an_event_is_being_sent_closes_the_model(
     make_context: MakeContext, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -127,12 +211,13 @@ async def test_closing_while_an_event_is_being_sent_closes_the_model(
     caplog.set_level(logging.INFO, "support_api")
     model = FakeChatModel(ChatScript(("a", "b")))
     context = make_context(providers=make_providers(chat_model=model))
-    events = stream_answer(
-        context, ChatRequest(QUESTION, ()), [RetrievedChunk(make_chunk("devolucao"), 0.8)]
-    )
+    chunks = [RetrievedChunk(make_chunk("devolucao"), 0.8)]
+    with log_question() as record:
+        record.chunks = len(chunks)
+        events = stream_answer(context, ChatRequest(QUESTION, ()), chunks, record)
 
-    assert (await anext(events)).data == {"text": "a"}
-    await events.aclose()
+        assert (await anext(events)).data == {"text": "a"}
+        await events.aclose()
     await wait_until(lambda: model.calls[0].outcome != "running")
 
     assert model.calls[0].outcome == "closed"
@@ -150,7 +235,7 @@ async def test_closing_the_dependency_closes_the_model(
     # O FastAPI pede a anotação AsyncIterator, mas a dependência é um gerador, que tem `aclose`.
     dependency = cast(
         AsyncGenerator[AsyncGenerator[ServerSentEvent]],
-        open_answer(ChatRequest(QUESTION, ()), context),
+        open_answer(connected_request(), ChatRequest(QUESTION, ()), context),
     )
 
     # `events` fica referenciado até o fim, para o coletor não fechar o gerador no lugar dela.
@@ -163,3 +248,21 @@ async def test_closing_the_dependency_closes_the_model(
     assert_only_cancelled_was_logged(caplog)
     with pytest.raises(StopAsyncIteration):
         await anext(events)
+
+
+async def test_leaving_before_the_first_event_is_still_logged(
+    make_context: MakeContext, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A resposta foi aberta, mas o gerador nem começou: a linha não pode depender dele."""
+    caplog.set_level(logging.INFO, "support_api")
+    context = make_context()
+    store_chunks(context, {"devolucao": 0.8})
+    dependency = cast(
+        AsyncGenerator[AsyncGenerator[ServerSentEvent]],
+        open_answer(connected_request(), ChatRequest(QUESTION, ()), context),
+    )
+
+    await anext(dependency)
+    await dependency.aclose()
+
+    assert_only_cancelled_was_logged(caplog)

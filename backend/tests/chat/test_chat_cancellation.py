@@ -4,15 +4,18 @@ import asyncio
 import gc
 import logging
 import socket
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncGenerator, AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from typing import cast
 
 import httpx
 import pytest
 import uvicorn
+from fastapi.sse import ServerSentEvent
 from langchain_core.language_models import BaseChatModel
 
 from support_api.ai.providers import create_providers
+from support_api.chat.router import open_answer
 from support_api.chat.service import stream_answer
 from support_api.common.requests import ChatRequest
 from support_api.context import AppContext
@@ -134,3 +137,29 @@ async def test_closing_while_an_event_is_being_sent_closes_the_model(
 
     assert model.calls[0].outcome == "closed"
     assert_only_cancelled_was_logged(caplog)
+
+
+async def test_closing_the_dependency_closes_the_model(
+    make_context: MakeContext, caplog: pytest.LogCaptureFixture
+) -> None:
+    """O FastAPI fecha só a dependência: ela precisa fechar a resposta, sem esperar o coletor."""
+    caplog.set_level(logging.INFO, "support_api")
+    model = FakeChatModel(ChatScript(("a", "b")))
+    context = make_context(providers=make_providers(chat_model=model))
+    store_chunks(context, {"devolucao": 0.8})
+    # O FastAPI pede a anotação AsyncIterator, mas a dependência é um gerador, que tem `aclose`.
+    dependency = cast(
+        AsyncGenerator[AsyncGenerator[ServerSentEvent]],
+        open_answer(ChatRequest(QUESTION, ()), context),
+    )
+
+    # `events` fica referenciado até o fim, para o coletor não fechar o gerador no lugar dela.
+    events = await anext(dependency)
+    assert (await anext(events)).data == {"text": "a"}
+    await dependency.aclose()
+    await wait_until(lambda: model.calls[0].outcome != "running")
+
+    assert model.calls[0].outcome == "closed"
+    assert_only_cancelled_was_logged(caplog)
+    with pytest.raises(StopAsyncIteration):
+        await anext(events)

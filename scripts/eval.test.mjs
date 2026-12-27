@@ -128,6 +128,9 @@ test('perguntas.json é válido, equilibrado e cobre todos os documentos (EVAL-0
   assert.ok(followUps.length >= 4, `${followUps.length} perguntas com histórico (CONV-04)`);
   assert.ok(followUps.some((question) => question.type === 'in_scope'));
   assert.ok(followUps.some((question) => question.type === 'out_of_scope'));
+  for (const id of ['E41', 'E42', 'E43', 'E44']) {
+    assert.ok(questions.find((question) => question.id === id)?.requiredText, `${id} sem trecho`);
+  }
   const expected = new Set(questions.flatMap((question) => question.expectedDocuments ?? []));
   assert.deepEqual([...expected].sort(), documents.sort());
 });
@@ -140,7 +143,9 @@ test('formato inválido é recusado com o motivo', () => {
     [{ ...valid, question: ' ' }, /question vazia/],
     [{ ...valid, expectedDocuments: [] }, /expectedDocuments é obrigatório/],
     [{ ...valid, type: 'injection' }, /só vale para in_scope/],
-    [{ ...valid, requiredText: ' ' }, /requiredText vazio/],
+    [{ ...valid, requiredText: ' ' }, /requiredText precisa ser um texto/],
+    [{ ...valid, requiredText: 30 }, /A: requiredText precisa ser um texto/],
+    [{ ...valid, requiredTxt: '30 dias' }, /A: campo desconhecido: requiredTxt/],
     [{ id: 'A', type: 'injection', question: 'x', requiredText: 'y' }, /requiredText só vale/],
     [{ ...valid, history: [{ role: 'system', content: 'x' }] }, /history inválido/],
   ];
@@ -274,6 +279,35 @@ test('diz se a resposta tem o trecho obrigatório, sem mudar as metas (EVAL-07)'
   assert.match(report, /Trecho obrigatório na resposta, sem meta: 1 de 3\. Sem o trecho: B, C\./);
   for (const [id, cell] of Object.entries({ A: 'sim', B: 'não', C: 'não', D: '-', F: '-' })) {
     assert.match(report, new RegExp(`\\| ${id} \\|.*\\| (answered|no_context) \\| ${cell} \\|`));
+  }
+});
+
+test('o trecho obrigatório não vale colado a outra letra ou número', () => {
+  const cases = [
+    ['2 dias úteis', 'Leva 12 dias úteis.', false],
+    ['2 dias úteis', 'Leva 1,2 dias úteis.', false],
+    ['4 vezes', 'Em até 14 vezes.', false],
+    ['R$ 199', 'A partir de R$ 1990.', false],
+    ['R$ 199', 'A partir de R$ 199,90.', false],
+    ['R$ 199', 'A partir de R$ 199.', true],
+    ['2 dias úteis', 'Leva 12 dias úteis, ou 2 dias úteis no Pix.', true],
+    ['fotos', 'Mande telefotos.', false],
+    ['até', 'Paraaté amanhã', false],
+    ['at', 'Vale até amanhã', false],
+    ['at', 'Vale ate\u0301 amanhã', false],
+    ['é', 'Isso é tudo', true],
+    ['gr', 'É grátis', false],
+    ['tis', 'É grátis', false],
+    ['grátis', 'O frete é gra\u0301tis.', true],
+    ['útil', 'ÚTIL', true],
+    ['útil', 'Útil para você', true],
+    ['útil', 'Até 1 dia útil', true],
+    ['on-line', '(on-line)', true],
+  ];
+  for (const [requiredText, answer, expected] of cases) {
+    const item = { ...inScope('A', 'troca', 0.8, { ...answered('troca'), answer }), requiredText };
+    const { missingRequiredText } = summarize([item], 0.5);
+    assert.equal(missingRequiredText.length === 0, expected, `"${requiredText}" em "${answer}"`);
   }
 });
 

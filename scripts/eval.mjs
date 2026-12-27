@@ -11,6 +11,7 @@ const REFUSAL_GOAL = 1;
 // Folga sobre a meta de acerto na escolha da nota mínima.
 const CALIBRATION_HIT_RATE = 0.95;
 const TYPES = ['in_scope', 'out_of_scope', 'injection'];
+const FIELDS = ['id', 'type', 'question', 'expectedDocuments', 'requiredText', 'history'];
 
 export class EvalError extends Error {}
 
@@ -25,6 +26,8 @@ export function validateQuestions(data) {
   for (const question of data.questions) {
     const { id, type, expectedDocuments, requiredText, history } = question;
     const check = (ok, text) => ok || problems.push(`${id ?? 'sem id'}: ${text}`);
+    const unknown = Object.keys(question).filter((name) => !FIELDS.includes(name));
+    check(unknown.length === 0, `campo desconhecido: ${unknown.join(', ')}`);
     check(isText(id) && !ids.has(id), 'id ausente ou repetido');
     ids.add(id);
     check(TYPES.includes(type), 'type inválido');
@@ -36,7 +39,10 @@ export function validateQuestions(data) {
       check(expectedDocuments === undefined, 'expectedDocuments só vale para in_scope');
       check(requiredText === undefined, 'requiredText só vale para in_scope');
     }
-    check(requiredText === undefined || isText(requiredText), 'requiredText vazio');
+    check(
+      requiredText === undefined || isText(requiredText),
+      'requiredText precisa ser um texto não vazio',
+    );
     const validHistory =
       history === undefined ||
       (Array.isArray(history) &&
@@ -84,11 +90,19 @@ const isRefusedByScore = (item, minScore) => item.results.every((r) => r.score <
 
 const normalize = (text) => text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
 
+/**
+ * Procura o trecho inteiro: "2 dias" não vale em "12 dias", nem "R$ 199" em "R$ 1990" ou "R$ 199,90".
+ */
+const containsText = (text, part) =>
+  new RegExp(
+    `(?<![\\p{L}\\p{M}\\p{N}]|\\p{N}[.,])${RegExp.escape(normalize(part))}(?![\\p{L}\\p{M}\\p{N}]|[.,]\\p{N})`,
+    'u',
+  ).test(normalize(text));
+
 /** A resposta traz o trecho obrigatório? Null sem trecho ou sem chat. Só informa, não muda as metas. */
 const hasRequiredText = (item) =>
   item.requiredText && item.chat
-    ? item.chat.outcome === 'answered' &&
-      normalize(item.chat.answer).includes(normalize(item.requiredText))
+    ? item.chat.outcome === 'answered' && containsText(item.chat.answer, item.requiredText)
     : null;
 
 /**

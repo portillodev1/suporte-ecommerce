@@ -118,7 +118,7 @@ backend/
 frontend/          T1 traz pronto, T7 implementa
 knowledge-base/    T3
 eval/              T8, T9
-scripts/           check.sh (T1), run-agent.sh (T2), eval.mjs (T8)
+scripts/           check.sh (T1), run-agent.sh (T2), eval.mjs (T8); harness.mjs, specs.mjs e session-start.sh (T17)
 .github/, .claude/, .mcp.json, docs/   T2
 README.md          T10
 ```
@@ -566,6 +566,7 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 
 - Back-end, a partir de `backend/`, depois de `uv sync --locked`: `uv run --no-sync` com `ruff check .`, `ruff format --check .`, `mypy`, `bandit -q -r src`, `pip-audit --skip-editable` e `pytest --cov`.
 - Front-end: `npm run lint`, `prettier --check`, `npm test -- --no-watch` e `npm run build`. O `npm ci` só roda se o `package-lock.json` for mais novo que a instalação.
+- Scripts e guias dos agentes, no job do front por causa do Node: `node scripts/harness.mjs` e `node --test 'scripts/*.test.mjs'`.
 - `mypy` em modo `strict` sobre `src` e `tests`. Cobertura com ramos, mínimo de 90% em `src`.
 - `pip-audit` usa a rede. Vulnerabilidade sem correção só é ignorada pelo identificador, com justificativa no PR.
 - `pytest` começa em um processo só. Usar `-n auto` no gate quando a suíte passar de 15 s.

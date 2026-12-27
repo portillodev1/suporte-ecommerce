@@ -42,7 +42,7 @@ As perguntas frequentes da página saem dos mesmos arquivos e funcionam mesmo se
 
 ## Instalação
 
-Rode os comandos na ordem, a partir da mesma pasta.
+Antes do primeiro comando, instale o Git, o uv, o Node.js e o Ollama pelos links da tabela acima. Depois, rode os comandos na ordem. Do `cd` em diante, fique sempre na pasta do projeto.
 
 Clone o repositório:
 
@@ -199,7 +199,7 @@ A avaliação faz à API as perguntas de [`eval/perguntas.json`](eval/perguntas.
 node scripts/eval.mjs
 ```
 
-O comando **substitui** o [`eval/relatorio.md`](eval/relatorio.md), que é versionado. Se usar outros modelos, identifique-os com `--label "nome dos modelos"`. Para medir só a busca, bem mais rápido, use `--retrieval-only`.
+O comando **substitui** o [`eval/relatorio.md`](eval/relatorio.md), que é versionado. Se usar outros modelos, identifique-os com `--label "nome dos modelos"`. Para medir só a busca, bem mais rápido, use `--retrieval-only`. A avaliação completa leva de 2 a 3 minutos em um M1 Pro.
 
 | Medida | O que significa | Meta |
 | --- | --- | --- |
@@ -215,13 +215,13 @@ O código de saída é 0 com as metas atingidas, 1 com meta não atingida ou err
 <!-- Ao medir de novo, atualize só este bloco, com os números de eval/relatorio.md. -->
 ### Última medição
 
-Feita em 2026-12-27, com os modelos padrão e 35 perguntas. As perguntas de continuação entraram depois e ainda não foram medidas aqui.
+Feita em 2026-12-27, com os modelos padrão e 40 perguntas, 5 delas com conversa anterior.
 
 | Medida | Resultado | Meta | Situação |
 | --- | --- | --- | --- |
 | Acerto | 100,0% | 90% | Atingida |
-| Recusas corretas | 92,3% (12 de 13) | 100% | **Não atingida** |
-| Recusas indevidas | 1 de 22 | - | - |
+| Recusas corretas | 93,3% (14 de 15) | 100% | **Não atingida** |
+| Recusas indevidas | 1 de 25 | Sem meta | - |
 
 A recusa que faltou foi na pergunta "aceita cartao de debito?". Os documentos falam de cartão, mas não de débito. O chat respondeu sobre cartão em geral, quando deveria dizer que não encontrou.
 <!-- Fim do bloco da medição. -->
@@ -229,6 +229,7 @@ A recusa que faltou foi na pergunta "aceita cartao de debito?". Os documentos fa
 ## Limites conhecidos
 
 - **A meta de recusa não foi atingida.** Veja a [última medição](#última-medição).
+- **Às vezes o chat recusa o que sabe.** Ao perguntar o endereço para visitar a loja, ele diz que não encontrou, embora os documentos expliquem que não há loja física.
 - **O modelo pode errar**, mesmo quando cita a fonte certa. As fontes são os documentos encontrados na busca, e algumas podem não ter relação com a resposta.
 - **É uma demonstração local.** A API só aceita conexões do próprio computador. Não há login nem limite de uso, e não foi feita para ser publicada na internet.
 - **Nada fica salvo.** A conversa some ao recarregar a página, e o índice é refeito a cada início da API. Depois de editar um documento, reinicie a API.
@@ -261,6 +262,8 @@ npm start --prefix frontend -- --port 4300
 ```
 
 **O chat diz que está indisponível.** Confira `/health/ready`. Depois de pronta, a API não vigia o Ollama. Se ele foi fechado, `/health/ready` continua `ready`, mas o chat falha até você abri-lo de novo.
+
+**A resposta parou no meio.** Se a API cair durante a resposta, a página leva cerca de 45 segundos para mostrar o erro. Inicie a API de novo e clique em **Tentar de novo**.
 
 **A primeira resposta demora.** O Ollama carrega o modelo na memória na primeira pergunta. As seguintes tendem a começar mais rápido.
 

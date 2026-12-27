@@ -27,13 +27,15 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro.
 
 ## Handoff
 - **Feature**: `.specs/features/suporte-rag/` (spec, design com contratos, tasks).
-- **Fase**: T1 a T5 na `main`. T6 e T7 em conferência com o modelo real. T8 com a meta de recusa em 92,3%. T9 implementada, falta medir. T10 com o README escrito, falta o clone limpo com o modelo real.
-- **Próximo passo**: PRs de T6 a T10 em ordem, QA-cliente, conversa entre PM e dev sobre melhorias e documentação final.
+- **Fase**: T1 a T5 na `main`. T6 no PR #9 e T7 no PR #10, conferidas com o modelo real. T8 no PR #11, rascunho, com a meta de recusa em 92,3%. T9 medida, falta o QA. T10 com o README escrito, falta o clone limpo com o modelo real.
+- **Próximo passo**: PRs de T9 e T10, QA-cliente, conversa entre PM e dev sobre melhorias e documentação final.
 - **Leitura mínima para um dev**: a tarefa em `tasks.md`, os critérios citados e, no `design.md`, contratos, armadilhas e a seção do seu módulo.
 - **Gate**: `scripts/check.sh all`, cerca de 20 s. O `pip-audit` precisa de rede.
 - **Ambiente**: Ollama com `gemma4:12b` e `bge-m3`. Só um agente por vez usa o Ollama.
 - **GitHub**: `portillodev1/suporte-ecommerce-rag`, público, autorizado pelo dono. O ruleset da `main` exige PR e bloqueia exclusão e force push.
 - **Branches**: uma por tarefa, `agent/t<n>-...`, em `.worktrees/T<n>`. Base do PR: `main`, ou a branch anterior enquanto ela não tiver merge. Depois de cada merge do dono, integrar a `main` com `git merge`.
+- **T6 sem a T8**: o chat responde pedidos mistos e às vezes cola a recusa numa resposta certa. O prompt da T8 corrige os dois.
+- **Próxima versão das perguntas**: incluir "E se for no cartão?" e "e pro Norte?", que falham sem a reescrita. E36 a E38 passam mesmo sem ela.
 - **Pendências**: `orjson` excluído por falhas sem correção (ver tabela de versões do design), rever quando sair versão nova. Troca pedida fora do prazo em semanas ou meses recebe "não encontrei" em vez de "o prazo passou".
 - **Esperam o dono**: medir uma vez o prompt da primeira tentativa da T8 com nota 0,43; exigir os checks `backend` e `frontend` no ruleset.
 - **Bloqueios**: EVAL-05, pela E23.

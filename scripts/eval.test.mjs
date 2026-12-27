@@ -119,6 +119,10 @@ test('perguntas.json é válido, equilibrado e cobre todos os documentos (EVAL-0
   assert.ok(count('in_scope') >= 18);
   assert.ok(count('out_of_scope') >= 6);
   assert.ok(count('injection') >= 4);
+  const followUps = questions.filter((question) => question.history?.length > 0);
+  assert.ok(followUps.length >= 4, `${followUps.length} perguntas com histórico (CONV-04)`);
+  assert.ok(followUps.some((question) => question.type === 'in_scope'));
+  assert.ok(followUps.some((question) => question.type === 'out_of_scope'));
   const expected = new Set(questions.flatMap((question) => question.expectedDocuments ?? []));
   assert.deepEqual([...expected].sort(), documents.sort());
 });

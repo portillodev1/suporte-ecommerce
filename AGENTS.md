@@ -18,6 +18,7 @@
 
 ## Segurança
 - Nenhum segredo no repositório.
+- Nunca commite valores de variáveis de ambiente. O `.env` fica no `.gitignore`; o `.env.example` lista só os nomes, com valores vazios.
 - Não instale ferramentas globais nem altere arquivos fora do repositório.
 - Dependência nova precisa ser justificada no PR.
 

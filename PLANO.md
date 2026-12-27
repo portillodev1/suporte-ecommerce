@@ -6,30 +6,33 @@ Aba de suporte de uma loja fictícia com perguntas frequentes e, no final, "Fala
 ## Stack
 | Camada | Escolha | Motivo |
 |---|---|---|
-| Back-end | .NET 10, Minimal API | SDK já instalado |
+| Back-end | Python 3.12, FastAPI, `uv` | Decisão do dono: melhores bibliotecas de IA |
 | Front-end | Angular | Pode ser trocado por React ou Vue antes da T1 |
 | LLM | Ollama + `gemma4:12b` | Já instalado (cerca de 7,7 GB) |
 | Embedding | Ollama + `bge-m3` | Multilíngue; baixar com `ollama pull bge-m3` (cerca de 1,2 GB) |
-| Integração | `Microsoft.Extensions.AI` + `OllamaSharp` | Permite trocar o provedor e usar fakes nos testes |
-| Banco vetorial | `CommunityToolkit.VectorData.InMemory` 1.0.0 | Em memória, sem infraestrutura. Substitui o antigo conector do Semantic Kernel |
+| Integração | `langchain-core` + `langchain-ollama` | Permite trocar o provedor e usar fakes nos testes |
+| Banco vetorial | `InMemoryVectorStore` do `langchain-core` | Em memória, sem infraestrutura |
+| Qualidade | `ruff`, `mypy`, `pytest`, `bandit`, `pip-audit` | Lint, tipos, testes e segurança |
 
-Modelos ficam no `appsettings.json`, para quem tiver menos memória usar um menor (ex.: `gemma4:e2b`).
+Modelos são configuráveis por variável de ambiente, para quem tiver menos memória usar um menor (ex.: `gemma4:e2b`). Os padrões ficam no código. O `.env.example` lista só os nomes, com valores vazios; nenhum valor é commitado.
 
 ## Estrutura do repositório
 ```
-backend/src/Support.Api/
-backend/tests/Support.Tests/
+backend/src/support_api/
+backend/tests/
+backend/.env.example   # só nomes, valores vazios
 frontend/
 knowledge-base/     # documentos .md
 eval/perguntas.json
 scripts/
 .github/workflows/ci.yml
 .claude/settings.json
+.mcp.json
 AGENTS.md  CLAUDE.md  PLANO.md  TAREFAS.md  README.md
 ```
 
 ## Indexação (a cada início do back-end)
-Um `BackgroundService`:
+Uma tarefa em segundo plano:
 1. Verifica se o Ollama responde e se os modelos existem; se não, registra o comando que resolve.
 2. Lê `knowledge-base/*.md` (cabeçalho com `id`, `titulo`, `categoria`).
 3. Divide por títulos `##`, levando o título do documento junto em cada trecho.
@@ -51,15 +54,15 @@ Loja fictícia "Loja Exemplo", com aviso de que o conteúdo é inventado para de
 As regras não podem se contradizer entre documentos. As perguntas pré-definidas da tela saem desses mesmos arquivos (`GET /api/faq`), para FAQ e chat nunca divergirem.
 
 ## Testes
-- **Unitários e de API:** com `IChatClient` e gerador de embeddings falsos. Rodam no CI sem Ollama.
+- **Unitários e de API:** com modelo de chat e embeddings falsos. Rodam no CI sem Ollama.
 - **Avaliação do RAG (local):** cerca de 30 perguntas, incluindo fora do escopo e tentativas de burlar o prompt. Meta: documento certo entre os 4 primeiros em pelo menos 90% das perguntas no escopo, e recusa em todas as fora do escopo.
 
 ## Setup para quem clonar
-Pré-requisitos: .NET 10, Node 24 e Ollama.
+Pré-requisitos: `uv` (instala o Python 3.12 se faltar), Node 24 e Ollama.
 ```
 ollama pull gemma4:12b
 ollama pull bge-m3
-dotnet run --project backend/src/Support.Api
+uv run --directory backend python -m support_api
 cd frontend && npm install && npm start
 ```
 Rodar o Ollama direto no sistema. No macOS, dentro do Docker ele não usa a GPU.

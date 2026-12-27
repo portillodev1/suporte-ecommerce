@@ -188,6 +188,9 @@ class AppContext:
 
 - `async rewrite_question(context, question, history) -> str` em `retrieval/`. Sem histórico devolve a pergunta sem chamar a LLM. Com histórico usa `rewrite_model.ainvoke` sob `rag_rewrite_timeout_seconds`. Qualquer falha, menos o cancelamento, devolve a pergunta original.
 - A LLM de resposta recebe a pergunta original e o histórico; a reescrita serve só para a busca.
+- O histórico passa pelo mesmo corte do chat (`trim_history`); se nada couber, vale a regra de sem histórico. A conversa vai como texto dentro de `<conversa>`, com o mesmo escape de `<`.
+- Reescrita cortada pelo limite de tokens (`done_reason` igual a `length`) também devolve a pergunta original.
+- A reescrita roda antes da resposta, quando o FastAPI ainda não percebe que o cliente saiu. `cancel_on_disconnect`, em `common/requests.py`, vigia a conexão e cancela a chamada à LLM.
 
 ### Front-end (T7)
 

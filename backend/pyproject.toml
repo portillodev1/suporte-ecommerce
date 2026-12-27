@@ -1,0 +1,72 @@
+[project]
+name = "support-api"
+version = "0.1.0"
+description = "API de suporte da Loja Exemplo com RAG e LLM local"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.165.0",
+    "httpx==0.29.0",
+    "langchain-core==1.8.5",
+    "langchain-ollama==1.2.0",
+    "numpy==2.5.5",
+    "ollama==0.6.3",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.3",
+    "uvicorn==0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "bandit==1.9.4",
+    "httpx2",
+    "mypy==2.4.1",
+    "pip-audit==2.10.1",
+    # Exigidos no venv pelo MCP mcp-tools-py; o gate de lint é o ruff.
+    "pylint==4.1.5",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "pytest-json-report==1.5.0",
+    "pytest-xdist==3.8.0",
+    "ruff==0.17.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+exclude-newer = "2026-12-01"
+# O orjson 3.13.0 tem falhas de memória sem correção (PYSEC-2026-4403 a 4406). Só o langsmith o pede,
+# e ele usa o json da biblioteca padrão quando o orjson não está instalado. Remover esta linha quando
+# sair uma versão corrigida.
+override-dependencies = ["orjson; python_version < '3'"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "ASYNC", "S", "T20", "RUF", "PT", "C4", "RET"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"] # assert é a forma de verificar no pytest
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["support_api"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true

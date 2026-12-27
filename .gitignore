@@ -1,0 +1,15 @@
+.DS_Store
+bin/
+obj/
+TestResults/
+node_modules/
+dist/
+.angular/
+coverage/
+.env
+.env.*
+*.user
+.vs/
+.idea/
+.claude/settings.local.json
+.worktrees/

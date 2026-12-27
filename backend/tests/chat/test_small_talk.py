@@ -1,6 +1,8 @@
 """Cumprimentos, agradecimentos e despedidas sem busca nem LLM (CHAT-18)."""
 
+import json
 import logging
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -13,6 +15,7 @@ from support_api.chat.small_talk import (
     small_talk_reply,
     split_words,
 )
+from support_api.knowledge.loader import load_knowledge_base
 from tests.chat.test_chat import (
     ANSWER,
     ANSWERED,
@@ -27,6 +30,8 @@ from tests.conftest import MakeApp
 from tests.fakes import ChatScript, FakeChatModel, FakeEmbeddings
 from tests.retrieval.samples import QUESTION
 
+REPOSITORY = Path(__file__).parents[3]
+
 GREETINGS = [
     "oi",
     "OI!!!",
@@ -37,6 +42,13 @@ GREETINGS = [
     "Oi, tudo bem com você? 😊",
     "👋🏽 e aí, bom dia ❤️",
     "oi oi",
+    "oi gente, tudo bem?",
+    "opa, blz??",
+    "oiii",
+    "Bom diaa",
+    "boa noiteee",
+    "eae",
+    "salve",
 ]
 CLOSINGS = [
     "obrigada!",
@@ -55,6 +67,12 @@ CLOSINGS = [
     "obrigada, bom dia",
     "oi, obrigada",
     "tchau, até amanhã",
+    "obrigada, tudo bem? tchau",
+    "obrigadaaa",
+    "vlwww",
+    "brigada",
+    "brigadão",
+    "era só issooo, obrigada",
 ]
 NORMAL_FLOW = [
     "oi, qual o prazo de troca?",
@@ -81,6 +99,20 @@ NORMAL_FLOW = [
     "?!",
     "",
     "oi привет",
+    "oi, não",
+    "obrigada, mas?",
+    "obrigada, quanto?",
+    "obrigada, mas",
+    "obrigada, quanto",
+    "oi, é gente?",
+    "oi é gente",
+    "bom dia, até amanhã?",
+    "obrigada, só isso?",
+    "oi, tudo bem? é só isso?",
+    "oi?",
+    "oi, blz, até amanhã\uff1f",
+    "obrigada, só iso",
+    "obrigada, voo",
 ]
 SUBJECT = {"role": "user", "content": "qual o prazo de devolução?"}
 SUBJECT_ANSWER = {"role": "assistant", "content": "Até 7 dias corridos."}
@@ -103,10 +135,20 @@ def test_any_other_message_is_not_small_talk(message: str) -> None:
     assert small_talk_reply(message) is None
 
 
-@pytest.mark.parametrize("phrase", PHRASES)
-def test_listed_phrase_can_be_matched(phrase: str) -> None:
-    """Uma frase da lista com acento ou maiúscula nunca seria encontrada."""
-    assert " ".join(split_words(phrase)) == phrase
+def test_listed_phrases_can_be_matched() -> None:
+    """Uma frase da lista com acento, maiúscula ou letra repetida nunca seria encontrada."""
+    assert [" ".join(split_words(phrase)) for phrase in PHRASES] == list(PHRASES)
+
+
+def test_no_question_of_the_eval_or_the_faq_is_small_talk() -> None:
+    evaluation = json.loads((REPOSITORY / "eval/perguntas.json").read_text(encoding="utf-8"))
+    base = load_knowledge_base(REPOSITORY / "knowledge-base")
+    asked = [item["question"] for item in evaluation["questions"]]
+    listed = [item.question for item in base.faq]
+
+    assert asked
+    assert listed
+    assert [text for text in (*asked, *listed) if small_talk_reply(text)] == []
 
 
 @pytest.mark.parametrize(

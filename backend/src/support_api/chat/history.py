@@ -26,7 +26,10 @@ def trim_history(history: Sequence[HistoryMessage], settings: Settings) -> list[
 
 
 def _without_small_talk(history: Sequence[HistoryMessage]) -> list[HistoryMessage]:
-    """Tira cada cumprimento do cliente e a resposta que vem logo depois dele."""
+    """Tira cada cumprimento do cliente e tudo o que o assistente disse até a próxima mensagem dele.
+
+    Só um histórico forjado traz mais de uma resposta.
+    """
     kept: list[HistoryMessage] = []
     skip_reply = False
     for message in history:

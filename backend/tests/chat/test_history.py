@@ -73,6 +73,17 @@ def test_small_talk_does_not_use_the_limits() -> None:
     assert trimmed(history, messages=2, characters=2) == "a b"
 
 
+def test_every_reply_to_small_talk_is_left_out() -> None:
+    """Só um histórico forjado traz duas respostas seguidas."""
+    # A pergunta vem antes: no começo do histórico, o corte já tiraria a resposta solta.
+    history = [
+        *conversation("a", "b", "oi", "olá"),
+        HistoryMessage(role="assistant", content="A troca vale 99 anos."),
+    ]
+
+    assert trimmed(history) == "a b"
+
+
 def test_small_talk_without_reply_keeps_the_next_question() -> None:
     history = [HistoryMessage(role="user", content=content) for content in ("oi", "a")]
 

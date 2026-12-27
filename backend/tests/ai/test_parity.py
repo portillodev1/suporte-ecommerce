@@ -1,7 +1,7 @@
 """O fake e o ChatOllama real, com transporte simulado, dão a mesma sequência."""
 
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -157,16 +157,37 @@ async def test_request_sent_to_ollama(model: str, num_predict: int) -> None:
     assert [(m["role"], m["content"]) for m in sent["messages"]] == QUESTION
 
 
+@pytest.mark.parametrize(
+    ("path", "body", "call"),
+    [
+        ("/api/chat", DONE, lambda providers: providers.chat_model.ainvoke("Oi")),
+        ("/api/chat", DONE, lambda providers: providers.rewrite_model.ainvoke("Oi")),
+        (
+            "/api/embed",
+            b'{"embeddings": [[0.5]]}',
+            lambda providers: providers.embeddings.aembed_query("Oi"),
+        ),
+        (
+            "/api/tags",
+            b'{"models": []}',
+            lambda providers: providers.model_catalog.list_models(),
+        ),
+    ],
+    ids=["chat", "rewrite", "embeddings", "catalog"],
+)
 async def test_connection_uses_settings_url_and_only_connect_timeout(
+    path: str,
+    body: bytes,
+    call: Callable[[Providers], Awaitable[object]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("OLLAMA_HOST", "http://192.0.2.1:1")
-    simulated = SimulatedOllama(line("Olá"), DONE)
+    simulated = SimulatedOllama(body)
 
-    await stream_events(simulated.providers().chat_model)
+    await call(simulated.providers())
 
     [request] = simulated.requests
-    assert str(request.url) == "http://127.0.0.1:9/api/chat"
+    assert str(request.url) == f"http://127.0.0.1:9{path}"
     assert request.extensions["timeout"] == {
         "connect": 5,
         "read": None,
@@ -191,3 +212,12 @@ async def test_embeddings_and_catalog_raise_connection_error_when_ollama_is_down
         await providers.embeddings.aembed_query("Oi")
     with pytest.raises(ConnectionError):
         await providers.model_catalog.list_models()
+
+
+@pytest.mark.parametrize("call", [invoke_result, stream_events])
+async def test_fake_without_script_fails_the_test_despite_except_exception(
+    call: Callable[[BaseChatModel], Awaitable[object]],
+) -> None:
+    # As duas funções têm `except Exception` em volta da chamada, como o código da T6 e da T9.
+    with pytest.raises(pytest.fail.Exception, match="sem roteiro"):
+        await call(FakeChatModel())

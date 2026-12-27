@@ -6,11 +6,13 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+import pytest
 from langchain_core.callbacks import AsyncCallbackManagerForLLMRun, CallbackManagerForLLMRun
 from langchain_core.embeddings import Embeddings
-from langchain_core.language_models import BaseChatModel
+from langchain_core.language_models import BaseChatModel, LanguageModelInput
 from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
+from langchain_core.runnables import RunnableConfig
 from pydantic import PrivateAttr
 
 from support_api.ai.providers import ModelCatalog, Providers
@@ -55,6 +57,23 @@ class FakeChatModel(BaseChatModel):
     def _llm_type(self) -> str:
         return "fake"
 
+    def _require_script(self) -> None:
+        if not self._scripts:
+            # pytest.fail lança BaseException: um `except Exception` do código não a esconde.
+            pytest.fail("FakeChatModel chamado sem roteiro")
+
+    async def ainvoke(
+        self,
+        input: LanguageModelInput,
+        config: RunnableConfig | None = None,
+        *,
+        stop: list[str] | None = None,
+        **kwargs: Any,
+    ) -> AIMessage:
+        # Conferido aqui porque o ainvoke do LangChain troca BaseException por AttributeError.
+        self._require_script()
+        return await super().ainvoke(input, config, stop=stop, **kwargs)
+
     def _generate(
         self,
         messages: list[BaseMessage],
@@ -93,7 +112,7 @@ class FakeChatModel(BaseChatModel):
     ) -> AsyncIterator[ChatGenerationChunk]:
         call = ChatCall(messages, stop, kwargs)
         self._calls.append(call)
-        assert self._scripts, "FakeChatModel chamado sem roteiro"
+        self._require_script()
         script = self._scripts.popleft()
         try:
             await asyncio.sleep(script.first_delay)

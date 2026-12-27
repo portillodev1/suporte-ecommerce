@@ -206,7 +206,7 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro. O contexto e a
 - **ADR**: [docs/adr/AD-024-resposta-fixa-a-cumprimentos.md](../docs/adr/AD-024-resposta-fixa-a-cumprimentos.md)
 
 ### AD-025
-- **Decision**: Cada melhoria nova ganha feature própria em `.specs/features/<slug>/`. A `suporte-rag` não é dividida agora. Decisão do coordenador; o dono ainda não confirmou.
+- **Decision**: Cada melhoria nova ganha feature própria em `.specs/features/<slug>/`. A `suporte-rag` não é dividida agora. Proposta do coordenador, confirmada pelo dono em 2026-12-27.
 - **Reason**: spec, design e tarefas em um arquivo só passaram de 300, 600 e 500 linhas
 - **Trade-off**: a `suporte-rag` continua acima do limite de 100 linhas. Dividi-la obrigaria a conferir de novo a rastreabilidade dos critérios
 - **Scope**: `.specs/`
@@ -214,7 +214,7 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro. O contexto e a
 - **Status**: active
 
 ### AD-026
-- **Decision**: Decisão de arquitetura ou de dependência ganha ADR em `docs/adr/`, com o mesmo número daqui. O dono pediu que os agentes consultem ADRs; a regra de quando criar um é do coordenador, e o dono ainda não confirmou.
+- **Decision**: Decisão de arquitetura ou de dependência ganha ADR em `docs/adr/`, com o mesmo número daqui. O dono pediu que os agentes consultem ADRs; a regra de quando criar um foi proposta do coordenador, confirmada pelo dono em 2026-12-27.
 - **Reason**: o contexto e as alternativas se perdiam em uma linha
 - **Trade-off**: mais um arquivo para manter a cada decisão desse tipo
 - **Scope**: `docs/adr/`

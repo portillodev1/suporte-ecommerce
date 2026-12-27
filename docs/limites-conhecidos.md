@@ -60,7 +60,6 @@ Medidos na branch `agent/t16-atraso-embalagem-canais` (PR #19, rascunho).
 
 - **Perguntas 1, 3, 4, 5 e 6** de [melhorias](melhorias.md#perguntas-ao-dono). A pergunta 1 é a medição, uma única vez, do prompt da primeira tentativa da T8 com a nota 0,43.
 - **Regras da loja que a base não diz** ([#33](https://github.com/portillodev1/suporte-ecommerce-rag/issues/33)): o que vale para quantidade errada ("comprei 4 copos e só veio 2"); em quanto tempo a loja resolve um erro dela; o que acontece com quem avisa depois de 30 dias; o que a loja faz depois do e-mail sobre atraso; onde fica o chat com atendentes humanos.
-- **Forma de trabalho:** confirmar a AD-025 (uma feature por melhoria) e a AD-026 (quando criar um ADR), tomadas pelo coordenador.
 - **GitHub:** exigir os checks no ruleset (L22) e decidir se os PRs ficam com a correção automática, o Auto-fix ([#36](https://github.com/portillodev1/suporte-ecommerce-rag/issues/36)).
 
 ## Limites aceitos

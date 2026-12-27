@@ -62,6 +62,14 @@ Abra o aplicativo do Ollama. Se você instalou só a linha de comando, rode isto
 ollama serve
 ```
 
+Com o Ollama aberto, veja quais modelos você já tem:
+
+```bash
+ollama list
+```
+
+Se `gemma4:12b` e `bge-m3` já estiverem na lista, pule os dois downloads.
+
 Baixe o modelo que escreve as respostas (7,7 GB):
 
 ```bash
@@ -160,7 +168,7 @@ O `backend/.env` está no `.gitignore`. **Não coloque valores no `.env.example`
 | `SUPPORT_OLLAMA_CHAT_TIMEOUT_SECONDS` | 180 | 1 a 600 | Prazo da resposta inteira |
 | `SUPPORT_OLLAMA_EMBEDDING_TIMEOUT_SECONDS` | 60 | 1 a 600 | Prazo para gerar embeddings |
 | `SUPPORT_OLLAMA_RETRY_SECONDS` | 10 | 1 a 300 | Intervalo entre tentativas de preparar a busca |
-| `SUPPORT_RAG_KNOWLEDGE_BASE_PATH` | `knowledge-base` do repositório | Pasta existente | Pasta dos documentos |
+| `SUPPORT_RAG_KNOWLEDGE_BASE_PATH` | `knowledge-base` do repositório | Pasta existente | Pasta dos documentos. Prefira o caminho absoluto: com os comandos deste README, um relativo parte de `backend/` |
 | `SUPPORT_RAG_TOP_K` | 4 | 1 a 20 | Máximo de trechos por pergunta |
 | `SUPPORT_RAG_MIN_SCORE` | 0.43 | 0 a 1 | Nota mínima para um trecho ser usado |
 | `SUPPORT_RAG_REWRITE_TIMEOUT_SECONDS` | 30 | 1 a 600 | Prazo para reescrever a pergunta de continuação |
@@ -193,13 +201,19 @@ Cada verificação sai como `ok` ou `FALHOU`, e o detalhe das falhas vem no fim.
 
 ## Avaliação das respostas
 
-A avaliação faz à API as perguntas de [`eval/perguntas.json`](eval/perguntas.json), com os modelos reais. Deixe a API pronta e rode:
+A avaliação faz à API as perguntas de [`eval/perguntas.json`](eval/perguntas.json), com os modelos reais. Com a API no ar e pronta, abra um terceiro terminal na pasta do projeto e rode:
 
 ```bash
 node scripts/eval.mjs
 ```
 
-O comando **substitui** o [`eval/relatorio.md`](eval/relatorio.md), que é versionado. Se usar outros modelos, identifique-os com `--label "nome dos modelos"`. Para medir só a busca, bem mais rápido, use `--retrieval-only`. A avaliação completa leva de 2 a 3 minutos em um M1 Pro.
+O comando **substitui** o [`eval/relatorio.md`](eval/relatorio.md), que é versionado. Se usar outros modelos, identifique-os com `--label "nome dos modelos"`. A avaliação completa leva de 2 a 3 minutos em um M1 Pro.
+
+Para medir só a busca, bem mais rápido, use `--retrieval-only`. Ele também substitui o relatório, que fica sem as respostas e as recusas. Para descartar o relatório novo e voltar ao último commit:
+
+```bash
+git restore eval/relatorio.md
+```
 
 | Medida | O que significa | Meta |
 | --- | --- | --- |

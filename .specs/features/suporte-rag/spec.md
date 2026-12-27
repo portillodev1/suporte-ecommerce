@@ -219,78 +219,78 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 
 | Requirement ID | Story | Task | Status |
 | --- | --- | --- | --- |
-| KB-01 | Base e FAQ | T3 | In Tasks |
-| KB-02 | Base e FAQ | T3 | In Tasks |
-| KB-03 | Base e FAQ | T3 | In Tasks |
-| KB-04 | Base e FAQ | T3 | In Tasks |
-| KB-05 | Base e FAQ | T3 | In Tasks |
-| KB-06 | Base e FAQ | T3 | In Tasks |
-| FAQ-01 | Base e FAQ | T3 | In Tasks |
-| FAQ-02 | Base e FAQ | T3 | In Tasks |
-| IDX-01 | Indexação | T4 | In Tasks |
-| IDX-02 | Indexação | T4 | In Tasks |
-| IDX-03 | Indexação | T4 | In Tasks |
-| IDX-04 | Indexação | T4 | In Tasks |
-| IDX-05 | Indexação | T4 | In Tasks |
-| IDX-06 | Indexação | T4 | In Tasks |
-| IDX-07 | Indexação | T1 | Implementing |
-| CFG-01 | Indexação | T1 | Implementing |
-| CFG-02 | Indexação | T1 | Implementing |
-| CFG-03 | Indexação | T1 | Implementing |
-| HLT-01 | Indexação | T1 | Implementing |
-| HLT-02 | Indexação | T1, T4 | Implementing |
-| HLT-03 | Indexação | T1, T4 | Implementing |
-| RET-01 | Resposta | T5 | In Tasks |
-| RET-02 | Resposta | T5 | In Tasks |
-| RET-03 | Resposta | T5 | In Tasks |
-| RET-04 | Resposta | T5 | In Tasks |
-| CHAT-01 | Resposta | T6 | In Tasks |
-| CHAT-02 | Resposta | T6 | In Tasks |
-| CHAT-03 | Resposta | T6 | In Tasks |
-| CHAT-04 | Resposta | T6 | In Tasks |
-| CHAT-05 | Resposta | T6 | In Tasks |
-| CHAT-06 | Resposta | T6 | In Tasks |
-| CHAT-07 | Resposta | T1, T6 | Implementing |
-| CHAT-08 | Resposta | T1, T6 | Implementing |
-| CHAT-09 | Resposta | T6 | In Tasks |
-| CHAT-10 | Resposta | T6 | In Tasks |
-| CHAT-11 | Resposta | T6 | In Tasks |
-| CHAT-12 | Resposta | T6 | In Tasks |
-| CHAT-13 | Resposta | T6 | In Tasks |
-| CHAT-14 | Resposta | T6 | In Tasks |
-| CHAT-15 | Resposta | T6 | In Tasks |
-| CHAT-16 | Resposta | T6 | In Tasks |
-| CHAT-17 | Resposta | T6 | In Tasks |
-| SEC-01 | Resposta | T6, T8 | In Tasks |
-| UI-01 | Tela | T7 | In Tasks |
-| UI-02 | Tela | T7 | In Tasks |
-| UI-03 | Tela | T7 | In Tasks |
-| UI-04 | Tela | T7 | In Tasks |
-| UI-05 | Tela | T7 | In Tasks |
-| UI-06 | Tela | T7 | In Tasks |
-| UI-07 | Tela | T7 | In Tasks |
-| UI-08 | Tela | T7 | In Tasks |
-| UI-09 | Tela | T7 | In Tasks |
-| UI-10 | Tela | T7 | In Tasks |
-| UI-11 | Tela | T7 | In Tasks |
-| UI-12 | Tela | T7 | In Tasks |
-| EVAL-01 | Avaliação | T8 | In Tasks |
-| EVAL-02 | Avaliação | T8 | In Tasks |
-| EVAL-03 | Avaliação | T8 | In Tasks |
-| EVAL-04 | Avaliação | T8 | In Tasks |
-| EVAL-05 | Avaliação | T8 | In Tasks |
-| EVAL-06 | Avaliação | T8 | In Tasks |
-| CONV-01 | Acompanhamento | T9 | In Tasks |
-| CONV-02 | Acompanhamento | T9 | In Tasks |
-| CONV-03 | Acompanhamento | T9 | In Tasks |
-| CONV-04 | Acompanhamento | T9 | In Tasks |
-| OPS-01 | Automação | T1 | Implementing |
-| OPS-02 | Automação | T2 | In Tasks |
-| OPS-03 | Automação | T2 | In Tasks |
-| OPS-04 | Automação | T2 | In Tasks |
-| OPS-05 | Automação | T2 | In Tasks |
-| OPS-06 | Automação | T10 | In Tasks |
-| OPS-07 | Automação | T2 | In Tasks |
+| KB-01 | Base e FAQ | T3 | Verified |
+| KB-02 | Base e FAQ | T3 | Verified |
+| KB-03 | Base e FAQ | T3 | Verified |
+| KB-04 | Base e FAQ | T3 | Verified |
+| KB-05 | Base e FAQ | T3 | Verified |
+| KB-06 | Base e FAQ | T3 | Verified |
+| FAQ-01 | Base e FAQ | T3 | Verified |
+| FAQ-02 | Base e FAQ | T3 | Verified |
+| IDX-01 | Indexação | T4 | Verified |
+| IDX-02 | Indexação | T4 | Verified |
+| IDX-03 | Indexação | T4 | Verified |
+| IDX-04 | Indexação | T4 | Verified |
+| IDX-05 | Indexação | T4 | Verified |
+| IDX-06 | Indexação | T4 | Verified |
+| IDX-07 | Indexação | T1 | Verified |
+| CFG-01 | Indexação | T1 | Verified |
+| CFG-02 | Indexação | T1 | Verified |
+| CFG-03 | Indexação | T1 | Verified |
+| HLT-01 | Indexação | T1 | Verified |
+| HLT-02 | Indexação | T1, T4 | Verified |
+| HLT-03 | Indexação | T1, T4 | Verified |
+| RET-01 | Resposta | T5 | Verified |
+| RET-02 | Resposta | T5 | Verified |
+| RET-03 | Resposta | T5 | Verified |
+| RET-04 | Resposta | T5 | Verified |
+| CHAT-01 | Resposta | T6 | Verified |
+| CHAT-02 | Resposta | T6 | Verified |
+| CHAT-03 | Resposta | T6 | Verified |
+| CHAT-04 | Resposta | T6 | Verified |
+| CHAT-05 | Resposta | T6 | Verified |
+| CHAT-06 | Resposta | T6 | Verified |
+| CHAT-07 | Resposta | T1, T6 | Verified |
+| CHAT-08 | Resposta | T1, T6 | Verified |
+| CHAT-09 | Resposta | T6 | Verified |
+| CHAT-10 | Resposta | T6 | Verified |
+| CHAT-11 | Resposta | T6 | Verified |
+| CHAT-12 | Resposta | T6 | Verified |
+| CHAT-13 | Resposta | T6 | Verified |
+| CHAT-14 | Resposta | T6 | Verified |
+| CHAT-15 | Resposta | T6 | Verified |
+| CHAT-16 | Resposta | T6 | Verified |
+| CHAT-17 | Resposta | T6 | Verified |
+| SEC-01 | Resposta | T6, T8 | Verified |
+| UI-01 | Tela | T7 | Verified |
+| UI-02 | Tela | T7 | Verified |
+| UI-03 | Tela | T7 | Verified |
+| UI-04 | Tela | T7 | Verified |
+| UI-05 | Tela | T7 | Verified |
+| UI-06 | Tela | T7 | Verified |
+| UI-07 | Tela | T7 | Verified |
+| UI-08 | Tela | T7 | Verified |
+| UI-09 | Tela | T7 | Verified |
+| UI-10 | Tela | T7 | Verified |
+| UI-11 | Tela | T7 | Verified |
+| UI-12 | Tela | T7 | Verified |
+| EVAL-01 | Avaliação | T8 | Verified |
+| EVAL-02 | Avaliação | T8 | Verified |
+| EVAL-03 | Avaliação | T8 | Verified |
+| EVAL-04 | Avaliação | T8 | Verified |
+| EVAL-05 | Avaliação | T8 | Not Met (E23) |
+| EVAL-06 | Avaliação | T8 | Verified |
+| CONV-01 | Acompanhamento | T9 | Verified |
+| CONV-02 | Acompanhamento | T9 | Verified |
+| CONV-03 | Acompanhamento | T9 | Verified |
+| CONV-04 | Acompanhamento | T9 | Not Met (E23) |
+| OPS-01 | Automação | T1 | Verified |
+| OPS-02 | Automação | T2 | Verified |
+| OPS-03 | Automação | T2 | Verified |
+| OPS-04 | Automação | T2 | Verified |
+| OPS-05 | Automação | T2 | Implementing |
+| OPS-06 | Automação | T10 | Verified |
+| OPS-07 | Automação | T2 | Verified |
 
 **Coverage:** 72 total, 72 mapeados para tarefas, 0 sem tarefa.
 
@@ -299,5 +299,5 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 ## Success Criteria
 
 - [ ] As metas de EVAL-04 e EVAL-05 são atingidas com os modelos padrão.
-- [ ] OPS-06 é validado por alguém que não escreveu o README.
+- [x] OPS-06 é validado por alguém que não escreveu o README.
 - [ ] Cada tarefa chegou por PR com CI verde.

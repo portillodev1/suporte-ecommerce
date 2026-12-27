@@ -25,7 +25,7 @@ Neste projeto valem ainda:
 | Lógica do back-end | unit | Todos os ramos e critérios citados na tarefa | `backend/tests/<módulo>/` | `uv run --directory backend pytest` |
 | Endpoints | integration | Sucesso, borda e erro de cada rota, com `make_app` e fakes | `backend/tests/<módulo>/` | `uv run --directory backend pytest` |
 | Front-end | unit | Cada estado de tela e cada critério UI | `frontend/src/**/*.spec.ts` | `cd frontend && npm test -- --no-watch` |
-| Script de avaliação | unit | Contas, calibração e códigos de saída | `scripts/*.test.mjs` | `node --test scripts/` |
+| Script de avaliação | unit | Contas, calibração e códigos de saída | `scripts/*.test.mjs` | `node --test 'scripts/*.test.mjs'` |
 | Automação | smoke | Sintaxe, simulação e entrada inválida | sem arquivo | `bash -n scripts/run-agent.sh` |
 | Documentação | e2e | Clone limpo | manual | roteiro do README |
 
@@ -37,7 +37,7 @@ Nenhum teste automático acessa o Ollama real nem a rede externa: o `conftest.py
 | --- | --- | --- |
 | Quick | Tarefa de um lado só | `scripts/check.sh backend` ou `scripts/check.sh frontend` |
 | Build | T1, T2, T10 e fim de fase | `scripts/check.sh all` |
-| Eval | T8 e T9 | Build, `node --test scripts/` e, com API e Ollama no ar, `node scripts/eval.mjs` |
+| Eval | T8 e T9 | Build, `node --test 'scripts/*.test.mjs'` e, com API e Ollama no ar, `node scripts/eval.mjs` |
 
 O script roda em paralelo lint, formatação, tipos, segurança, testes e build, dos dois lados. Os comandos estão em "Gates e ferramentas de revisão" no design. Durante o trabalho, rodar só o teste do módulo; o gate completo fica para antes do PR.
 
@@ -129,7 +129,7 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Tests**: integration (saúde, configuração, erros HTTP, paridade, cancelamento) e unit (um teste de componente no front)
 **Gate**: build
-**Status**: Implementada; aguarda QA e dev sênior
+**Status**: Na `main` (PR #2)
 
 ---
 
@@ -150,15 +150,16 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] `bash -n` e `--dry-run T3` funcionam; id inválido sai com código diferente de zero sem criar nada
-- [ ] O script nunca usa `--dangerously-skip-permissions`
-- [ ] Os dois MCPs do `.mcp.json` iniciam a partir da raiz; nenhum caminho absoluto no arquivo
-- [ ] Os comandos do CI são os mesmos dos gates deste arquivo
+- [x] `bash -n` e `--dry-run T3` funcionam; id inválido sai com código diferente de zero sem criar nada
+- [x] O script nunca usa `--dangerously-skip-permissions`
+- [x] Os dois MCPs do `.mcp.json` iniciam a partir da raiz; nenhum caminho absoluto no arquivo
+- [x] Os comandos do CI são os mesmos dos gates deste arquivo
 - [ ] **Depende do GitHub, fora do alcance do dev:** PR de teste com CI verde e ruleset da `main` (exige PR e os jobs `backend` e `frontend`, sem aprovação). Se não houver autorização, registrar como pendente no Handoff; não bloqueia T3 em diante
-- [ ] Gate `build` passa, sem teste apagado, pulado ou enfraquecido
+- [x] Gate `build` passa, sem teste apagado, pulado ou enfraquecido
 
 **Tests**: smoke (`bash -n`, `--dry-run`, id inválido)
 **Gate**: build
+**Status**: Na `main` (PR #3). Falta exigir os checks no ruleset, o que espera o dono
 
 ---
 
@@ -179,14 +180,15 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] Os 12 documentos passam pelo leitor real em teste
-- [ ] Cada regra de formato do design tem um teste com arquivo inválido, e o erro cita arquivo e regra
-- [ ] Valores batem com a tabela de fatos; nenhum fato novo contradiz outro documento
-- [ ] `/api/faq` responde no contrato e na ordem do design com a aplicação não pronta
-- [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
+- [x] Os 12 documentos passam pelo leitor real em teste
+- [x] Cada regra de formato do design tem um teste com arquivo inválido, e o erro cita arquivo e regra
+- [x] Valores batem com a tabela de fatos; nenhum fato novo contradiz outro documento
+- [x] `/api/faq` responde no contrato e na ordem do design com a aplicação não pronta
+- [x] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
 
 **Tests**: unit (leitor) e integration (`/api/faq`)
 **Gate**: quick
+**Status**: Na `main` (PR #4). Correção do prazo da garantia no PR #8
 
 ---
 
@@ -205,15 +207,16 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] Testes com fake para: sucesso, Ollama fora, cada modelo ausente, os dois ausentes, falha no meio, tempo esgotado e recuperação sem duplicar
-- [ ] `/health/ready` passa de 503 para 200 e mostra motivo e comando do design
-- [ ] Falha repetida gera um único log; `bge-m3` casa com `bge-m3:latest`
-- [ ] Desligar a API durante a espera ou o embedding termina sem erro nem tarefa pendente
-- [ ] Conferência manual com o Ollama real, registrada no PR
-- [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
+- [x] Testes com fake para: sucesso, Ollama fora, cada modelo ausente, os dois ausentes, falha no meio, tempo esgotado e recuperação sem duplicar
+- [x] `/health/ready` passa de 503 para 200 e mostra motivo e comando do design
+- [x] Falha repetida gera um único log; `bge-m3` casa com `bge-m3:latest`
+- [x] Desligar a API durante a espera ou o embedding termina sem erro nem tarefa pendente
+- [x] Conferência manual com o Ollama real, registrada no PR
+- [x] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
 
 **Tests**: unit (indexador) e integration (`/health/ready`)
 **Gate**: quick
+**Status**: Na `main` (PR #5)
 
 ---
 
@@ -231,13 +234,14 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] Testes de relevante, fora do escopo, nota igual ao limite, mais de 4 candidatos, ordem, falha e tempo esgotado do embedding
-- [ ] `/api/dev/search` responde no contrato em `development` e 404 em `production`
-- [ ] Sem depender de código da T3 ou da T4
-- [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
+- [x] Testes de relevante, fora do escopo, nota igual ao limite, mais de 4 candidatos, ordem, falha e tempo esgotado do embedding
+- [x] `/api/dev/search` responde no contrato em `development` e 404 em `production`
+- [x] Sem depender de código da T3 ou da T4
+- [x] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
 
 **Tests**: unit (busca) e integration (`/api/dev/search`)
 **Gate**: quick
+**Status**: Na `main` (PR #6)
 
 ---
 
@@ -312,7 +316,7 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 - `eval/perguntas.json`, `eval/relatorio.md`
 - `scripts/eval.mjs` e `scripts/eval.test.mjs` (`node --test`)
 - `settings.py`: só o padrão de `rag_min_score`; o texto do prompt, se os dados pedirem
-- `scripts/check.sh`: inclui `node --test scripts/`, para rodar também no CI
+- `scripts/check.sh`: inclui `node --test 'scripts/*.test.mjs'`, para rodar também no CI
 
 **Done when**:
 

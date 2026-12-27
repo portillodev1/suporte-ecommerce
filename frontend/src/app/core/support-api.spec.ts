@@ -64,17 +64,21 @@ describe('SupportApi', () => {
 
   it('should post the message, the history and the abort signal', async () => {
     fetchMock.mockResolvedValue(sse(DELTA + DONE));
-    const { signal } = new AbortController();
+    const controller = new AbortController();
     const body = { message: 'E se for presente?', history: [{ role: 'user', content: 'Oi' }] };
 
-    await api.chat(body as Parameters<SupportApi['chat']>[0], signal).next();
+    const events = api.chat(body as Parameters<SupportApi['chat']>[0], controller.signal);
+    await events.next();
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('/api/chat');
     expect(init?.method).toBe('POST');
     expect(new Headers(init?.headers).get('Content-Type')).toBe('application/json');
     expect(JSON.parse(init?.body as string)).toEqual(body);
-    expect(init?.signal).toBe(signal);
+    expect(init?.signal?.aborted).toBe(false);
+    controller.abort();
+    expect(init?.signal?.aborted).toBe(true);
+    await events.return(undefined);
   });
 
   it('should yield delta and done events', async () => {
@@ -175,5 +179,115 @@ describe('SupportApi', () => {
 
     expect((await chat()).error?.message).toBe(GENERIC);
     await expect(api.getFaq()).rejects.toThrow(GENERIC);
+  });
+
+  describe('without data from the server', () => {
+    let stream: ReadableStreamDefaultController<Uint8Array>;
+    let sent: AbortSignal;
+
+    beforeEach(() => vi.useFakeTimers());
+
+    afterEach(() => vi.useRealTimers());
+
+    /** Como o `fetch` real: abortar rejeita a espera pelo cabeçalho ou a leitura do corpo. */
+    function respondAfter(ms: number, status = 200, type = 'text/event-stream'): void {
+      fetchMock.mockImplementation((_, init) => {
+        sent = init!.signal!;
+        const body = new ReadableStream<Uint8Array>({ start: (c) => void (stream = c) });
+        return new Promise((resolve, reject) => {
+          sent.addEventListener('abort', () => {
+            stream.error(sent.reason);
+            reject(sent.reason);
+          });
+          setTimeout(
+            () => resolve(new Response(body, { status, headers: { 'Content-Type': type } })),
+            ms,
+          );
+        });
+      });
+    }
+
+    const send = (text: string) => stream.enqueue(new TextEncoder().encode(text));
+
+    it('should abort and fail after the partial text when the stream goes silent', async () => {
+      respondAfter(0);
+      const result = chat();
+      await vi.advanceTimersByTimeAsync(0);
+      send(DELTA);
+
+      await vi.advanceTimersByTimeAsync(44_000);
+      expect(sent.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1_000);
+
+      expect(sent.aborted).toBe(true);
+      const { events, error } = await result;
+      expect(events).toEqual([{ type: 'delta', text: 'Até 7 dias.' }]);
+      expect(error?.message).toBe(INCOMPLETE);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('should wait for a slow answer while pings arrive', async () => {
+      respondAfter(0);
+      const result = chat();
+      for (let i = 0; i < 12; i++) {
+        await vi.advanceTimersByTimeAsync(15_000);
+        send(': ping\n\n');
+      }
+      await vi.advanceTimersByTimeAsync(44_000);
+      send(DELTA + DONE);
+      await vi.advanceTimersByTimeAsync(0);
+
+      const { events, error } = await result;
+      expect(events.map((event) => event.type)).toEqual(['delta', 'done']);
+      expect(error).toBeUndefined();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('should wait for the headers as long as the server may take to search', async () => {
+      respondAfter(105_000);
+      const result = chat();
+      await vi.advanceTimersByTimeAsync(105_000);
+      send(DELTA + DONE);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect((await result).error).toBeUndefined();
+    });
+
+    it('should abort with the generic message when the headers never arrive', async () => {
+      respondAfter(1_000_000);
+      const result = chat();
+      await vi.advanceTimersByTimeAsync(120_000);
+
+      expect(sent.aborted).toBe(true);
+      expect((await result).error?.message).toBe(GENERIC);
+    });
+
+    it('should abort with the generic message when an error body never ends', async () => {
+      respondAfter(0, 503, 'application/problem+json');
+      const result = chat();
+      await vi.advanceTimersByTimeAsync(120_000);
+
+      expect((await result).error?.message).toBe(GENERIC);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it.each([
+      ['the caller aborts', (abort: () => void) => abort()],
+      ['the server ends the stream', () => stream.close()],
+      ['the connection drops', () => stream.error(new TypeError('network error'))],
+    ])('should clear the timer when %s', async (_, end) => {
+      respondAfter(0);
+      const controller = new AbortController();
+      const result = chat(controller.signal);
+      await vi.advanceTimersByTimeAsync(0);
+      send(DELTA);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(vi.getTimerCount()).toBe(1);
+
+      end(() => controller.abort());
+      await result;
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 });

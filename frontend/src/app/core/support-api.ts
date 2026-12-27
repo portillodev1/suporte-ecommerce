@@ -6,6 +6,14 @@ export const UNAVAILABLE_MESSAGE =
   'O atendimento está indisponível no momento. Tente de novo em instantes.';
 export const INCOMPLETE_MESSAGE = 'Não foi possível concluir a resposta. Tente de novo.';
 
+/**
+ * Espera pelo cabeçalho. Antes dele a API pode gastar até 30 s na reescrita e 60 s na busca, e o
+ * proxy só repassa o cabeçalho com o primeiro dado, que pode ser o ping de 15 s.
+ */
+const HEADERS_TIMEOUT_MS = 120_000;
+/** Silêncio máximo depois do cabeçalho: a API manda um ping a cada 15 s. */
+const IDLE_TIMEOUT_MS = 45_000;
+
 /** Erro cuja mensagem pode ser mostrada ao cliente. */
 export class SupportApiError extends Error {
   constructor(
@@ -27,29 +35,44 @@ export class SupportApi {
     }
   }
 
-  /** Termina depois de `done` ou `error`. Stream sem evento final lança `SupportApiError`. */
+  /**
+   * Termina depois de `done` ou `error`. Stream sem evento final, ou sem nenhum dado por tempo
+   * demais, lança `SupportApiError`.
+   */
   async *chat(body: ChatRequest, signal: AbortSignal): AsyncGenerator<ChatEvent> {
-    const response = await request('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-      body: JSON.stringify(body),
-      signal,
-    });
-    const isEventStream = response.headers.get('Content-Type')?.startsWith('text/event-stream');
-    if (!response.body || !isEventStream) {
-      throw unavailable();
-    }
+    const timeout = new AbortController();
+    let timer = setTimeout(() => timeout.abort(), HEADERS_TIMEOUT_MS);
+    const renewTimeout = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => timeout.abort(), IDLE_TIMEOUT_MS);
+    };
 
-    for await (const message of parseSse(readChunks(response.body))) {
-      const event = toChatEvent(message);
-      if (event) {
-        yield event;
-        if (event.type !== 'delta') {
-          return;
+    try {
+      const response = await request('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.any([signal, timeout.signal]),
+      });
+      const isEventStream = response.headers.get('Content-Type')?.startsWith('text/event-stream');
+      if (!response.body || !isEventStream) {
+        throw unavailable();
+      }
+
+      renewTimeout();
+      for await (const message of parseSse(readChunks(response.body, renewTimeout))) {
+        const event = toChatEvent(message);
+        if (event) {
+          yield event;
+          if (event.type !== 'delta') {
+            return;
+          }
         }
       }
+      throw incomplete();
+    } finally {
+      clearTimeout(timer);
     }
-    throw incomplete();
   }
 }
 
@@ -82,7 +105,10 @@ async function toApiError(response: Response): Promise<SupportApiError> {
 }
 
 // O Safari só itera ReadableStream com `for await` em versões recentes.
-async function* readChunks(body: ReadableStream<Uint8Array>): AsyncGenerator<Uint8Array> {
+async function* readChunks(
+  body: ReadableStream<Uint8Array>,
+  onChunk: () => void,
+): AsyncGenerator<Uint8Array> {
   const reader = body.getReader();
   try {
     for (;;) {
@@ -90,6 +116,7 @@ async function* readChunks(body: ReadableStream<Uint8Array>): AsyncGenerator<Uin
       if (done) {
         return;
       }
+      onChunk();
       yield value;
     }
   } catch {

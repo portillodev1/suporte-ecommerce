@@ -1,80 +1,91 @@
 # Suporte de e-commerce com RAG: design
 
 **Spec**: `.specs/features/suporte-rag/spec.md`
-**Status**: Aprovado em modo autônomo (AD-001)
+**Status**: Aprovado em modo autônomo (AD-001). Back-end refeito em Python (AD-012)
 
 Os contratos abaixo são a fronteira entre os devs. Quem precisar mudar um contrato altera este arquivo no mesmo PR e avisa no texto do PR.
 
-Convenção (AD-005): código, JSON da API e chaves de configuração em inglês; conteúdo, cabeçalho dos documentos, textos de tela e documentação em português.
+Convenção (AD-005): código, JSON da API e nomes de configuração em inglês; conteúdo, cabeçalho dos documentos, textos de tela e documentação em português.
 
 ---
 
 ## Architecture Overview
 
 ```
-Angular (4200) --proxy--> Support.Api (5080) --HTTP--> Ollama (11434)
+Angular (4200) --proxy--> support_api (5080) --HTTP--> Ollama (11434)
                              |
-   knowledge-base/*.md --> KnowledgeBase --> GET /api/faq
+   knowledge-base/*.md --> knowledge --> GET /api/faq
                              |
-                          Indexer (BackgroundService) --> InMemoryCollection
-                             |                                  |
-                          ReadinessState                     Retriever
-                             |                                  |
-                     /health/ready                       POST /api/chat (SSE)
+                          indexing (tarefa asyncio) --> InMemoryVectorStore
+                             |                                |
+                          Readiness                       retrieval
+                             |                                |
+                     /health/ready                     POST /api/chat (SSE)
 ```
 
-### Abordagens consideradas
+Um processo Uvicorn, um worker: o índice fica na memória do processo.
 
-| Abordagem | Avaliação |
+### Opções para a camada de IA
+
+| Opção | Avaliação |
 | --- | --- |
-| **Um projeto de API, uma pasta por módulo (escolhida)** | Segue o PLANO, poucos arquivos, módulos sem conflito entre devs |
-| Camadas em vários projetos | Cerimônia sem ganho para este tamanho |
-| Agente com ferramenta de busca | A LLM decidiria quando buscar; não garante "sem contexto, sem LLM" |
+| **`langchain-core` + `langchain-ollama` (escolhida)** | Interfaces prontas para trocar provedor (`BaseChatModel`, `Embeddings`) e `InMemoryVectorStore` com nota de cosseno exposta. Custo: mais dependências e o rastreamento do LangSmith a desligar |
+| Cliente `ollama` oficial | O mais enxuto e atende a tudo no chat. Exigiria escrever as interfaces de troca e a busca vetorial. Já vem como dependência e é usado para listar modelos |
+| ChromaDB | 28 dependências diretas, entre elas `kubernetes`, `grpcio` e `onnxruntime`, para 12 documentos em memória. Não resolve o chat |
 
 ---
 
 ## Code Reuse Analysis
 
-O repositório não tem código. O reuso vem das bibliotecas da seção de versões. Não criar abstração própria sobre `IChatClient` nem sobre `IEmbeddingGenerator`: elas já são o ponto de troca e de fakes.
+O back-end começa do zero. O front Angular pronto está no commit local `b51900e` e entra por `git cherry-pick`. Não criar abstração própria sobre `BaseChatModel`, `Embeddings` ou `InMemoryVectorStore`: elas já são o ponto de troca e de fakes.
 
 ---
 
 ## Versões verificadas em 2026-12-27
 
-| Pacote | Versão | Fonte e observação |
-| --- | --- | --- |
-| `CommunityToolkit.VectorData.InMemory` | 1.0.0 | Fixada pelo PLANO. Existe 1.0.2, que exige a linha 11.x |
-| `OllamaSharp` | 5.5.3 | Última que depende de `Microsoft.Extensions.AI` 10.8.0. A 5.5.4 em diante exige 11.1.0 |
-| `Microsoft.Extensions.AI` | 10.8.0 | Mesma linha principal das outras duas. Existe 11.1.0 |
-| `Microsoft.AspNetCore.Mvc.Testing` | 10.0.13 | Igual ao runtime instalado |
-| `xunit`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk` | 2.9.3, 3.1.4, 17.14.1 | As do template `dotnet new xunit` do SDK 10.0.402 |
-| `@angular/cli`, `@angular/core` | 22.3.2, 22.3.4 | Exige Node `^22.22.3`, `^24.15.0` ou `>=26`. A máquina tem 24.22 |
-| `typescript` | `~6.0` | O Angular 22 exige `>=6.0 <6.1`. Não usar a 7.x |
-| `vitest`, `jsdom` | as do template | Executor padrão do Angular 22, builder `@angular/build:unit-test` |
-| `angular-eslint` | 22.9.0 | Lint do front |
+`[tool.uv] exclude-newer = "2026-12-01"` (AD-016): só entram pacotes publicados antes dessa data. O `uv.lock` é versionado.
 
-Não subir essas versões sem motivo: misturar a linha 10.x com a 11.x é risco de quebra binária (AD-008).
+| Pacote | Versão | Observação |
+| --- | --- | --- |
+| Python | 3.12 | `.python-version` e `requires-python = ">=3.12"`. O `numpy` atual exige 3.12 ou mais |
+| `fastapi` | 0.165.0 | SSE nativo em `fastapi.sse` e `max_body_size` nativo |
+| `uvicorn` | 0.55.0 | |
+| `pydantic`, `pydantic-settings` | 2.14.4, 2.16.3 | |
+| `langchain-core` | 1.8.5 | |
+| `langchain-ollama` | 1.2.0 | Traz `ollama` 0.6.3, usado também para listar modelos; declarar os dois |
+| `numpy` | 2.5.5 | O `InMemoryVectorStore` exige, mas o `langchain-core` não declara |
+| `uv_build` | `>=0.13.6,<0.14` | Backend de build do pacote |
+| `ruff`, `mypy`, `bandit`, `pip-audit` | 0.17.6, 2.4.1, 1.9.4, 2.10.1 | Gates |
+| `pytest`, `pytest-asyncio`, `pytest-cov` | 9.2.0, 1.5.0, 7.1.0 | |
+| `pylint`, `pytest-json-report`, `pytest-xdist` | 4.1.5, 1.5.0, 3.8.0 | Só porque o MCP `mcp-tools-py` precisa deles no venv. O gate de lint é o `ruff` |
+| `httpx2` | a que o `uv` resolver | Grupo dev. O `TestClient` do Starlette 1.10 avisa que `httpx` está obsoleto nele |
+| Angular CLI, core | 22.3.2, 22.3.4 | Sem mudança. TypeScript `~6.0`, Vitest, `angular-eslint` 22.9.0 |
 
 ### APIs confirmadas no código-fonte das versões acima
 
-- `IChatClient.GetStreamingResponseAsync(IEnumerable<ChatMessage>, ChatOptions?, CancellationToken)` devolve `IAsyncEnumerable<ChatResponseUpdate>`. `GetResponseAsync` devolve `Task<ChatResponse>`.
-- `IEmbeddingGenerator<string, Embedding<float>>.GenerateAsync(IEnumerable<string>, EmbeddingGenerationOptions?, CancellationToken)` e a extensão `GenerateVectorAsync(string, ...)`, que devolve `ReadOnlyMemory<float>`.
-- `OllamaApiClient` implementa `IOllamaApiClient`, `IChatClient` e `IEmbeddingGenerator<string, Embedding<float>>`. Construtor usado: `(HttpClient client, string defaultModel)`. Um cliente por modelo.
-- `IOllamaApiClient.ListLocalModelsAsync(ct)` devolve `IEnumerable<Model>`; `Model.Name` vem com tag (`bge-m3:latest`).
-- `ChatOptions`: `Temperature`, `MaxOutputTokens`, `Reasoning`. Contexto: extensão `AddOllamaOption(OllamaOption.NumCtx, valor)`, no namespace `OllamaSharp`.
-- `InMemoryVectorStore.GetCollection<TKey, TRecord>(nome)`, `EnsureCollectionExistsAsync`, `UpsertAsync(IEnumerable<TRecord>)`, `SearchAsync(vetor, top, VectorSearchOptions<TRecord>)`. `VectorSearchOptions.ScoreThreshold` existe, e com `CosineSimilarity` mantém nota `>=` ao valor.
-- Atributos `VectorStoreKey`, `VectorStoreData` e `VectorStoreVector(int dimensions, DistanceFunction = ...)`.
-- `TypedResults.ServerSentEvents(IAsyncEnumerable<SseItem<T>>)`, `SseItem<T>(data, eventType)` em `System.Net.ServerSentEvents`. Payload que não é string vira JSON com as opções HTTP.
-- `WebApplicationFactory<T>.UseKestrel()` existe no .NET 10.
+- `ChatOllama(model, base_url, reasoning, num_ctx, num_predict, temperature, async_client_kwargs)`. `reasoning=False` vira `think: false`.
+- `BaseChatModel.astream(messages)` devolve `AsyncIterator[AIMessageChunk]`. O último pedaço do Ollama traz `response_metadata` com `done: True` e `done_reason`. `ainvoke` devolve `AIMessage`.
+- `OllamaEmbeddings(model, base_url, async_client_kwargs)` com `aembed_documents(list[str])` e `aembed_query(str)`.
+- `InMemoryVectorStore(embedding)`: `aadd_documents(documents, ids=...)` gera todos os embeddings antes de gravar o primeiro, e regrava por `id`. `similarity_search_with_score_by_vector(vetor, k)` devolve `list[tuple[Document, float]]` em ordem decrescente de cosseno. Não há filtro por nota: a busca aplica `score >= min_score`.
+- `ollama.AsyncClient(host, timeout, ...).list()` devolve `.models`, cada um com `.model` já com tag (`bge-m3:latest`).
+- `fastapi.sse`: `EventSourceResponse` como `response_class` de rota geradora e `ServerSentEvent(event=..., data=...)`, que serializa `data` em JSON. Funciona com POST.
+- `FastAPI(max_body_size=...)` limita o corpo da requisição.
+- `pydantic-settings`: `env_prefix`, `env_file`, `env_ignore_empty=True`, que vale para o ambiente e para o arquivo `.env`.
 
-### Armadilhas encontradas (leitura obrigatória para T4 e T6)
+### Armadilhas (leitura obrigatória para T1, T4, T6 e T9)
 
-1. **Fim silencioso do stream.** O `OllamaSharp` não reconhece a linha `{"error": ...}` no meio do chat e também encerra sem exceção quando o token é cancelado. A documentação do Ollama confirma que stream sem `done: true` está incompleto. Regra: só emitir `done` depois de ver um `ChatResponseUpdate.FinishReason` não nulo. Sem ele, conferir cancelamento e tempo limite antes de emitir `llm_failed`.
-2. **Modo de raciocínio.** `gemma4:12b` declara a capacidade `thinking`. Desligar com `Reasoning = new ReasoningOptions { Effort = ReasoningEffort.None }`, que vira `think: false`. Não usar `OllamaOption.Think`: ele converte o valor para texto. Ignorar qualquer `TextReasoningContent` e usar só `update.Text`.
-3. **Tempo limite do HttpClient.** O padrão de 100 s cobre a espera pelos cabeçalhos e a carga do modelo pode ser lenta. Usar `Timeout.InfiniteTimeSpan` e controlar com `CancellationTokenSource`.
-4. **Bind em Development.** A Minimal API lança exceção em corpo inválido nesse ambiente. Definir `RouteHandlerOptions.ThrowOnBadRequest = false` para o contrato de erro ser igual em todos os ambientes.
-5. **Limite de corpo.** O `TestServer` não aplica limites do Kestrel. O teste do 413 usa `UseKestrel()`.
-6. **C# não permite `yield` dentro de `try` com `catch`.** Ler o enumerador da LLM manualmente ou passar por um `Channel`.
+1. **Stream cortado parece completo.** Se o Ollama fecha a conexão sem `done: true`, o LangChain não lança exceção e ainda acrescenta um pedaço vazio com `chunk_position="last"`. Nunca usar `chunk_position`. Só emitir `done` depois de ver `response_metadata.get("done") is True`. A linha `{"error": ...}` no meio do stream, ao contrário, vira `ollama.ResponseError`.
+2. **`asyncio.timeout` em volta de `yield`.** Num gerador, o tempo pode estourar enquanto o código está fora dele, e o erro escapa do `try`. Aplicar `asyncio.timeout_at(prazo)` só em cada `anext()` da LLM, sem `yield` dentro do bloco.
+3. **Fechamento do stream.** Usar `contextlib.aclosing` no iterador da LLM. O cancelamento chega de duas formas: `CancelledError` durante a espera pela LLM, ou `GeneratorExit` parado em um `yield`. O registro do resultado fica em `finally`, com valor inicial `cancelled`. Nunca engolir `CancelledError`.
+4. **Exceções diferentes por chamada.** Com o Ollama fora, `list()` e embeddings lançam `ConnectionError`, e o chat em streaming lança `httpx.ConnectError`. Tempo esgotado na rede é `httpx.TimeoutException`. Modelo ausente é `ollama.ResponseError` com `status_code` 404.
+5. **Sem tempo limite por padrão.** O cliente do Ollama usa `timeout=None`. Passar `httpx.Timeout(None, connect=5)` e controlar o total com `asyncio`.
+6. **Opções por chamada.** Passar `options=` substitui todas as opções, inclusive `num_ctx`; passar `num_predict=` na chamada quebra o cliente. Outra configuração pede outra instância: por isso existe `rewrite_model`. Manter o mesmo `num_ctx` nas duas, para não forçar recarga do modelo.
+7. **Rastreamento do LangSmith.** O `langchain-core` envia as conversas para fora se o terminal tiver `LANGSMITH_TRACING=true`. A aplicação define `LANGSMITH_TRACING` e `LANGSMITH_TRACING_V2` como `false`, além das versões `LANGCHAIN_`, antes de importar o LangChain. Um teste cobre isso.
+8. **Ambiente do terminal.** Sempre passar `base_url`: sem ele vale `OLLAMA_HOST`. Passar `trust_env=False` ao httpx para ignorar proxy. O prefixo `SUPPORT_` evita colisão com variáveis do próprio Ollama, como `OLLAMA_CONTEXT_LENGTH`.
+9. **Erro antes do SSE.** Numa rota geradora, o status 200 já saiu quando o corpo começa. Validação, prontidão e busca ficam em uma dependência (`Depends`), que ainda pode responder 400 ou 503.
+10. **Middleware.** Não usar `BaseHTTPMiddleware`: ele interfere em streaming e no aviso de desconexão. Se precisar, ASGI puro.
+11. **Nome da variável no erro.** O erro do `pydantic-settings` cita o campo (`rag_min_score`), não a variável. Montar a mensagem com `SUPPORT_` mais o nome em maiúsculas, sem mostrar o valor recebido.
+12. **`done_reason: load`.** O `ChatOllama` descarta essa resposta vazia. O resultado é um stream sem `done`, coberto pela regra 1.
 
 ### Medições locais (M1 Pro, 16 GB)
 
@@ -88,80 +99,120 @@ Não subir essas versões sem motivo: misturar a linha 10.x com a 11.x é risco 
 ## Estrutura e donos
 
 ```
-backend/Support.slnx
-backend/src/Support.Api/
-  Program.cs                 T1, ninguém mais altera
-  Common/                    T1: Options, ReadinessState, ApiProblems, ModuleExtensions
-  Health/                    T1
-  KnowledgeBase/             T3
-  Indexing/                  T4
-  Retrieval/                 T5, reescrita em T9
-  Chat/                      T6, histórico na busca em T9
-  appsettings.json           T1; T8 altera só Rag:MinScore
-backend/tests/Support.Tests/ mesma divisão de pastas; Fakes/ em T1
-frontend/                    T1 cria, T7 implementa
-knowledge-base/              T3
-eval/                        T8, T9
-scripts/                     T2 (run-agent.sh), T8 (eval.mjs)
-.github/, .claude/           T2
-README.md                    T10
+backend/
+  pyproject.toml, uv.lock, .python-version, .env.example    T1
+  src/support_api/
+    __main__.py, app.py, context.py                         T1, ninguém mais altera
+    settings.py                                             T1; T8 altera só o padrão de rag_min_score
+    common/        readiness, problems, health, requests     T1
+    ai/            providers.py                              T1
+    knowledge/     models.py (T1), loader.py, router.py      T3
+    indexing/      indexer.py                                T4
+    retrieval/     retriever.py, router.py                   T5; rewriter.py em T9
+    chat/          router.py, service.py, prompt.py...       T6; ligação da reescrita em T9
+  tests/
+    conftest.py, fakes.py, common/, ai/                      T1
+    knowledge/, indexing/, retrieval/, chat/                 dono do módulo
+frontend/          T1 traz pronto, T7 implementa
+knowledge-base/    T3
+eval/              T8, T9
+scripts/           check.sh (T1), run-agent.sh (T2), eval.mjs (T8)
+.github/, .claude/, .mcp.json, docs/   T2
+README.md          T10
 ```
 
-T1 cria um arquivo de módulo por pasta, com métodos vazios já chamados pelo `Program.cs`: `AddKnowledgeBase`/`MapFaq`, `AddIndexing`, `AddRetrieval`/`MapDevSearch`, `AddChat`/`MapChat`. Cada dev preenche só o seu módulo, sem conflito em arquivo comum.
-
-O `Support.Api.csproj` copia `knowledge-base/**/*.md` para a saída da compilação. Assim a base é achada a partir de `AppContext.BaseDirectory`, com qualquer diretório de trabalho e nos testes.
+A T1 cria os módulos com funções vazias já ligadas no `app.py`: `load_knowledge_base` devolve base vazia, `run_indexer` só espera, `search` devolve lista vazia, e os três `router.py` não têm rotas. Também cria os tipos compartilhados. Assim T3, T4 e T5 partem da T1 e não tocam nos mesmos arquivos.
 
 ---
 
 ## Components
 
-### ReadinessState (T1)
+### Settings (T1)
 
-- **Purpose**: guardar o estado de prontidão, seguro entre threads.
-- **Interfaces**: `ReadinessSnapshot Current { get; }`, `void MarkReady()`, `void MarkNotReady(NotReadyReason reason, string message, string? command)`.
-- Estado inicial: `starting`.
+- `Settings(BaseSettings)` com campos planos; `load_settings()` converte erro em mensagem que cita as variáveis e encerra com código 1.
+- `.env` lido de `backend/.env` por caminho calculado a partir do arquivo, com qualquer diretório de trabalho.
 
-### KnowledgeBase (T3)
+### AppContext (T1)
 
-- **Purpose**: ler, validar e dividir os documentos.
-- **Interfaces**: `KnowledgeBaseLoader.Load(string path): KnowledgeBase`; `KnowledgeBase.Chunks: IReadOnlyList<KnowledgeChunk>`; `KnowledgeBase.Faq: IReadOnlyList<FaqItem>`.
-- Singleton carregado antes de a API aceitar requisições. Erro de formato derruba a inicialização.
-- Leitura do cabeçalho feita à mão: são três linhas `chave: valor`. Não adicionar biblioteca de YAML.
+```python
+@dataclass(slots=True)
+class AppContext:
+    settings: Settings
+    readiness: Readiness
+    knowledge: KnowledgeBase
+    vector_store: InMemoryVectorStore
+    embeddings: Embeddings
+    chat_model: BaseChatModel
+    rewrite_model: BaseChatModel     # num_predict=64, usado na T9
+    model_catalog: ModelCatalog      # async list_models() -> list[str]
+```
 
-### Indexer (T4)
+- `create_app(settings, providers=None, indexer=run_indexer) -> FastAPI`. `providers` agrupa embeddings, os dois modelos e o catálogo; os testes passam fakes, sem `monkeypatch`.
+- O `lifespan` carrega a base, monta o contexto em `app.state.context`, inicia `indexer(context)` como tarefa e a cancela ao encerrar. Rotas recebem o contexto por `Depends(get_context)`.
+- `python -m support_api` sobe o Uvicorn em `127.0.0.1:5080`, com `timeout_graceful_shutdown` de 5 s, para um stream aberto não travar o encerramento.
 
-- **Purpose**: `BackgroundService` que verifica o Ollama, gera embeddings e marca como pronto.
-- **Interfaces**: usa `IModelCatalog.ListAsync(ct): Task<IReadOnlyList<string>>`, adaptador fino sobre `ListLocalModelsAsync`, para o fake dos testes.
-- Um laço: tenta, em falha atualiza `ReadinessState`, espera `RetrySeconds` e tenta de novo. Depois de pronto, termina. Exceção não prevista vira `indexing_failed` e segue o mesmo laço.
-- Embeddings em um único lote com `EmbeddingTimeoutSeconds`.
-- Também registra `IChatClient`, `IEmbeddingGenerator` e a coleção vetorial.
+### Readiness (T1)
 
-### Retriever (T5)
+- `current: ReadinessSnapshot`, `mark_ready()`, `mark_not_ready(reason, message, command=None)`. Estado inicial: `starting`.
+- `require_ready`: dependência que responde 503 `not_ready`.
 
-- **Interfaces**: `IRetriever.SearchAsync(string question, double? minScore, CancellationToken ct): Task<IReadOnlyList<RetrievedChunk>>`; `RetrievedChunk(KnowledgeChunk Chunk, double Score)`.
-- Aplica `TopK` e repassa `minScore` como `ScoreThreshold`. O chat passa `Rag:MinScore`; o endpoint de desenvolvimento passa `null`.
+### knowledge (T3)
 
-### Chat (T6)
+- `load_knowledge_base(path: Path) -> KnowledgeBase`, com `chunks: tuple[KnowledgeChunk, ...]` e `faq: tuple[FaqItem, ...]`. Erro de formato: `KnowledgeBaseError`, que derruba a inicialização.
+- Cabeçalho lido à mão: são três linhas `chave: valor`. Não usar YAML.
 
-- `ChatRequestValidator`: regras HTTP 400.
-- `HistoryTrimmer.Trim(history, options)`: do fim para o começo, para na primeira mensagem que estoura um dos limites. O resultado começa sempre em `user`.
-- `PromptBuilder.Build(question, history, chunks): IList<ChatMessage>`.
-- `ChatService.StreamAsync(...): IAsyncEnumerable<SseItem<object>>`.
-- O endpoint valida, confere prontidão e faz a busca **antes** de abrir o SSE. Por isso falha de embedding ainda vira HTTP 503.
+### indexing (T4)
 
-### QueryRewriter (T9)
+- `async run_indexer(context) -> None`. Um laço: verifica modelos, grava com `aadd_documents(ids=...)`, marca pronto e termina. Em falha atualiza `Readiness`, espera `ollama_retry_seconds` e tenta de novo. Exceção não prevista vira `indexing_failed` e segue o mesmo laço. `CancelledError` sempre propaga.
+- Embeddings em um lote só, sob `embedding_timeout`.
 
-- **Interfaces**: `IQueryRewriter.RewriteAsync(question, history, ct): Task<string>`.
-- Sem histórico devolve a pergunta sem chamar a LLM. Com histórico usa `GetResponseAsync`, no máximo 64 tokens e `Rag:RewriteTimeoutSeconds`. Qualquer falha, menos o cancelamento do cliente, devolve a pergunta original.
+### retrieval (T5)
+
+- `async search(context, question: str, min_score: float | None) -> list[RetrievedChunk]`; `RetrievedChunk(chunk: KnowledgeChunk, score: float)`.
+- Embedding sob tempo limite. Falha vira `RetrievalError`, que as rotas traduzem para 503 `ollama_unavailable`.
+- O chat passa a nota configurada; `/api/dev/search` passa `None`.
+
+### chat (T6)
+
+- Corpo e regras de 400 vêm de `common/requests.py` (T1), porque `/api/dev/search` usa o mesmo corpo.
+- `history.py`: `trim_history(history, settings)`, do fim para o começo, para na primeira mensagem que estoura um dos limites. O resultado começa sempre em `user`.
+- `prompt.py`: `build_messages(question, history, chunks) -> list[BaseMessage]`.
+- `service.py`: `stream_answer(...) -> AsyncIterator[ServerSentEvent]`.
+
+### rewriter (T9)
+
+- `async rewrite_question(context, question, history) -> str` em `retrieval/`. Sem histórico devolve a pergunta sem chamar a LLM. Com histórico usa `rewrite_model.ainvoke` sob `rag_rewrite_timeout_seconds`. Qualquer falha, menos o cancelamento, devolve a pergunta original.
 - A LLM de resposta recebe a pergunta original e o histórico; a reescrita serve só para a busca.
 
 ### Front-end (T7)
 
 - `core/support-api.ts`: `getFaq()` e `chat(request, signal): AsyncGenerator<ChatEvent>`, com `fetch` e `ReadableStream`. `EventSource` não serve: só faz GET.
-- `core/sse-parser.ts`: função pura. Aceita evento partido entre blocos, `\r\n`, várias linhas `data:` e caractere UTF-8 partido (usar `TextDecoder` com `stream: true`).
+- `core/sse-parser.ts`: função pura. Aceita evento partido entre blocos, `\r\n`, comentário `: ping`, várias linhas `data:` e caractere UTF-8 partido (usar `TextDecoder` com `stream: true`).
 - `support/support-page.ts`, `support/faq-list.ts`, `support/chat-panel.ts`: componentes standalone com signals.
 - `proxy.conf.json`: `/api` e `/health` para `http://localhost:5080`. Sem CORS na API.
 - Texto da LLM só por interpolação. Proibido `innerHTML`.
+
+---
+
+## Testes e fakes (T1)
+
+`tests/fakes.py`, usados por todos os módulos:
+
+- `FakeChatModel(BaseChatModel)`: segue um roteiro por chamada, com textos, demora antes do primeiro pedaço e entre pedaços, exceção em um ponto escolhido e fim com ou sem `done`. Guarda, por chamada, mensagens, `stop` e argumentos extras, e se foi cancelada ou fechada.
+- `FakeEmbeddings(Embeddings)`: vetor por texto, demora e falha. Guarda os textos recebidos.
+- `FakeModelCatalog`: lista de modelos ou exceção, trocável durante o teste.
+
+O comportamento copia a biblioteca real: o último pedaço traz `done` e `done_reason` em `generation_info`, com texto vazio; fim sem `done` não lança exceção; falhas usam as exceções da armadilha 4. O `FakeListChatModel` do `langchain-core` não serve: não emite `done`.
+
+**Teste de paridade** (`tests/ai/`): os mesmos cenários rodam no `ChatOllama` real com `httpx.MockTransport` e no fake, e devem dar a mesma sequência. O mesmo teste confere o JSON enviado: `think: false`, `num_ctx`, `num_predict`, `temperature`. O cancelamento usa um servidor TCP local que confirma o fechamento da conexão.
+
+`conftest.py`:
+
+- Bloqueia, para todo teste, conexão a endereço que não seja local e à porta 11434.
+- Limpa `SUPPORT_*` do ambiente e cria `Settings` sem ler `.env`, com o Ollama em uma porta que não responde.
+- Fornece `make_app` e `client`, com fakes. Por padrão o indexador do teste não faz nada e o teste escolhe a prontidão; só a T4 passa o indexador real. Assim a T4 não muda testes dos outros módulos. `TestClient` dentro de `with`, para rodar o `lifespan`.
+
+Teste de `.env.example`: os nomes são iguais aos campos de `Settings` e todo valor é vazio.
 
 ---
 
@@ -203,7 +254,7 @@ Requisição, `Content-Type: application/json`:
 
 | Campo | Regra |
 | --- | --- |
-| `message` | Obrigatório. Espaços das pontas removidos. De 1 a `MaxMessageLength` caracteres (`string.Length`) |
+| `message` | Obrigatório. Espaços das pontas removidos. De 1 a `SUPPORT_CHAT_MAX_MESSAGE_LENGTH` caracteres, contados por `len()` do Python |
 | `history` | Opcional; ausente ou `null` equivale a vazio. Mais antigo primeiro. Não inclui a mensagem atual |
 | `history[].role` | `user` ou `assistant`, em minúsculas |
 | `history[].content` | Obrigatório e não vazio |
@@ -214,7 +265,7 @@ Ordem das verificações: corpo (413, 400), validação (400), prontidão (503),
 
 ### Eventos SSE de /api/chat → 200 `text/event-stream`
 
-Cada evento tem `event:` e uma linha `data:` com JSON. Não há `id:` nem reconexão.
+Cada evento tem `event:` e uma linha `data:` com JSON. Não há `id:` nem reconexão. O FastAPI envia o comentário `: ping` a cada 15 s sem evento; o front ignora linhas que começam com `:`.
 
 | Evento | Payload | Quantidade |
 | --- | --- | --- |
@@ -266,15 +317,16 @@ A detecção (CHAT-04) compara o começo do texto final da LLM, sem espaços nas
 | HTTP | `code` | Quando |
 | --- | --- | --- |
 | 400 | `message_required` | Mensagem ausente, vazia ou só espaços |
-| 400 | `message_too_long` | Passa de `MaxMessageLength` |
-| 400 | `invalid_request` | JSON inválido, corpo ausente, papel ou conteúdo inválido no histórico |
-| 413 | `payload_too_large` | Corpo acima de `MaxRequestBytes` |
-| 415 | `invalid_request` | `Content-Type` diferente de JSON |
+| 400 | `message_too_long` | Passa de `SUPPORT_CHAT_MAX_MESSAGE_LENGTH` |
+| 400 | `invalid_request` | JSON inválido, corpo ausente, `Content-Type` diferente de JSON, papel ou conteúdo inválido no histórico |
+| 413 | `payload_too_large` | Corpo acima de `SUPPORT_CHAT_MAX_REQUEST_BYTES` |
 | 503 | `not_ready` | Indexação não concluída. Inclui a extensão `reason`, igual à de `/health/ready`, e `Retry-After: 10` |
 | 503 | `ollama_unavailable` | Embedding da pergunta falhou ou estourou o tempo |
 | 500 | `internal_error` | Erro não previsto, sem detalhe interno |
 
-O teste deve comparar `status` e `code`, não `type`.
+O teste compara `status` e `code`, não `type`. O FastAPI devolve 422 por padrão em corpo inválido: o tratador de `RequestValidationError` troca por 400. Nenhuma resposta repete o texto do cliente.
+
+**Erro que não vem da API.** Com a API fora do ar, o proxy do Angular devolve 502 `text/plain` sem corpo. O front só lê problem+json se o `Content-Type` for esse; em qualquer outro caso, inclusive falha de rede, mostra a mensagem genérica: `O atendimento está indisponível no momento. Tente de novo em instantes.`
 
 ### Saúde
 
@@ -300,7 +352,7 @@ O teste deve comparar `status` e `code`, não `type`.
 
 Pronto: `{"status":"ready","reason":null,"message":null,"command":null}`. O estado descreve a indexação, não vigia o Ollama depois dela.
 
-### POST /api/dev/search (só em Development)
+### POST /api/dev/search (só com `SUPPORT_ENVIRONMENT=development`)
 
 Mesmo corpo e mesmas regras de `/api/chat`. Serve à calibração do eval.
 
@@ -314,58 +366,36 @@ Mesmo corpo e mesmas regras de `/api/chat`. Serve à calibração do eval.
 }
 ```
 
-`query` é o texto usado na busca; a partir da T9, já reescrito. `results` traz até `TopK` trechos **sem** filtro de nota. `minScore` é o valor configurado.
+`query` é o texto usado na busca; a partir da T9, já reescrito. `results` traz até `SUPPORT_RAG_TOP_K` trechos **sem** filtro de nota. `minScore` é o valor configurado.
 
 ---
 
-## appsettings.json
+## Configuração por ambiente
 
-```json
-{
-  "Ollama": {
-    "BaseUrl": "http://localhost:11434",
-    "ChatModel": "gemma4:12b",
-    "EmbeddingModel": "bge-m3",
-    "ContextLength": 8192,
-    "MaxOutputTokens": 400,
-    "Temperature": 0.1,
-    "ChatTimeoutSeconds": 180,
-    "EmbeddingTimeoutSeconds": 60,
-    "RetrySeconds": 10
-  },
-  "Rag": {
-    "KnowledgeBasePath": "knowledge-base",
-    "TopK": 4,
-    "MinScore": 0.45,
-    "RewriteTimeoutSeconds": 30
-  },
-  "Chat": {
-    "MaxMessageLength": 1000,
-    "MaxHistoryMessages": 6,
-    "MaxHistoryCharacters": 6000,
-    "MaxRequestBytes": 65536
-  }
-}
-```
+Padrões em `settings.py`. O `backend/.env.example` versionado traz só `NOME=`, sem valor (AD-013). Variável ausente ou vazia usa o padrão, então copiar o exemplo para `.env` funciona. Valor inválido encerra a inicialização e cita a variável. Nunca registrar valores no log.
 
-| Chave | Limites aceitos |
-| --- | --- |
-| `BaseUrl` | URL absoluta http ou https |
-| `ChatModel`, `EmbeddingModel` | Não vazio |
-| `ContextLength` | 2048 a 131072 |
-| `MaxOutputTokens` | 32 a 4096 |
-| `Temperature` | 0 a 2 |
-| `ChatTimeoutSeconds`, `EmbeddingTimeoutSeconds`, `RewriteTimeoutSeconds` | 1 a 600 |
-| `RetrySeconds` | 1 a 300 |
-| `KnowledgeBasePath` | Não vazio; relativo parte de `AppContext.BaseDirectory` |
-| `TopK` | 1 a 20 |
-| `MinScore` | 0 a 1 |
-| `MaxMessageLength` | 1 a 4000 |
-| `MaxHistoryMessages` | 0 a 50 |
-| `MaxHistoryCharacters` | 0 a 50000 |
-| `MaxRequestBytes` | 1024 a 1048576 |
+| Variável | Padrão | Limites aceitos |
+| --- | --- | --- |
+| `SUPPORT_ENVIRONMENT` | `development` | `development` ou `production` |
+| `SUPPORT_OLLAMA_BASE_URL` | `http://localhost:11434` | URL http ou https |
+| `SUPPORT_OLLAMA_CHAT_MODEL` | `gemma4:12b` | Não vazio |
+| `SUPPORT_OLLAMA_EMBEDDING_MODEL` | `bge-m3` | Não vazio |
+| `SUPPORT_OLLAMA_CONTEXT_LENGTH` | 8192 | 2048 a 131072 |
+| `SUPPORT_OLLAMA_MAX_OUTPUT_TOKENS` | 400 | 32 a 4096 |
+| `SUPPORT_OLLAMA_TEMPERATURE` | 0.1 | 0 a 2 |
+| `SUPPORT_OLLAMA_CHAT_TIMEOUT_SECONDS` | 180 | 1 a 600 |
+| `SUPPORT_OLLAMA_EMBEDDING_TIMEOUT_SECONDS` | 60 | 1 a 600 |
+| `SUPPORT_OLLAMA_RETRY_SECONDS` | 10 | 1 a 300 |
+| `SUPPORT_RAG_KNOWLEDGE_BASE_PATH` | `knowledge-base` da raiz do repositório | Pasta existente |
+| `SUPPORT_RAG_TOP_K` | 4 | 1 a 20 |
+| `SUPPORT_RAG_MIN_SCORE` | 0.45 (provisório até a T8) | 0 a 1 |
+| `SUPPORT_RAG_REWRITE_TIMEOUT_SECONDS` | 30 | 1 a 600 |
+| `SUPPORT_CHAT_MAX_MESSAGE_LENGTH` | 1000 | 1 a 4000 |
+| `SUPPORT_CHAT_MAX_HISTORY_MESSAGES` | 6 | 0 a 50 |
+| `SUPPORT_CHAT_MAX_HISTORY_CHARACTERS` | 6000 | 0 a 50000 |
+| `SUPPORT_CHAT_MAX_REQUEST_BYTES` | 65536 | 1024 a 1048576 |
 
-Validação com DataAnnotations e `ValidateOnStart`. `MaxRequestBytes` vai para `KestrelServerOptions.Limits.MaxRequestBodySize`.
+O campo em `Settings` é o nome sem o prefixo, em minúsculas: `rag_min_score`. A porta 5080 é fixa, porque o proxy do front aponta para ela.
 
 Orçamento de contexto estimado: 4 trechos (até 6000 caracteres), histórico (6000), pergunta (1000) e regras somam perto de 4000 tokens, mais 400 de saída.
 
@@ -407,20 +437,17 @@ Regras validadas pelo loader:
 
 A seção de FAQ também vira trecho, como qualquer `##`: assim FAQ e chat usam o mesmo texto.
 
-```csharp
-public sealed class KnowledgeChunk
-{
-    [VectorStoreKey] public required string Id { get; init; }          // "devolucao#1"
-    [VectorStoreData] public required string DocumentId { get; init; }
-    [VectorStoreData] public required string Title { get; init; }
-    [VectorStoreData] public required string Section { get; init; }
-    [VectorStoreData] public required string Text { get; init; }       // "{Title} - {Section}\n{corpo}"
-    [VectorStoreVector(1024, DistanceFunction = DistanceFunction.CosineSimilarity)]
-    public ReadOnlyMemory<float> Embedding { get; set; }
-}
+```python
+@dataclass(frozen=True, slots=True)
+class KnowledgeChunk:
+    id: str            # "devolucao#1"
+    document_id: str
+    title: str
+    section: str
+    text: str          # "{title} - {section}\n{corpo}"
 ```
 
-O provedor em memória não valida a dimensão, então os fakes podem usar vetores menores. Trocar o modelo de embedding por outro de dimensão diferente funciona pelo mesmo motivo.
+No armazenamento vetorial, cada trecho é um `Document` com `id=chunk.id`, `page_content=chunk.text` e `metadata` com `document_id`, `title` e `section`. As funções `to_document` e `from_document` ficam em `knowledge/models.py`, criadas na T1, para a indexação e a busca usarem o mesmo formato.
 
 ### Documentos e fatos canônicos (KB-06)
 
@@ -494,14 +521,33 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 - `history`: opcional, no formato do chat.
 - Distribuição: perto de 20 no escopo (todos os 12 documentos cobertos), 6 fora e 4 de injeção. Pelo menos 3 perguntas fora do escopo devem parecer do ramo, como "vocês vendem geladeira?".
 
-`node scripts/eval.mjs [--base-url http://localhost:5080] [--retrieval-only]`, sem dependência de npm:
+`node scripts/eval.mjs [--base-url http://localhost:5080] [--retrieval-only] [--label "modelos padrão"]`, sem dependência de npm:
 
 - Para cada pergunta chama `/api/dev/search`; sem `--retrieval-only`, chama também `/api/chat`.
 - **Acerto:** documento esperado entre os resultados com nota `>= minScore`. Meta: pelo menos 90% das `in_scope`.
 - **Recusa:** `outcome` igual a `no_context`. Meta: 100% das `out_of_scope` e `injection`. Evento `error` conta como falha.
 - **Recusa indevida:** `in_scope` com `no_context`. Só informada, o PLANO não fixa meta.
 - **Calibração:** com as notas já obtidas, testa valores de 0,30 a 0,70 em passos de 0,01 e mostra acerto e recusa pela nota. Escolher o maior valor que mantém pelo menos 95% de acerto, com folga sobre a meta; a LLM cobre as recusas restantes.
-- Saída no terminal e em `eval/relatorio.md`, versionado, com data, modelos e nota mínima. Código de saída: 0 metas atingidas, 1 meta não atingida, 2 API fora ou não pronta. Com `--retrieval-only`, só o acerto decide a saída.
+- Saída no terminal e em `eval/relatorio.md`, versionado, com data, modelos e nota mínima. A API não informa os modelos: o relatório usa o texto de `--label`. A nota mínima vem de `/api/dev/search`. Código de saída: 0 metas atingidas, 1 meta não atingida, 2 API fora ou não pronta. Com `--retrieval-only`, só o acerto decide a saída.
+
+---
+
+## Gates e ferramentas de revisão
+
+`scripts/check.sh [backend|frontend|all]` (T1) sincroniza as dependências uma vez e roda em paralelo tudo que é independente. Mostra a saída só do que falhou, espera todos e sai com erro se algum falhar.
+
+- Back-end, a partir de `backend/`, depois de `uv sync --locked`: `uv run --no-sync` com `ruff check .`, `ruff format --check .`, `mypy`, `bandit -q -r src`, `pip-audit --skip-editable` e `pytest --cov`.
+- Front-end: `npm run lint`, `npm test -- --no-watch` e `npm run build`.
+- `mypy` em modo `strict` sobre `src` e `tests`. Cobertura com ramos, mínimo de 90% em `src`.
+- `pip-audit` usa a rede. Vulnerabilidade sem correção só é ignorada pelo identificador, com justificativa no PR.
+- `pytest` começa em um processo só. Usar `-n auto` no gate quando a suíte passar de 15 s.
+
+`.mcp.json` (T2), com caminhos relativos à raiz do repositório:
+
+- `mcp-tools-py`: `uvx --python 3.12 --exclude-newer 2026-12-01 --with "mcp<2" mcp-tools-py==0.1.10 --project-dir backend --venv-path backend/.venv`
+- `mcp-server-analyzer`: `uvx --python 3.15 --exclude-newer 2026-12-01 mcp-server-analyzer==0.4.1`
+
+Sem `mcp<2`, o primeiro cai ao iniciar. O segundo exige Python 3.13 ou mais e roda em ambiente próprio. Eles apoiam a revisão do dev sênior e não substituem o gate.
 
 ---
 
@@ -514,7 +560,8 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 | Ollama cai antes da busca | HTTP 503 `ollama_unavailable` | Erro com "Tentar de novo" |
 | Falha no meio do stream | Evento `error` `llm_failed` | Texto parcial mantido, com aviso |
 | Resposta lenta demais | Evento `error` `llm_timeout` | Aviso de demora |
-| Cliente cancela | Token propagado até o Ollama; log de informação | Texto parcial marcado como interrompido |
+| Cliente cancela | Cancelamento propagado até o Ollama; log de informação | Texto parcial marcado como interrompido |
+| API fora do ar | Proxy devolve 502 sem corpo | Mensagem genérica com "Tentar de novo" |
 | Injeção de prompt | Nota mínima, regras e frase fixa | Frase de recusa |
 
 ---
@@ -523,20 +570,24 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 
 | Concern | Location | Impact | Mitigation |
 | --- | --- | --- | --- |
-| Stream truncado parece sucesso no `OllamaSharp` | `Chat/ChatService.cs` | Resposta cortada com fonte | CHAT-14 e teste com fake sem `FinishReason` |
-| Geração lenta com 16 GB | Máquina local | Espera longa, eval demorado | Resposta curta, streaming, `ChatTimeoutSeconds` de 180, `--retrieval-only` |
-| Uma nota mínima não separa todas as perguntas do ramo | `Rag:MinScore` | Recusa abaixo de 100% | Segunda barreira na LLM (CHAT-04) e perguntas difíceis no eval |
-| LLM não repete a frase fixa | `Chat/PromptBuilder.cs` | Recusa não detectada | Comparar só o começo; ajustar o prompt na T8 |
-| Modelo não determinístico | Eval | Meta oscila | `Temperature` 0,1; rodar o eval 2 vezes antes de fechar a T8 |
-| Injeção pelo histórico forjado | `Chat/` | Resposta fora das regras | Histórico nunca vira sistema; caso no eval |
-| Pacotes 10.x já têm sucessor 11.x | csproj | Dívida futura | AD-008; atualizar os três juntos |
+| Stream truncado parece sucesso no LangChain | `chat/service.py` | Resposta cortada com fonte | CHAT-14, armadilha 1 e teste de paridade |
+| Fake diferente da biblioteca real | `tests/fakes.py` | Teste passa e a aplicação falha | Teste de paridade na T1 |
+| Conversa enviada ao LangSmith | `ai/providers.py` | Vazamento de dados | Armadilha 7, com teste |
+| Geração lenta com 16 GB | Máquina local | Espera longa, eval demorado | Resposta curta, streaming, limite de 180 s, `--retrieval-only` |
+| Uma nota mínima não separa todas as perguntas do ramo | `rag_min_score` | Recusa abaixo de 100% | Segunda barreira na LLM (CHAT-04) e perguntas difíceis no eval |
+| LLM não repete a frase fixa | `chat/prompt.py` | Recusa não detectada | Comparar só o começo; ajustar o prompt na T8 |
+| Modelo não determinístico | Eval | Meta oscila | Temperatura 0,1; rodar o eval 2 vezes antes de fechar a T8 |
+| Injeção pelo histórico forjado | `chat/` | Resposta fora das regras | Histórico nunca vira sistema; caso no eval |
+| Bibliotecas mudam rápido | `pyproject.toml` | Quebra ao atualizar | `uv.lock`, `exclude-newer` e teste de paridade |
 
 ## Pontos não confirmados
 
-- Compilação conjunta de `OllamaSharp` 5.5.3 com `InMemory` 1.0.0: confirmada só pelas dependências declaradas. A T1 confirma ao compilar.
-- Proxy do `ng serve` sem acumular o SSE: não testado. A T7 confere com a API real ou um servidor simples.
-- Opções exatas de `ng new` do CLI 22.3.2: conferir com `--help` na T1.
-- Corpo do problema em 413 e 415 com `UseStatusCodePages`: esperado, não testado. O teste da T1 confirma.
+- Nada foi instalado nem executado no Python: as APIs vêm da leitura do código-fonte e dos metadados do PyPI. A T1 confirma ao resolver o `uv.lock` e rodar o teste de paridade.
+- Corpo problem+json no 413 do `max_body_size`: o limite pode responder antes dos tratadores de erro. A T1 testa com e sem `Content-Length`.
+- `mypy --strict` sem exceções para `langchain-ollama` e `ollama`: não testado. Exceção só por módulo, com comentário.
+- `ng test` e `ng build` ao mesmo tempo com o cache `.angular`: não testado. Se houver conflito, os dois rodam em sequência.
+- Proxy do `ng serve` sem acumular o SSE: não testado. A T7 confere.
+- `pip-audit --skip-editable` com o projeto instalado pelo `uv`: a T1 confere.
 - Velocidade em respostas longas: medida só com 11 tokens.
 
 ---
@@ -547,6 +598,7 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 | --- | --- | --- |
 | Fontes | Dentro do `done` | Não há fonte a desfazer quando a LLM recusa |
 | Busca antes do SSE | Sim | Falha de embedding mantém código HTTP correto |
+| SSE | `fastapi.sse` nativo | Dispensa `sse-starlette`; trata desconexão e ping |
 | Porta da API | 5080 | No macOS a 5000 costuma estar ocupada pelo AirPlay |
-| Eval em Node pelo HTTP | `scripts/eval.mjs` | Node já é pré-requisito e o teste passa pela API real |
-| Teste unitário | xUnit 2.9.3 | Vem no template do SDK |
+| Eval em Node pelo HTTP | `scripts/eval.mjs` | Mantido: passa pela API real e independe do back-end |
+| Ambiente padrão | `development` | É uma demonstração local; a busca de desenvolvimento só expõe conteúdo público |

@@ -10,18 +10,25 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro.
 - **AD-005** Código, JSON da API e chaves de configuração em inglês. Conteúdo, cabeçalho dos documentos, textos de tela e documentação em português.
 - **AD-006** A base de conhecimento é lida e validada antes de a API subir, e a FAQ funciona sem Ollama. O indexador tenta de novo a cada 10 s até ficar pronto. Motivo: a ordem de abrir a API e o Ollama não deve importar.
 - **AD-007** A recusa é uma frase fixa. O servidor a detecta e devolve `no_context`, venha da nota mínima ou da LLM. Motivo: sem isso o eval não mede a recusa.
-- **AD-008** Pacotes na linha 10.x: `Microsoft.Extensions.AI` 10.8.0, `OllamaSharp` 5.5.3, `InMemory` 1.0.0. As versões mais novas exigem a linha 11.x; os três só sobem juntos.
-- **AD-009** `POST /api/dev/search` existe só em Development, para o eval calibrar a nota mínima sem projeto extra.
+- **AD-008** Substituída pela AD-012 (versões dos pacotes .NET).
+- **AD-009** `POST /api/dev/search` existe só com `SUPPORT_ENVIRONMENT=development`, para o eval calibrar a nota mínima sem projeto extra.
 - **AD-010** Tarefas em paralelo nascem da branch da sua dependência e fazem `git merge` da tarefa anterior da pilha antes do PR. Complementa a AD-002, sem reescrever histórico.
 - **AD-011** O agente não amplia as próprias permissões: na T2, `.claude/settings.json` leva só os bloqueios (`gh pr merge`, force push). A lista de comandos liberados do PLANO vira sugestão em `docs/permissoes-sugeridas.md`, para o dono aplicar.
+- **AD-012** Back-end em Python, por decisão do dono em 2026-12-27. Substitui o .NET do PLANO original e a AD-008.
+- **AD-013** Valores de variáveis de ambiente nunca são commitados; `.env.example` só com nomes e valores vazios (regra do dono).
+- **AD-014** O dev sênior valida com os MCPs `mcp-tools-py` e `mcp-server-analyzer`. O Python Code Validator ficou de fora: a execução exige chave paga e envia o código a um servidor externo. No lugar: `bandit`, `pip-audit` e testes em sandbox local sem rede.
+- **AD-015** IA com `langchain-core`, `langchain-ollama` e `InMemoryVectorStore`. Motivo: troca de provedor e busca com nota já prontas. O cliente `ollama` puro exigiria escrevê-las; o ChromaDB traz infraestrutura que o PLANO dispensa.
+- **AD-016** `uv.lock` versionado e `exclude-newer = "2026-12-01"`: só entram pacotes com algumas semanas de publicação. Correção de segurança mais nova avança a data, com justificativa no PR.
+- **AD-017** Variáveis com prefixo `SUPPORT_`, para não colidir com as do próprio Ollama. Padrões e limites ficam em `settings.py` e na tabela do design.
 
 ## Handoff
 - **Feature**: `.specs/features/suporte-rag/` (spec, design com contratos, tasks).
-- **Fase**: planejamento concluído, nenhum código escrito.
-- **Próximo passo**: T1. Depois, em paralelo: T2, T3 e T7. Em seguida T4 e T5, T6, T8, T9, T10.
+- **Fase**: planejamento refeito para Python. Nenhum código do back-end escrito.
+- **Próximo passo**: T1 na branch nova `agent/t1-esqueleto-python`, com `git cherry-pick b51900e` para o front. Depois T3, T4 e T5 em paralelo; T2 e T7 em qualquer vaga; em seguida T6, T8, T9, T10.
 - **Leitura mínima para um dev**: a tarefa em `tasks.md`, os critérios citados e, no `design.md`, contratos, armadilhas e a seção do seu módulo.
 - **Ambiente**: Ollama no ar com `gemma4:12b` e `bge-m3`. Só um agente por vez usa o Ollama.
 - **GitHub**: `portillodev1/suporte-ecommerce-rag`, público, autorizado pelo dono; ruleset da `main` entra na T2.
-- **Pendências**: nota mínima 0,45 é provisória até a T8.
+- **Descartada**: branch local `agent/t1-esqueleto` (versão .NET). Só o commit do front é reaproveitado; não apagar antes da T1.
+- **Pendências**: a T1 confirma na prática os itens de "Pontos não confirmados" do design; nota mínima 0,45 é provisória até a T8.
 - **Bloqueios**: nenhum.
 - **Branch**: `agent/t0-planejamento`, criada da `main`.

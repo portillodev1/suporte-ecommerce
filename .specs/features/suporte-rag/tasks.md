@@ -21,22 +21,24 @@ Neste projeto valem ainda:
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | --- | --- | --- | --- | --- |
-| Lógica do back-end | unit | Todos os ramos e critérios citados na tarefa | `backend/tests/Support.Tests/<Módulo>/` | `cd backend && dotnet test` |
-| Endpoints | integration | Sucesso, borda e erro de cada rota, com `WebApplicationFactory` e fakes | `backend/tests/Support.Tests/<Módulo>/` | `cd backend && dotnet test` |
+| Lógica do back-end | unit | Todos os ramos e critérios citados na tarefa | `backend/tests/<módulo>/` | `uv run --directory backend pytest` |
+| Endpoints | integration | Sucesso, borda e erro de cada rota, com `make_app` e fakes | `backend/tests/<módulo>/` | `uv run --directory backend pytest` |
 | Front-end | unit | Cada estado de tela e cada critério UI | `frontend/src/**/*.spec.ts` | `cd frontend && npm test -- --no-watch` |
 | Script de avaliação | unit | Contas, calibração e códigos de saída | `scripts/*.test.mjs` | `node --test scripts/` |
 | Automação | smoke | Sintaxe, simulação e entrada inválida | sem arquivo | `bash -n scripts/run-agent.sh` |
 | Documentação | e2e | Clone limpo | manual | roteiro do README |
 
-Nenhum teste automático pode exigir Ollama ou rede.
+Nenhum teste automático acessa o Ollama real nem a rede externa: o `conftest.py` bloqueia.
 
 ## Gate Check Commands
 
 | Gate Level | When to Use | Command |
 | --- | --- | --- |
-| Quick | Tarefa de um lado só | Back-end: `cd backend && dotnet build && dotnet test && dotnet format --verify-no-changes`. Front-end: `cd frontend && npm test -- --no-watch && npm run lint && npm run build` |
-| Build | T1, T2, T10 e fim de fase | Os dois comandos do Quick, depois de `cd frontend && npm ci` |
+| Quick | Tarefa de um lado só | `scripts/check.sh backend` ou `scripts/check.sh frontend` |
+| Build | T1, T2, T10 e fim de fase | `scripts/check.sh all` |
 | Eval | T8 e T9 | Build, `node --test scripts/` e, com API e Ollama no ar, `node scripts/eval.mjs` |
+
+O script roda em paralelo lint, formatação, tipos, segurança, testes e build, dos dois lados. Os comandos estão em "Gates e ferramentas de revisão" no design. Durante o trabalho, rodar só o teste do módulo; o gate completo fica para antes do PR.
 
 ---
 
@@ -47,12 +49,13 @@ Nenhum teste automático pode exigir Ollama ou rede.
 | Onda | Tarefas em paralelo | Por que não há conflito |
 | --- | --- | --- |
 | 1 | T1 | Cria a base comum |
-| 2 | T2, T3, T7 | `.github` e `scripts`; `knowledge-base` e módulo próprio; `frontend` |
-| 3 | T4, T5 (e T7, se ainda aberta) | Módulos e pastas de teste separados |
-| 4 | T6 | Precisa da busca e da indexação |
-| 5 | T8 | Usa a API completa. O `perguntas.json` pode ser escrito já na onda 3, só com a T3 pronta |
-| 6 | T9 | Altera `Retrieval/`, `Chat/` e `eval/` |
-| 7 | T10 | Junta tudo |
+| 2 | T3, T4, T5 | Dependem só da T1. Módulos e pastas de teste separados |
+| 3 | T6, T7, T2 | `chat/`; `frontend/`; `.github/`, `.claude/`, `.mcp.json` e `docs/` |
+| 4 | T8 | Usa a API completa. O `perguntas.json` pode ser escrito já na onda 3, só com a T3 pronta |
+| 5 | T9 | Altera `retrieval/`, `chat/` e `eval/` |
+| 6 | T10 | Junta tudo |
+
+T2 e T7 também dependem só da T1: entram em qualquer vaga livre a partir da onda 2. A T2 antes da revisão da T3 dá ao dev sênior os MCPs mais cedo.
 
 Só um agente por vez usa o Ollama: a memória não comporta duas cargas de teste reais.
 
@@ -73,8 +76,7 @@ T1 -> T2
 Fase 2:
 
 ```
-T3 -> T4
-T3 -> T5
+T3 -> T6
 T4 -> T6
 T5 -> T6
 ```
@@ -98,51 +100,57 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 ### T1: Esqueleto do projeto
 
-**What**: API com saúde, configuração validada, formato de erro e módulos vazios; front Angular criado; um teste em cada lado.
-**Where**: `backend/`, `frontend/`, `knowledge-base/`
+**What**: API em Python com saúde, configuração, formato de erro, provedores de IA e módulos vazios já ligados; fakes e base de testes; front Angular reaproveitado; script de gates.
+**Where**: `backend/`, `frontend/`, `scripts/`
 **Depends on**: None
-**Requirement**: OPS-01, IDX-07, HLT-01, HLT-02, HLT-03, CHAT-07 e CHAT-08 (só o formato de erro)
+**Requirement**: OPS-01, IDX-07, CFG-01 a CFG-03, HLT-01, HLT-02, HLT-03, CHAT-07 e CHAT-08
 
 **Arquivos**:
 
-- `backend/Support.slnx`, os dois `.csproj` com as versões do design, `Program.cs`, `appsettings.json`, `Properties/launchSettings.json` (porta 5080, Development)
-- `Common/`, `Health/` e um arquivo de módulo vazio em `KnowledgeBase/`, `Indexing/`, `Retrieval/`, `Chat/`
-- `Support.Tests/Fakes/`: `FakeChatClient` (roteiro de textos, falha, espera, fim sem `FinishReason`, contagem de chamadas) e `FakeEmbeddingGenerator`
-- `frontend/` via `npx @angular/cli@22.3.2 new`, sem SSR, CSS, sem git próprio; `angular-eslint`; `proxy.conf.json` ligado ao `ng serve`
+- Branch nova `agent/t1-esqueleto-python`, criada de `agent/t0-planejamento`. O front entra com `git cherry-pick b51900e`; a branch antiga `agent/t1-esqueleto` fica descartada
+- `backend/`: tudo que está marcado como T1 em "Estrutura e donos" no design, com `uv.lock` versionado e as versões do design
+- `backend/tests/`: `conftest.py`, `fakes.py`, teste de paridade em `ai/` e testes de `common/`
+- `scripts/check.sh`
 
 **Done when**:
 
-- [ ] Build, testes e lint passam nos dois lados, sem Ollama e sem instalar nada global
-- [ ] `dotnet run --project backend/src/Support.Api` a partir da raiz sobe na porta 5080
+- [ ] `uv run --directory backend python -m support_api` sobe na porta 5080, com `.env` ausente ou copiado do exemplo
 - [ ] `/health/live` 200 e `/health/ready` 503 com `reason` `starting`, no JSON do design
-- [ ] Valor fora do limite no `appsettings` derruba a inicialização citando a chave
-- [ ] JSON inválido (400), 413 e 415 saem como problem+json com `code`, inclusive em Development, provados em rota que existe só no teste
-- [ ] `Program.cs` já chama todos os módulos
+- [ ] Variável vazia usa o padrão; valor inválido ou fora do limite encerra com código 1 e cita a variável, sem mostrar o valor
+- [ ] `.env.example` tem todos os nomes e nenhum valor, provado em teste
+- [ ] JSON inválido, `Content-Type` errado e mensagem vazia ou longa saem 400, e corpo grande sai 413, em problem+json com `code`, provados em rota que existe só no teste
+- [ ] Teste de paridade passa: fake e `ChatOllama` real, com transporte simulado, dão a mesma sequência para fim normal, erro no meio, fim sem `done`, Ollama fora e modelo ausente
+- [ ] O cancelamento fecha a conexão com um servidor local, provado com Uvicorn real
+- [ ] Rastreamento do LangSmith desligado mesmo com a variável ligada no terminal, provado em teste
+- [ ] Um teste que tenta acessar a porta 11434 ou a rede externa falha
+- [ ] Os itens de "Pontos não confirmados" que citam a T1 foram resolvidos e o design atualizado
 - [ ] Gate `build` passa, sem teste apagado, pulado ou enfraquecido
 
-**Tests**: integration (saúde, opções, erros HTTP) e unit (um teste de componente no front)
+**Tests**: integration (saúde, configuração, erros HTTP, paridade, cancelamento) e unit (um teste de componente no front)
 **Gate**: build
 
 ---
 
 ### T2: Automação do repositório
 
-**What**: CI, permissões do agente e script que cria o worktree e chama o agente.
-**Where**: `.github/`, `.claude/`, `scripts/`
+**What**: CI, permissões do agente, MCPs de revisão e script que cria o worktree e chama o agente.
+**Where**: `.github/`, `.claude/`, `scripts/`, `docs/` e raiz
 **Depends on**: T1
-**Requirement**: OPS-02, OPS-03, OPS-04, OPS-05
+**Requirement**: OPS-02, OPS-03, OPS-04, OPS-05, OPS-07
 
 **Arquivos**:
 
-- `.github/workflows/ci.yml`: jobs `backend` e `frontend`, em `pull_request` e em push na `main`, com `permissions: contents: read`
+- `.github/workflows/ci.yml`: jobs `backend` e `frontend` em paralelo, cada um chamando `scripts/check.sh`, com cache do `uv` e do npm, em `pull_request` e em push na `main`, com `permissions: contents: read`
 - `docs/permissoes-sugeridas.md`: lista de comandos liberados, só como sugestão ao dono (AD-011)
 - `.claude/settings.json`: só o bloqueio de `gh pr merge` e de `git push --force`, `-f` e `--force-with-lease`
+- `.mcp.json`: os dois MCPs com os comandos exatos do design
 - `scripts/run-agent.sh`: valida o id (`T1` a `T10`), cria `.worktrees/<id>` na branch `agent/<id>-<resumo>`, chama `claude -p`; `--dry-run` só mostra os comandos
 
 **Done when**:
 
 - [ ] `bash -n` e `--dry-run T3` funcionam; id inválido sai com código diferente de zero sem criar nada
 - [ ] O script nunca usa `--dangerously-skip-permissions`
+- [ ] Os dois MCPs do `.mcp.json` iniciam a partir da raiz; nenhum caminho absoluto no arquivo
 - [ ] Os comandos do CI são os mesmos dos gates deste arquivo
 - [ ] **Depende do GitHub, fora do alcance do dev:** PR de teste com CI verde e ruleset da `main` (exige PR e os jobs `backend` e `frontend`, sem aprovação). Se não houver autorização, registrar como pendente no Handoff; não bloqueia T3 em diante
 - [ ] Gate `build` passa, sem teste apagado, pulado ou enfraquecido
@@ -157,15 +165,15 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 ### T3: Base de conhecimento e FAQ
 
 **What**: Os 12 documentos, o leitor que valida e divide, e `GET /api/faq`.
-**Where**: `knowledge-base/`, `backend/src/Support.Api/KnowledgeBase/`
+**Where**: `knowledge-base/`, `backend/src/support_api/knowledge/`
 **Depends on**: T1
 **Requirement**: KB-01 a KB-06, FAQ-01, FAQ-02
 
 **Arquivos**:
 
 - `knowledge-base/*.md`: 12 arquivos
-- `KnowledgeBase/`: leitor, `KnowledgeChunk`, `FaqItem`, módulo com `MapFaq`
-- `Support.Tests/KnowledgeBase/`
+- `knowledge/`: `loader.py` e `router.py`; `models.py` já vem da T1 e não muda
+- `backend/tests/knowledge/`
 
 **Done when**:
 
@@ -182,22 +190,22 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 ### T4: Indexação
 
-**What**: `BackgroundService` que verifica o Ollama, gera embeddings e marca a aplicação como pronta.
-**Where**: `backend/src/Support.Api/Indexing/`
-**Depends on**: T3
+**What**: Tarefa em segundo plano que verifica o Ollama, gera embeddings e marca a aplicação como pronta.
+**Where**: `backend/src/support_api/indexing/`
+**Depends on**: T1
 **Requirement**: IDX-01 a IDX-06, HLT-02, HLT-03
 
 **Arquivos**:
 
-- `Indexing/`: `Indexer`, `IModelCatalog` e adaptador do Ollama, registro dos clientes e da coleção
-- `Support.Tests/Indexing/`
+- `indexing/indexer.py`
+- `backend/tests/indexing/`, com trechos criados no próprio teste, sem depender dos documentos da T3
 
 **Done when**:
 
-- [ ] Testes com fake para: sucesso, Ollama fora, cada modelo ausente, os dois ausentes, falha no meio e recuperação sem duplicar
+- [ ] Testes com fake para: sucesso, Ollama fora, cada modelo ausente, os dois ausentes, falha no meio, tempo esgotado e recuperação sem duplicar
 - [ ] `/health/ready` passa de 503 para 200 e mostra motivo e comando do design
 - [ ] Falha repetida gera um único log; `bge-m3` casa com `bge-m3:latest`
-- [ ] Desligar a API durante a espera não gera erro
+- [ ] Desligar a API durante a espera ou o embedding termina sem erro nem tarefa pendente
 - [ ] Conferência manual com o Ollama real, registrada no PR
 - [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
 
@@ -208,21 +216,21 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 ### T5: Busca
 
-**What**: `Retriever` com os 4 mais próximos e nota mínima, e o endpoint de desenvolvimento.
-**Where**: `backend/src/Support.Api/Retrieval/`
-**Depends on**: T3
+**What**: Busca dos 4 trechos mais próximos com nota mínima, e o endpoint de desenvolvimento.
+**Where**: `backend/src/support_api/retrieval/`
+**Depends on**: T1
 **Requirement**: RET-01 a RET-04
 
 **Arquivos**:
 
-- `Retrieval/`: `IRetriever`, `Retriever`, `RetrievedChunk`, módulo com `MapDevSearch`
-- `Support.Tests/Retrieval/`, com coleção em memória própria do teste
+- `retrieval/`: `retriever.py` e `router.py`
+- `backend/tests/retrieval/`, que grava trechos direto no armazenamento do contexto de teste
 
 **Done when**:
 
-- [ ] Testes de relevante, fora do escopo, nota igual ao limite, mais de 4 candidatos e ordem
-- [ ] `/api/dev/search` responde no contrato em Development e 404 em Production
-- [ ] Sem depender de código da T4: registra só o `Retriever` e recebe a coleção por injeção
+- [ ] Testes de relevante, fora do escopo, nota igual ao limite, mais de 4 candidatos, ordem, falha e tempo esgotado do embedding
+- [ ] `/api/dev/search` responde no contrato em `development` e 404 em `production`
+- [ ] Sem depender de código da T3 ou da T4
 - [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
 
 **Tests**: unit (busca) e integration (`/api/dev/search`)
@@ -233,26 +241,27 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 ### T6: Chat com SSE e fontes
 
 **What**: `POST /api/chat` com validação, prompt, streaming, fontes e erros.
-**Where**: `backend/src/Support.Api/Chat/`
-**Depends on**: T4, T5
+**Where**: `backend/src/support_api/chat/`
+**Depends on**: T3, T4, T5
 **Requirement**: CHAT-01 a CHAT-17, SEC-01
 
 **Arquivos**:
 
-- `Chat/`: validador, corte de histórico, prompt, serviço e módulo
-- `Support.Tests/Chat/`
+- `chat/`: `history.py`, `prompt.py`, `service.py` e `router.py`; a validação já vem da T1
+- `backend/tests/chat/`
 
 **Done when**:
 
 - [ ] Um teste por critério CHAT-01 a CHAT-17, lendo os eventos SSE do corpo da resposta
-- [ ] Sem trecho acima da nota, o `FakeChatClient` registra zero chamadas
+- [ ] Sem trecho acima da nota, o `FakeChatModel` registra zero chamadas
 - [ ] Todo stream não cancelado termina com exatamente um `done` ou `error`
-- [ ] Cancelamento do cliente chega ao token do `IChatClient`
-- [ ] As seis armadilhas do design foram tratadas
+- [ ] Cancelamento testado durante a espera do primeiro pedaço e entre pedaços: o fake registra o fechamento e o log diz `cancelled`
+- [ ] Tempo esgotado testado antes e no meio da resposta; fim sem `done` gera `llm_failed`
+- [ ] As armadilhas do design foram tratadas
 - [ ] Conferência manual com o Ollama real: devolução responde com fonte; capital da França e um pedido de prompt terminam em `no_context`
 - [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
 
-**Tests**: unit (validador, corte, prompt) e integration (`/api/chat`)
+**Tests**: unit (corte, prompt) e integration (`/api/chat`)
 **Gate**: quick
 
 ---
@@ -264,7 +273,7 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 **What**: Tela com FAQ e chat, contra os contratos do design.
 **Where**: `frontend/src/`
 **Depends on**: T1
-**Requirement**: UI-01 a UI-11
+**Requirement**: UI-01 a UI-12
 
 **Arquivos**:
 
@@ -274,8 +283,8 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] Testes de componente com API falsa para carregando, vazio, erro, sucesso, recusa, parar e tentar de novo
-- [ ] Testes do leitor SSE para bloco partido, UTF-8 partido, `\r\n` e fim sem evento final
+- [ ] Testes de componente com API falsa para carregando, vazio, erro, 502 `text/plain` sem corpo, sucesso, recusa, parar e tentar de novo
+- [ ] Testes do leitor SSE para bloco partido, UTF-8 partido, `\r\n`, comentário `: ping` e fim sem evento final
 - [ ] Nenhum `innerHTML`; textos em português; uso por teclado e contraste conferidos; funciona em 375 px de largura
 - [ ] Build de produção sem aviso novo
 - [ ] Streaming pelo proxy conferido com a API real quando a T6 estiver pronta
@@ -291,7 +300,7 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 ### T8: Avaliação e calibração
 
 **What**: Perguntas de avaliação, script com relatório e nota mínima calibrada.
-**Where**: `eval/`, `scripts/`, `backend/src/Support.Api/`
+**Where**: `eval/`, `scripts/`, `backend/src/support_api/`
 **Depends on**: T6
 **Requirement**: EVAL-01 a EVAL-06, SEC-01
 
@@ -299,8 +308,8 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 - `eval/perguntas.json`, `eval/relatorio.md`
 - `scripts/eval.mjs` e `scripts/eval.test.mjs` (`node --test`)
-- `appsettings.json`: só `Rag:MinScore`; o texto do prompt, se os dados pedirem
-- `.github/workflows/ci.yml`: um passo para os testes do script
+- `settings.py`: só o padrão de `rag_min_score`; o texto do prompt, se os dados pedirem
+- `scripts/check.sh`: inclui `node --test scripts/`, para rodar também no CI
 
 **Done when**:
 
@@ -319,19 +328,19 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 ### T9: Conversa com acompanhamento
 
 **What**: Reescrita da pergunta de acompanhamento antes da busca.
-**Where**: `backend/src/Support.Api/Retrieval/`, `backend/src/Support.Api/Chat/`, `eval/`
+**Where**: `backend/src/support_api/retrieval/`, `backend/src/support_api/chat/`, `eval/`
 **Depends on**: T8
 **Requirement**: CONV-01 a CONV-04
 
 **Arquivos**:
 
-- `Retrieval/`: `IQueryRewriter`, `QueryRewriter`; `/api/dev/search` passa a usá-la
-- `Chat/`: usa a reescrita na busca
+- `retrieval/rewriter.py`; `/api/dev/search` passa a usá-la
+- `chat/`: usa a reescrita na busca
 - `eval/perguntas.json` e `eval/relatorio.md`: pelo menos 4 perguntas com histórico
 
 **Done when**:
 
-- [ ] Testes: sem histórico não chama a LLM; com histórico usa a reescrita; falha, tempo limite e texto vazio usam a original; cancelamento do cliente propaga
+- [ ] Testes: sem histórico não chama a LLM; com histórico usa a reescrita; falha, tempo limite, resposta sem `done` e texto vazio usam a original; cancelamento do cliente propaga
 - [ ] Metas do eval continuam atingidas
 - [ ] Gate `eval` passa, sem teste apagado, pulado ou enfraquecido
 
@@ -355,7 +364,7 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 **Done when**:
 
 - [ ] Seguir só o README em um clone novo leva a uma resposta com fonte
-- [ ] Cobre pré-requisitos, modelos, modelo menor para menos memória, testes, eval, problemas comuns e aviso de conteúdo fictício
+- [ ] Cobre pré-requisitos, modelos, tabela de variáveis e limites, modelo menor para menos memória, testes, eval, problemas comuns e aviso de conteúdo fictício
 - [ ] Tempo e resultado do clone limpo registrados no PR
 - [ ] Gate `build` passa, sem teste apagado, pulado ou enfraquecido
 
@@ -374,7 +383,7 @@ As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skil
 | T2 | Automação | OK |
 | T3 | Um módulo, uma rota e os textos | OK, em 2 ou mais commits |
 | T4, T5 | Um módulo cada | OK |
-| T6 | Um módulo, uma rota | A maior do back-end; commits: validação, prompt, streaming |
+| T6 | Um módulo, uma rota | A maior do back-end; commits: histórico, prompt, streaming |
 | T7 | Uma tela | Commits: leitor SSE e API, FAQ, chat |
 | T8, T9, T10 | Um entregável cada | OK |
 
@@ -385,9 +394,9 @@ As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skil
 | T1 | None | Início | Confere |
 | T2 | T1 | T1 | Confere |
 | T3 | T1 | Dependência em fase anterior | Confere |
-| T4 | T3 | T3 | Confere |
-| T5 | T3 | T3 | Confere |
-| T6 | T4, T5 | T4, T5 | Confere |
+| T4 | T1 | Dependência em fase anterior | Confere |
+| T5 | T1 | Dependência em fase anterior | Confere |
+| T6 | T3, T4, T5 | T3, T4, T5 | Confere |
 | T7 | T1 | Dependência em fase anterior | Confere |
 | T8 | T6 | Dependência em fase anterior | Confere |
 | T9 | T8 | T8 | Confere |
@@ -397,12 +406,12 @@ As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skil
 
 | Task | Camada | Matriz exige | Tarefa declara | Situação |
 | --- | --- | --- | --- | --- |
-| T1 | Endpoints, front-end | integration, unit | integration (saúde, opções, erros HTTP) e unit (um teste de componente no front) | OK |
+| T1 | Endpoints, front-end | integration, unit | integration (saúde, configuração, erros HTTP, paridade, cancelamento) e unit (um teste de componente no front) | OK |
 | T2 | Automação | smoke | smoke (`bash -n`, `--dry-run`, id inválido) | OK |
 | T3 | Lógica, endpoint | unit, integration | unit (leitor) e integration (`/api/faq`) | OK |
 | T4 | Lógica, endpoint | unit, integration | unit (indexador) e integration (`/health/ready`) | OK |
 | T5 | Lógica, endpoint | unit, integration | unit (busca) e integration (`/api/dev/search`) | OK |
-| T6 | Lógica, endpoint | unit, integration | unit (validador, corte, prompt) e integration (`/api/chat`) | OK |
+| T6 | Lógica, endpoint | unit, integration | unit (corte, prompt) e integration (`/api/chat`) | OK |
 | T7 | Front-end | unit | unit (componentes, API e leitor SSE) | OK |
 | T8 | Script de avaliação | unit | unit (script de avaliação) | OK |
 | T9 | Lógica, endpoint | unit, integration | unit (reescrita) e integration (`/api/chat` com histórico) | OK |

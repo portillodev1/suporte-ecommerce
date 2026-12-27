@@ -7,7 +7,7 @@
 
 ## Fundação (fazer com você acompanhando)
 - [ ] **T1 Esqueleto:** estrutura de pastas, API, front vazio, um teste em cada lado, cópia dos arquivos desta pasta. Aceite: build e testes passam localmente.
-- [ ] **T2 Automação:** CI, `.claude/settings.json`, `scripts/run-agent.sh`, ruleset da `main`. Aceite: um PR de teste roda o CI e o agente não consegue fazer merge.
+- [ ] **T2 Automação:** CI, `.claude/settings.json`, `.mcp.json`, `scripts/run-agent.sh`, ruleset da `main`. Aceite: um PR de teste roda o CI e o agente não consegue fazer merge.
 
 ## Autônomas
 - [ ] **T3 Base de conhecimento:** documentos da loja. Aceite: todos os temas do plano, cabeçalho válido, sem contradições.

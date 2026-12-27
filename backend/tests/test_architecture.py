@@ -99,6 +99,11 @@ def test_forbidden_import_is_reported(module: str, source: str) -> None:
     assert len(violations(source, module)) == 1
 
 
+def test_relative_import_in_a_package_starts_at_the_package() -> None:
+    assert violations("from . import history", "knowledge", is_package=True) == []
+    assert len(violations("from .. import chat", "knowledge", is_package=True)) == 1
+
+
 @pytest.mark.parametrize(
     ("module", "source"),
     [

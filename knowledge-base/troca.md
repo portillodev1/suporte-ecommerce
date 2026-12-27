@@ -42,7 +42,7 @@ Você pode trocar em até 30 dias corridos após o recebimento, cerca de 1 mês.
 
 ### A troca é grátis?
 
-A primeira troca é grátis. A partir da segunda, o frete é pago por você.
+A primeira troca é grátis. A partir da segunda, o frete é pago por você, a não ser que a loja tenha enviado o item errado.
 
 ### Posso trocar um presente que ganhei?
 

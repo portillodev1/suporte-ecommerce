@@ -12,6 +12,8 @@ Mudou de ideia? Você pode devolver o produto em até 7 dias corridos após o re
 
 O produto deve voltar sem sinais de uso e com a embalagem. O frete de retorno é grátis: a loja paga o envio de volta.
 
+Você pediu um tamanho, uma cor ou um produto e a loja enviou outro? Então vale a regra do item errado, e não esta: avise em até 30 dias corridos após o recebimento. A loja paga o frete de ida e volta, e você não precisa ter a embalagem.
+
 ## Como pedir a devolução
 
 1. Fale com o atendimento pelo e-mail atendimento@lojaexemplo.example ou pelo chat com atendentes humanos, dentro dos 7 dias corridos, e informe o número do pedido.
@@ -31,7 +33,8 @@ Se a ideia é só mudar o tamanho ou a cor, quem ganhou o presente pode pedir a 
 Depois de 7 dias corridos, não é mais possível devolver por arrependimento. Você ainda pode:
 
 - trocar o tamanho ou a cor em até 30 dias corridos após o recebimento;
-- acionar a garantia se o produto tiver defeito, em até 90 dias corridos após o recebimento para produtos duráveis.
+- acionar a garantia se o produto tiver defeito, em até 90 dias corridos após o recebimento para produtos duráveis;
+- avisar que a loja enviou o item errado, em até 30 dias corridos após o recebimento.
 
 ## Perguntas frequentes
 

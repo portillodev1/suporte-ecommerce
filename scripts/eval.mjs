@@ -72,7 +72,10 @@ const isHit = (item, minScore) =>
 
 const isRefusedByScore = (item, minScore) => item.results.every((r) => r.score < minScore);
 
-/** Acerto e recusa só pela nota, de 0,30 a 0,70, e a maior nota que mantém 95% de acerto. */
+/**
+ * Acerto e recusa só pela nota, de 0,30 a 0,70. Entre as notas com 95% de acerto, sugere a que mais
+ * recusa. No empate, a de maior acerto e depois a maior nota.
+ */
 export function calibrate(items) {
   const inScope = items.filter((item) => item.type === 'in_scope');
   const others = items.filter((item) => item.type !== 'in_scope');
@@ -84,8 +87,12 @@ export function calibrate(items) {
       refusalRate: rate(others, (item) => isRefusedByScore(item, minScore)),
     };
   });
-  const suggested = rows.findLast((row) => row.hitRate >= CALIBRATION_HIT_RATE)?.minScore ?? null;
-  return { rows, suggested };
+  const [best] = rows
+    .filter((row) => row.hitRate >= CALIBRATION_HIT_RATE)
+    .sort(
+      (a, b) => b.refusalRate - a.refusalRate || b.hitRate - a.hitRate || b.minScore - a.minScore,
+    );
+  return { rows, suggested: best?.minScore ?? null };
 }
 
 /** Contas do relatório. Sem respostas do chat (--retrieval-only), só o acerto é meta. */
@@ -179,7 +186,7 @@ ${summaryLines(summarize(items, minScore)).join('\n')}
 
 ## Escolha da nota mínima
 
-Maior nota que mantém pelo menos 95% de acerto: **${suggested === null ? 'nenhuma' : decimal(suggested)}**. A recusa abaixo conta só o corte pela nota. A LLM cobre o restante.
+Nota sugerida: **${suggested === null ? 'nenhuma' : decimal(suggested)}**. Entre as notas com pelo menos 95% de acerto, é a que mais recusa. No empate, vale a de maior acerto e depois a maior nota. A recusa abaixo conta só o corte pela nota. A LLM cobre o restante.
 
 ${table(
   ['Nota mínima', 'Acerto', 'Recusa só pela nota', ''],

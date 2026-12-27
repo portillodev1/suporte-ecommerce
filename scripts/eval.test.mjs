@@ -207,7 +207,7 @@ test('mede as fontes que não estavam entre as esperadas', () => {
   );
 });
 
-test('a calibração sugere a maior nota com 95% de acerto (EVAL-03)', () => {
+test('a calibração sugere, com 95% de acerto, a nota que mais recusa (EVAL-03)', () => {
   const items = [
     ...many(18, (i) => inScope(`A${i}`, 'troca', 0.65)),
     inScope('B', 'troca', 0.57),
@@ -223,6 +223,9 @@ test('a calibração sugere a maior nota com 95% de acerto (EVAL-03)', () => {
   assert.equal(suggested, 0.57);
   assert.deepEqual(rows[27], { minScore: 0.57, hitRate: 0.95, refusalRate: 0.5 });
   assert.equal(rows[28].hitRate, 0.9);
+  // Mesma recusa de 0,36 a 0,57: vale o trecho de maior acerto, até 0,40.
+  const tied = [...items.slice(0, 20), outOfScope('F', 0.35), items[21]];
+  assert.equal(calibrate(tied).suggested, 0.4);
   assert.equal(calibrate([inScope('X', 'cupons', 0.9)]).suggested, null);
 });
 

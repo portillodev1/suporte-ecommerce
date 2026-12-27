@@ -51,6 +51,7 @@ test('a simulação usa a branch e a feature da tarefa, sem criar nada', () => {
   assert.match(out, /'agent\/t1-erro-de-digitacao-m9'/);
   assert.match(out, /a T1 em \.specs\/features\/nova\/tasks\.md/);
   assert.match(out, /'claude' '-p'/);
+  assert.match(out, /Não faça merge\./);
   assert.doesNotMatch(out, /dangerously/);
   assert.deepEqual(branches(), ['main']);
 });
@@ -79,4 +80,26 @@ test('tarefa que já tem branch é recusada, mesmo com outro resumo', () => {
   // A simulação só avisa, e a T1 não é confundida com a T2.
   assert.equal(runAgent('--dry-run', 'T2').code, 0);
   assert.equal(runAgent('--dry-run', 'T1').err, '');
+});
+
+test('branch que só existe no remoto também conta', () => {
+  run('git', 'update-ref', 'refs/remotes/origin/agent/t1-de-outra-maquina', 'HEAD');
+
+  const { code, out, err } = runAgent('T1');
+  assert.equal(code, 1);
+  assert.equal(out, '');
+  assert.match(err, /A T1 já tem branch: origin\/agent\/t1-de-outra-maquina/);
+
+  run('git', 'update-ref', '-d', 'refs/remotes/origin/agent/t1-de-outra-maquina');
+});
+
+test('pasta que já existe é recusada antes de criar a branch', () => {
+  mkdirSync(join(root, '.worktrees/T1'), { recursive: true });
+  const before = branches();
+
+  const { code, out, err } = runAgent('T1');
+  assert.equal(code, 1);
+  assert.equal(out, '');
+  assert.match(err, /A pasta já existe: .*T1/);
+  assert.deepEqual(branches(), before);
 });

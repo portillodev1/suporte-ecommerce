@@ -42,6 +42,13 @@ test('mostra branch, Handoff e tarefas abertas, mesmo sem acesso aos PRs', () =>
   assert.match(stdout, /O gh não respondeu/);
 });
 
+test('mostra os arquivos mudados quando a árvore não está limpa', () => {
+  const { stdout } = run('scripts/session-start.sh');
+
+  assert.match(stdout, /Árvore: A[\s\S]*A {2}TAREFAS\.md/);
+  assert.doesNotMatch(stdout, /Árvore: limpa/);
+});
+
 test('não muda nenhum arquivo nem o índice do Git', () => {
   const index = join(root, '.git/index');
   // Data diferente da gravada no índice: um git status comum regravaria o índice.

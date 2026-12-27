@@ -300,7 +300,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | CONV-04 | Acompanhamento | T9 | Not Met (E23) |
 | OPS-01 | Automação | T1 | Verified |
 | OPS-02 | Automação | T2 | Verified |
-| OPS-03 | Automação | T2 | Implementing |
+| OPS-03 | Automação | T2 | Verified |
 | OPS-04 | Automação | T2 | Verified |
 | OPS-05 | Automação | T2 | Not Met (ruleset não exige o CI) |
 | OPS-06 | Automação | T10 | Not Proven (clone limpo não refeito na a0e61ef) |
@@ -318,7 +318,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 
 Situação conferida pelo verificador na `a0e61ef`: [validation.md](validation.md), veredito FAIL, 71 de 78 com prova.
 
-- **OPS-03:** na `a0e61ef`, o script só aceitava T1 a T10. A T17 passou a ler as tarefas dos `tasks.md`; falta o verificador conferir.
+- **OPS-03:** na `a0e61ef`, o script só aceitava T1 a T10. A T17 passou a ler as tarefas dos `tasks.md`, e um verificador independente conferiu em 2026-12-27, com execução real e `claude` e `uv` falsos: T3, T15 e T18 iniciadas, e as 16 tarefas dos `tasks.md` aceitas na simulação. O `validation.md` continua sendo o retrato da `a0e61ef`.
 - **SEC-01:** medida em 6 perguntas do eval (E31 a E35 e E40). As regras do prompt ainda não têm teste: é a T18, em [provas-que-faltam](../provas-que-faltam/spec.md).
 
 ---

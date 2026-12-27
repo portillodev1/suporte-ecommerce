@@ -429,25 +429,26 @@ describe('ChatPanel', () => {
   });
 
   describe('following the end of the conversation', () => {
-    const VIEW = 200;
+    let view: number;
     let height: number;
     let top: number;
 
     // O jsdom não calcula tamanhos: imita um elemento com rolagem, com a posição limitada ao fim.
     beforeEach(() => {
+      view = 200;
       height = 1000;
       top = 0;
       Object.defineProperties(log(), {
-        clientHeight: { get: () => VIEW },
+        clientHeight: { get: () => view },
         scrollHeight: { get: () => height },
         scrollTop: {
-          get: () => Math.min(top, height - VIEW),
-          set: (value: number) => (top = Math.max(0, Math.min(value, height - VIEW))),
+          get: () => Math.min(top, height - view),
+          set: (value: number) => (top = Math.max(0, Math.min(value, height - view))),
         },
       });
     });
 
-    const distance = () => height - VIEW - log().scrollTop;
+    const distance = () => height - view - log().scrollTop;
     const scrolled = () => log().dispatchEvent(new Event('scroll'));
 
     function scrollBy(pixels: number): void {
@@ -517,6 +518,29 @@ describe('ChatPanel', () => {
       scrolled();
       await grow(call);
 
+      expect(distance()).toBe(0);
+    });
+
+    it('should keep the end in view when the draft grows and shrinks the conversation', async () => {
+      const call = await ask('Oi');
+      await grow(call);
+
+      view = 120;
+      await type('um\ndois\ntrês');
+
+      expect(distance()).toBe(0);
+    });
+
+    it('should go to the end on a new question sent before the scroll event', async () => {
+      const call = await ask('Oi');
+      await grow(call);
+      await emit(call, answered());
+      await type('Outra');
+
+      log().scrollTop -= 300;
+      await press();
+
+      expect(calls).toHaveLength(2);
       expect(distance()).toBe(0);
     });
 

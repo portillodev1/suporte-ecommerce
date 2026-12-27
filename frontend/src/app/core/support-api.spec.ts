@@ -257,6 +257,18 @@ describe('SupportApi', () => {
       expect((await result).error).toBeUndefined();
     });
 
+    it('should give the stream only the idle limit once the headers arrive', async () => {
+      respondAfter(60_000);
+      const result = chat();
+
+      await vi.advanceTimersByTimeAsync(104_000);
+      expect(sent.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1_000);
+
+      expect(sent.aborted).toBe(true);
+      expect((await result).error?.message).toBe(INCOMPLETE);
+    });
+
     it('should abort with the generic message when the headers never arrive', async () => {
       respondAfter(1_000_000);
       const result = chat();

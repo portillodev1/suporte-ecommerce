@@ -4,7 +4,7 @@ import asyncio
 import json
 import socket
 from collections.abc import AsyncGenerator, AsyncIterator, Awaitable
-from contextlib import aclosing, asynccontextmanager
+from contextlib import aclosing, asynccontextmanager, suppress
 from typing import cast
 
 import httpx
@@ -38,8 +38,10 @@ class HangingOllama:
         writer.write((json.dumps(part) + "\n").encode() * self.chunks)
         await writer.drain()
         self.requested.set()
-        while await reader.read(1024):
-            pass
+        # O cliente fecha com RST, e não FIN, se ainda havia dados não lidos do lado dele.
+        with suppress(ConnectionResetError):
+            while await reader.read(1024):
+                pass
         self.closed.set()
         writer.close()
 

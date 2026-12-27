@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from support_api.knowledge.loader import load_knowledge_base
+from support_api.knowledge.models import FaqItem
 from support_api.settings import Settings
 
 FOLDER: Path = Settings.model_fields["rag_knowledge_base_path"].default
@@ -104,6 +105,96 @@ FACTS = {
     ],
 }
 
+# Fatos que cada resposta da FAQ precisa trazer. Pergunta nova entra aqui.
+FAQ_FACTS = {
+    "devolucao-1": ["até 7 dias corridos após o recebimento", "sem sinais de uso", "embalagem"],
+    "devolucao-2": ["Não. ", "o frete de retorno é grátis"],
+    "devolucao-3": [
+        "pedida por quem comprou, em até 7 dias corridos após o recebimento",
+        "o reembolso vai para essa pessoa",
+        "O prazo conta da entrega do pedido, não do dia em que você ganhou o presente",
+        "a troca com o número do pedido",
+    ],
+    "troca-1": ["até 30 dias corridos após o recebimento", "sem sinais de uso", "embalagem"],
+    "troca-2": ["A primeira troca é grátis", "A partir da segunda, o frete é pago por você"],
+    "troca-3": [
+        "Sim. Peça o número do pedido",
+        "até 30 dias corridos após o recebimento",
+        "O prazo conta da entrega do pedido, não do dia em que você ganhou o presente",
+    ],
+    "troca-4": [
+        "A troca é só de tamanho ou cor",
+        "devolução em até 7 dias corridos após o recebimento",
+    ],
+    "reembolso-1": [
+        "analisa o produto em até 3 dias úteis após a chegada",
+        "No cancelamento antes do envio, não há análise",
+        "Pix em até 2 dias úteis",
+        "boleto por depósito em até 5 dias úteis",
+        "cartão em até 2 faturas",
+    ],
+    "reembolso-2": [
+        "Por depósito em conta, em até 5 dias úteis depois da análise do produto",
+        "se você cancelou antes do envio, da confirmação do cancelamento",
+    ],
+    "reembolso-3": ["até 2 faturas"],
+    "frete-prazos-1": [
+        "Sudeste, de 2 a 5 dias úteis",
+        "Sul e Centro-Oeste, de 4 a 8 dias úteis",
+        "Nordeste e Norte, de 6 a 12 dias úteis",
+    ],
+    "frete-prazos-2": ["O frete é grátis em compras a partir de R$ 199"],
+    "frete-prazos-3": ["Não. ", "só para endereços no Brasil"],
+    "rastreamento-1": ["chega por e-mail em até 1 dia útil após o envio"],
+    "rastreamento-2": ["até 48 horas"],
+    "rastreamento-3": ["três tentativas de entrega"],
+    "cancelamento-1": ["ainda não foi enviado", '"Meus pedidos"', "sem custo"],
+    "cancelamento-2": [
+        "recusar a entrega",
+        "a devolução em até 7 dias corridos após o recebimento",
+    ],
+    "cancelamento-3": [
+        "o Pix volta em até 2 dias úteis",
+        "o boleto é devolvido por depósito em até 5 dias úteis",
+        "o cartão é estornado em até 2 faturas",
+    ],
+    "pagamento-1": ["Pix, boleto e cartão", "até 6 vezes sem juros", "parcela mínima de R$ 50"],
+    "pagamento-2": ["Em até 6 vezes sem juros no cartão", "pelo menos R$ 50"],
+    "pagamento-3": ["O código Pix vale 30 minutos"],
+    "pagamento-4": ["O boleto vence em 2 dias úteis"],
+    "garantia-defeito-1": ["até 30 dias corridos", "paga o frete"],
+    "garantia-defeito-2": ["até 30 dias corridos após a sua solicitação", "paga o frete"],
+    "garantia-defeito-3": [
+        "Para produtos duráveis, a garantia é de 90 dias corridos após o recebimento"
+    ],
+    "garantia-defeito-4": ["A loja. Você não paga nada"],
+    "cupons-1": ["BEMVINDO10 e ganhe 10%", "não vale para o frete"],
+    "cupons-2": ["Não. Cada pedido aceita um cupom", "não acumula com outro"],
+    "cupons-3": ["O BEMVINDO10 vale só na primeira compra"],
+    "conta-senha-1": ["vale 30 minutos"],
+    "conta-senha-2": ["O link vale 30 minutos"],
+    "conta-senha-3": ["Fale com o atendimento", "não é feita pelo site"],
+    "privacidade-1": ["não guarda o número completo do cartão"],
+    "privacidade-2": ["atendimento@lojaexemplo.example", "até 15 dias corridos"],
+    "privacidade-3": ["A loja não vende seus dados"],
+    "canais-horarios-1": [
+        "de segunda a sexta das 9h às 18h e sábado das 9h às 13h",
+        "atendimento@lojaexemplo.example, com resposta em até 1 dia útil",
+    ],
+    "canais-horarios-2": ["No sábado, o chat funciona das 9h às 13h", "até 1 dia útil"],
+    "canais-horarios-3": ["Não. "],
+}
+
+# Valem para qualquer frase de qualquer documento: padrão e o que ele pode capturar.
+INVARIANTS = [
+    (r"\d+ dias corridos após (\w+ \w+)", {"o recebimento", "a sua"}),
+    (r"(\d+) dias corridos após a sua solicitação", {"30"}),
+    (r"pix[^.;\n]*? em até (\d+ dias úteis)", {"2 dias úteis"}),
+    (r"boleto[^.;\n]*? em até (\d+ dias úteis)", {"5 dias úteis"}),
+    (r"cartão[^.;\n]*? em até (\d+ faturas)", {"2 faturas"}),
+    (r"frete de retorno(?: é)? (\w+)", {"grátis"}),
+]
+
 # Todo prazo e valor de cada documento. Um número fora daqui muda um fato ou cria outro.
 AMOUNT = re.compile(
     r"(?:\d+ a )?\d+ (?:dias? (?:úteis|útil|corridos)|\w+)|R\$ \d+|\d+%|\d+h|\d+(?=\W)"
@@ -159,6 +250,24 @@ def test_document_has_fictional_notice(document_id: str) -> None:
 )
 def test_document_states_canonical_fact(document_id: str, fact: str) -> None:
     assert fact in read(document_id)
+
+
+def test_every_faq_answer_has_its_facts_listed() -> None:
+    assert {item.id for item in BASE.faq} == FAQ_FACTS.keys()
+
+
+@pytest.mark.parametrize("item", BASE.faq, ids=lambda item: item.id)
+def test_faq_answer_states_canonical_facts(item: FaqItem) -> None:
+    missing = [fact for fact in FAQ_FACTS[item.id] if fact not in item.answer]
+
+    assert missing == []
+
+
+@pytest.mark.parametrize(("pattern", "allowed"), INVARIANTS)
+def test_same_fact_has_the_same_value_in_every_document(pattern: str, allowed: set[str]) -> None:
+    text = "\n".join(read(document_id) for document_id in CATEGORIES)
+
+    assert set(re.findall(pattern, text, re.IGNORECASE)) == allowed
 
 
 @pytest.mark.parametrize("document_id", CATEGORIES)

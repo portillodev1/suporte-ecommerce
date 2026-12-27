@@ -23,14 +23,14 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro.
 
 ## Handoff
 - **Feature**: `.specs/features/suporte-rag/` (spec, design com contratos, tasks).
-- **Fase**: T1 implementada e commitada na branch `agent/t1-esqueleto-python`. Sem push e sem PR.
-- **Próximo passo**: QA e dev sênior validam a T1; depois, PR. Em seguida T3, T4 e T5 em paralelo, a partir desta branch; T2 e T7 em qualquer vaga; por fim T6, T8, T9, T10.
+- **Fase**: T1 no PR #2, validada pelo QA e pelo dev sênior. T2 no PR empilhado sobre ela. T3, T4 e T5 implementadas e em validação; T6 e T7 em desenvolvimento.
+- **Próximo passo**: corrigir os achados de T3 a T5, abrir os PRs em ordem numérica, validar T6 e T7; depois T8, T9 e T10. Em seguida, QA-cliente e conversa PM e dev sobre melhorias.
 - **Leitura mínima para um dev**: a tarefa em `tasks.md`, os critérios citados e, no `design.md`, contratos, armadilhas e a seção do seu módulo.
 - **Base pronta para T3, T4 e T5**: cada um altera só a sua pasta em `src/support_api/` e em `tests/`. Fixtures `make_app`, `make_context` e `client` em `tests/conftest.py`; fakes em `tests/fakes.py`. Rotas com corpo de chat usam `Depends(ready_chat_request)`.
 - **Gate**: `scripts/check.sh all`, cerca de 10 s. O `pip-audit` precisa de rede.
 - **Ambiente**: Ollama com `gemma4:12b` e `bge-m3`. Só um agente por vez usa o Ollama.
-- **GitHub**: `portillodev1/suporte-ecommerce-rag`, público, autorizado pelo dono; ruleset da `main` entra na T2.
+- **GitHub**: `portillodev1/suporte-ecommerce-rag`, público, autorizado pelo dono; o ruleset da `main` é criado depois do primeiro CI verde.
 - **Descartada**: branch local `agent/t1-esqueleto` (versão .NET). O front já foi reaproveitado.
 - **Pendências**: `orjson` excluído por falhas sem correção (ver tabela de versões do design), rever quando sair versão nova; nota mínima 0,45 é provisória até a T8.
 - **Bloqueios**: nenhum.
-- **Branch**: `agent/t1-esqueleto-python`, criada de `agent/t0-planejamento`.
+- **Branches**: uma por tarefa, `agent/t<n>-...`, cada uma com `git merge` da anterior, em `.worktrees/T<n>`. Merge dos PRs só com "Create a merge commit".

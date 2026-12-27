@@ -85,6 +85,9 @@ FACTS = {
         "Se o defeito aparecer depois de 90 dias corridos, o produto está fora da garantia",
         "resolve o problema em até 30 dias corridos",
         "o frete é por conta da loja",
+        "chegou todo quebrado, rachado ou amassado, fale com o atendimento",
+        "Informe o número do pedido, conte o que aconteceu e, se puder, mande fotos",
+        "A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete",
     ],
     "cupons": [
         "Cada pedido aceita um cupom",
@@ -107,6 +110,8 @@ FACTS = {
         "segunda a sexta, das 9h às 18h",
         "sábado, das 9h às 13h",
         "não atende por telefone e não tem loja física",
+        "não tem loja em nenhuma cidade",
+        "As vendas são só on-line",
     ],
 }
 

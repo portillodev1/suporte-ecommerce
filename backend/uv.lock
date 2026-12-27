@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-02T03:00:00Z"
+exclude-newer = "2026-12-02T00:00:00Z"
 
 [manifest]
 overrides = [{ name = "orjson", marker = "python_full_version < '3'" }]

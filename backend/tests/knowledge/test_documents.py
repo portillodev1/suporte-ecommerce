@@ -110,6 +110,21 @@ FACTS = {
     ],
 }
 
+# Fatos que precisam estar na própria seção, porque outra parte do documento também os traz.
+SECTION_FACTS = {
+    ("garantia-defeito", "Produto que chegou quebrado"): [
+        "chegou todo quebrado, rachado ou amassado, fale com o atendimento",
+        "Escreva para atendimento@lojaexemplo.example",
+        "Informe o número do pedido, conte o que aconteceu e, se puder, mande fotos",
+        "A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete",
+    ],
+    ("canais-horarios", "Loja física na sua cidade"): [
+        "Vocês têm loja física na minha cidade? Não. A Loja Exemplo não tem loja em nenhuma cidade",
+        "nem um lugar para ver ou experimentar os produtos antes da compra",
+        "As vendas são só on-line",
+    ],
+}
+
 # Fatos que cada resposta da FAQ precisa trazer. Pergunta nova entra aqui.
 FAQ_FACTS = {
     "devolucao-1": ["até 7 dias corridos após o recebimento", "sem sinais de uso", "embalagem"],
@@ -265,6 +280,17 @@ def test_document_has_fictional_notice(document_id: str) -> None:
 )
 def test_document_states_canonical_fact(document_id: str, fact: str) -> None:
     assert fact in read(document_id)
+
+
+@pytest.mark.parametrize(
+    ("document_id", "section", "fact"),
+    [(*key, fact) for key, facts in SECTION_FACTS.items() for fact in facts],
+)
+def test_section_states_canonical_fact(document_id: str, section: str, fact: str) -> None:
+    texts = [c.text for c in BASE.chunks if (c.document_id, c.section) == (document_id, section)]
+
+    assert len(texts) == 1
+    assert fact in texts[0]
 
 
 def test_every_faq_answer_has_its_facts_listed() -> None:

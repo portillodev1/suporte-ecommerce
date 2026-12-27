@@ -12,12 +12,14 @@ Escreva para atendimento@lojaexemplo.example a qualquer hora. A resposta chega e
 
 ## Atendimento por chat
 
+O chat com atendentes humanos não fica nesta página. Aqui, você fala com o assistente virtual, que não consulta pedidos. Daqui, o caminho é o e-mail: escreva para atendimento@lojaexemplo.example e informe o número do pedido.
+
 O chat com atendentes humanos funciona nestes horários:
 
 - segunda a sexta, das 9h às 18h;
 - sábado, das 9h às 13h.
 
-No domingo, não há atendimento por chat. Fora do horário, mande um e-mail.
+No domingo, não há atendimento por chat. O e-mail recebe mensagens a qualquer hora.
 
 ## Telefone e loja física
 
@@ -30,6 +32,8 @@ Vocês têm loja física na minha cidade? Não. A Loja Exemplo não tem loja em 
 ## O que informar no contato
 
 Para agilizar, informe o número do pedido e conte o que aconteceu. Se o produto tem defeito, mande também fotos.
+
+Qual é o status do meu pedido? O assistente virtual não consulta pedidos e não consegue ver o seu, mesmo com o número. Escreva para atendimento@lojaexemplo.example e informe o número do pedido.
 
 ## Perguntas frequentes
 

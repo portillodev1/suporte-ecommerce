@@ -18,7 +18,7 @@ Se o seu produto não é durável e veio com problema, fale com o atendimento as
 
 Escreva para atendimento@lojaexemplo.example ou chame no chat com atendentes humanos. Informe o número do pedido, explique o defeito e, se puder, mande fotos.
 
-Faça o mesmo se o produto chegou quebrado ou danificado.
+Faça o mesmo se o produto chegou quebrado ou danificado. Se o produto está quebrado ou com defeito, a falta da embalagem não tira o seu direito.
 
 ## Prazo de solução e frete
 
@@ -34,7 +34,7 @@ A loja resolve o problema em até 30 dias corridos após a sua solicitação. Se
 
 Se o eletrodoméstico, o copo ou qualquer outro produto chegou todo quebrado, rachado ou amassado, fale com o atendimento. Escreva para atendimento@lojaexemplo.example ou chame no chat com atendentes humanos. Informe o número do pedido, conte o que aconteceu e, se puder, mande fotos.
 
-A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete.
+A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete. Já jogou fora a caixa ou a embalagem? Isso não tira o seu direito.
 
 ## Perguntas frequentes
 

@@ -16,6 +16,10 @@ O prazo conta a partir da confirmação do pagamento e depende da região do end
 - Nordeste (Alagoas, Bahia, Ceará, Maranhão, Paraíba, Pernambuco, Piauí, Rio Grande do Norte e Sergipe): de 6 a 12 dias úteis.
 - Norte (Acre, Amapá, Amazonas, Pará, Rondônia, Roraima e Tocantins): de 6 a 12 dias úteis.
 
+## Pedido atrasado
+
+Você comprou e o pedido ainda não chegou? O pedido está atrasado quando passa o último dia útil do prazo da sua região, contado da confirmação do pagamento. Nesse caso, escreva para atendimento@lojaexemplo.example e informe o número do pedido.
+
 ## Valor do frete e frete grátis
 
 O frete é grátis em compras a partir de R$ 199, para qualquer região do Brasil. Abaixo desse valor, o frete aparece no fechamento da compra, antes de você pagar.

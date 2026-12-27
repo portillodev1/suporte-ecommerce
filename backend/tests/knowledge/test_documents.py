@@ -140,7 +140,29 @@ SECTION_FACTS = {
         "chegou todo quebrado, rachado ou amassado, fale com o atendimento",
         "Escreva para atendimento@lojaexemplo.example",
         "Informe o número do pedido, conte o que aconteceu e, se puder, mande fotos",
-        "A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete",
+        "A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete.",
+        "Já jogou fora a caixa ou a embalagem? Isso não tira o seu direito.",
+    ],
+    ("garantia-defeito", "Como acionar a garantia"): [
+        "Se o produto está quebrado ou com defeito, a falta da embalagem não tira o seu direito.",
+    ],
+    ("frete-prazos", "Pedido atrasado"): [
+        "O pedido está atrasado quando passa o último dia útil do prazo da sua região, contado da "
+        "confirmação do pagamento.",
+        "Nesse caso, escreva para atendimento@lojaexemplo.example e informe o número do pedido.",
+    ],
+    ("canais-horarios", "Atendimento por chat"): [
+        "O chat com atendentes humanos não fica nesta página.",
+        "Aqui, você fala com o assistente virtual, que não consulta pedidos.",
+        "Daqui, o caminho é o e-mail: escreva para atendimento@lojaexemplo.example e informe o "
+        "número do pedido.",
+        "segunda a sexta, das 9h às 18h;",
+        "sábado, das 9h às 13h.",
+        "No domingo, não há atendimento por chat.",
+    ],
+    ("canais-horarios", "O que informar no contato"): [
+        "O assistente virtual não consulta pedidos e não consegue ver o seu, mesmo com o número.",
+        "Escreva para atendimento@lojaexemplo.example e informe o número do pedido.",
     ],
     ("canais-horarios", "Loja física na sua cidade"): [
         "Vocês têm loja física na minha cidade? Não. A Loja Exemplo não tem loja em nenhuma cidade",

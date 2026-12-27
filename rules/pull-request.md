@@ -15,7 +15,7 @@ Para a entrega. O dono lê o PR para decidir o merge: escreva para quem não aco
 1. `scripts/check.sh all` passa e a árvore está limpa.
 2. O diff só tem o que a tarefa pede. Ideias extras vão na descrição do PR.
 3. Quem não implementou revisou: QA e dev sênior (AD-003).
-4. Commit e PR não precisam de confirmação (AD-001). **O merge é só do dono.**
+4. Um PR por tarefa. Commit não precisa de confirmação (AD-001). **O merge é só do dono.**
 
 ## Descrição
 

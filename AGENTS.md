@@ -30,7 +30,7 @@ O que mudou, como foi testado (comandos e resultado), o que ficou de fora e o qu
 
 ## ESPERE O DONO
 - Merge, regra nova da loja, meta do eval, permissões do agente, e criar issue, label ou ruleset no GitHub.
-- Commit, push da branch da tarefa e PR já estão autorizados (AD-001). Não pare para pedir.
+- Codar, testar e commitar não precisam de confirmação (AD-001).
 
 ## Quick reference
 

@@ -5,8 +5,8 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro. O contexto e a
 ## Decisions
 
 ### AD-001
-- **Decision**: O dono autorizou codar, testar, commitar e abrir PR sem confirmação. O merge é só dele.
-- **Reason**: ele revisa pelos PRs, sem parar o trabalho a cada passo
+- **Decision**: O dono autorizou codar, testar e commitar sem confirmação. O merge dos PRs é só dele.
+- **Reason**: não registrado
 - **Trade-off**: não registrado
 - **Scope**: todo o projeto
 - **Date**: 2026-12-27

@@ -295,10 +295,10 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | OPS-05 | Automação | T2 | Implementing |
 | OPS-06 | Automação | T10 | Verified |
 | OPS-07 | Automação | T2 | Verified |
-| KB-07 | Base e FAQ | T12 | In Tasks |
-| UI-13 | Tela | T11 | In Tasks |
-| UI-14 | Tela | T11 | In Tasks |
-| EVAL-07 | Avaliação | T12 | In Tasks |
+| KB-07 | Base e FAQ | T12 | Implementing |
+| UI-13 | Tela | T11 | Verified |
+| UI-14 | Tela | T11 | Verified |
+| EVAL-07 | Avaliação | T12 | Verified |
 
 **Coverage:** 76 total, 76 mapeados para tarefas, 0 sem tarefa.
 

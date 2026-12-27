@@ -28,10 +28,11 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro.
 
 ## Handoff
 - **Feature**: `.specs/features/suporte-rag/` (spec, design com contratos, tasks).
-- **Fase**: T1 a T5 na `main`. T6 no PR #9 e T7 no PR #10, conferidas com o modelo real. T8 no PR #11, rascunho, com a meta de recusa em 92,3%. T9 medida e conferida pelo QA; a CONV-04 depende da E23. T10 com o README aprovado pelo QA em clone limpo.
-- **PRs**: T9 no #12, rascunho, e T10 no #13. Garantia no #8. Ordem de merge: 8, 9, 10, 11, 12, 13.
+- **Fase**: T1 a T7 na `main`. T8 a T10 prontas, com a meta de recusa não atingida pela E23 (cartão de débito). Melhorias: T11 e T12 prontas, T14 em revisão, T13 espera a M4b.
+- **PRs abertos**, todos com base `main`: #11 (T8), #12 (T9 e T10), #15 (T11) e o da T12. Merge nessa ordem. O #13 entrou na branch da T9, então a T10 chega à `main` pelo #12.
 - **QA-cliente**: aprovado com ressalvas, como demonstração. Para clientes reais, reprovaria até corrigir as recusas e os textos que prometem atendente.
-- **Próximo passo**: o dono responde às perguntas de `docs/melhorias.md`, a proposta fechada entre PM e dev. Nada dela foi implementado.
+- **Próximo passo**: T14 e T13. O dono aprovou a lista de `docs/melhorias.md`; as perguntas 1 a 6 seguem abertas, e M2b, M4a, M4b e M5 esperam por elas.
+- **Descrição de PR**: o dono pediu detalhe: comandos, cenários, números, quem testou, o que não foi testado e limites.
 - **Leitura mínima para um dev**: a tarefa em `tasks.md`, os critérios citados e, no `design.md`, contratos, armadilhas e a seção do seu módulo.
 - **Gate**: `scripts/check.sh all`, cerca de 20 s. O `pip-audit` precisa de rede.
 - **Ambiente**: Ollama com `gemma4:12b` e `bge-m3`. Só um agente por vez usa o Ollama.
@@ -40,7 +41,7 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro.
 - **T6 sem a T8**: o chat responde pedidos mistos e às vezes cola a recusa numa resposta certa. O prompt da T8 corrige os dois.
 - **Próxima versão das perguntas**: incluir "E se for no cartão?" e "e pro Norte?", que falham sem a reescrita. E36 a E38 passam mesmo sem ela.
 - **Pendências**: `orjson` excluído por falhas sem correção (ver tabela de versões do design), rever quando sair versão nova. Troca pedida fora do prazo, em semanas ou meses, recebe "não encontrei" em vez de "o prazo passou": 3 tentativas pelo documento não resolveram, e a causa provável é a regra de recusa do prompt, como na E22 e em "vocês entregam em Portugal?".
-- **T12, KB-07 em parte**: "vcs tem loja em X?" ainda é recusada em 18 de 24 cidades (E45). As 3 tentativas pelo texto acabaram; detalhes no design, em "Calibração".
+- **T12, KB-07 em parte**: "vcs tem loja em X?" ainda é recusada em 18 de 24 cidades (E45). As 3 tentativas pelo texto acabaram; a causa é a abreviação "vcs", e trocá-la por "vocês" antes da busca é ideia para outra tarefa; detalhes no design, em "Calibração".
 - **Respostas erradas conhecidas**: troca de tamanho com 6 semanas recebe "sim"; "mandaram o produto errado" recebe orientação de cancelar. O eval confere só um trecho obrigatório da resposta, em 22 das 45 perguntas (T12), e nenhuma delas cobre estes dois erros.
 - **Esperam o dono**: as perguntas de `docs/melhorias.md`; medir uma vez o prompt da primeira tentativa da T8 com nota 0,43; exigir os checks `backend` e `frontend` no ruleset.
 - **Bloqueios**: EVAL-05, pela E23.

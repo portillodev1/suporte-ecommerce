@@ -42,6 +42,7 @@ interface Exchange {
   templateUrl: './chat-panel.html',
   styleUrl: './chat-panel.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:mousedown)': 'keepFocus($event)' },
 })
 export class ChatPanel {
   private readonly api = inject(SupportApi);
@@ -53,6 +54,7 @@ export class ChatPanel {
   private controller: AbortController | null = null;
   private followsEnd = true;
   private lastScrollTop = 0;
+  private pressedSend = false;
 
   protected readonly maxLength = MAX_MESSAGE_LENGTH;
   protected readonly exchanges = signal<Exchange[]>([]);
@@ -124,9 +126,18 @@ export class ChatPanel {
    * redor, e o navegador tiraria o foco do campo. O rótulo fica de fora: com texto selecionado na
    * página, o clique nele só foca o campo se o `mousedown` seguir normal.
    */
-  protected keepFocus(event: Event): void {
-    if (!(event.target as Element).closest('textarea, label, button:enabled')) {
+  protected keepFocus(event: MouseEvent): void {
+    const target = event.target as Element;
+    const aroundControls =
+      this.input().nativeElement.form!.contains(target) &&
+      !target.closest('textarea, label, button:enabled');
+    // Em tela baixa o painel encolhe ao enviar, e o segundo clique pode cair fora do formulário.
+    const secondClickOnSend = event.detail > 1 && this.pressedSend;
+    if (aroundControls || secondClickOnSend) {
       event.preventDefault();
+    }
+    if (event.detail <= 1) {
+      this.pressedSend = target.closest('button[type=submit]') !== null;
     }
   }
 

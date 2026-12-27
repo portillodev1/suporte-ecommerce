@@ -403,6 +403,22 @@ describe('ChatPanel', () => {
     });
   });
 
+  it('should keep the focus when the second click on send lands outside the form', async () => {
+    const mousedown = (target: Element, detail: number) => {
+      const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true, detail });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    await type('Oi');
+
+    expect(mousedown(button('Enviar')!, 1)).toBe(false);
+    expect(mousedown(document.body, 2)).toBe(true);
+
+    // Fora desse caso, clicar e selecionar texto na página segue normal.
+    expect(mousedown(document.body, 1)).toBe(false);
+    expect(mousedown(document.body, 2)).toBe(false);
+  });
+
   it('should not send on Shift+Enter or while composing text', async () => {
     await type('Oi');
 

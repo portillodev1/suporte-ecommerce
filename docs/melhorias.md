@@ -6,8 +6,8 @@ Casos citados, que são diferentes das perguntas E01 a E40 da avaliação:
 
 | Caso | Mensagem do cliente | O que acontece hoje | Causa |
 | --- | --- | --- | --- |
-| E1 | "chegou um liquidificador todo quebrado", com e sem "a caixa amassada" | Recusa | Nota mínima |
-| E2 | "vcs tem loja em curitiba?" e "vcs tem loja física em curitiba?" | Recusa | Nota mínima |
+| E1 | "chegou um liquidificador todo quebrado", com e sem "a caixa amassada" | Resolvido na T12 pela base. Antes, recusava | Nota mínima |
+| E2 | "vcs tem loja em curitiba?" e "vcs tem loja física em curitiba?" | Resolvido na T12 pela base. Antes, recusava | Nota mínima |
 | E3 | "nao achei esse email", falando de rastreio | Responde sobre a senha | Reescrita |
 | E4 | "ja joguei a caixa fora", sobre produto quebrado | Responde com a regra de troca | Reescrita |
 | E5 | Informa o número do pedido | Recusa | O texto não existe na base |

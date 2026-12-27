@@ -82,6 +82,7 @@ def faq_answer(answer: str) -> str:
         pytest.param(1, VALID.replace("Trocas\n", "Trocas\nautor: Ana\n"), id="extra-key"),
         pytest.param(1, VALID.replace("Trocas\n---", "Trocas"), id="header-not-closed"),
         pytest.param(1, VALID.replace("categoria: Trocas", "categoria=Trocas"), id="separator"),
+        pytest.param(1, VALID.replace("categoria: Trocas", "categoria:Trocas"), id="no-space"),
         pytest.param(1, VALID.replace("Troca: regras", '"Troca"'), id="quotes"),
         pytest.param(2, VALID.replace("id: troca", "id: Troca"), id="id-uppercase"),
         pytest.param(2, VALID.replace("id: troca", "id: outra"), id="id-not-file-name"),
@@ -98,10 +99,13 @@ def faq_answer(answer: str) -> str:
         pytest.param(5, VALID.replace(FAQ_TITLE, FAQ_TITLE + "\nTexto.\n"), id="text-before"),
         pytest.param(5, VALID + QUESTION * 4, id="five-questions"),
         pytest.param(5, VALID.replace("trocar?", "trocar"), id="no-question-mark"),
+        pytest.param(5, VALID.replace("Posso trocar?", "?"), id="question-too-short"),
         pytest.param(5, VALID + "\n### E agora?\n", id="no-answer"),
         pytest.param(6, faq_answer("a" * 501), id="answer-too-long"),
         pytest.param(6, faq_answer("Em **30 dias**."), id="bold"),
         pytest.param(6, faq_answer("Em _30 dias_."), id="italic"),
+        pytest.param(6, faq_answer("Em ~~30 dias~~."), id="strikethrough"),
+        pytest.param(6, faq_answer("Um.\n\n---\n\nDois."), id="horizontal-rule"),
         pytest.param(6, faq_answer("Use `CUPOM`."), id="code"),
         pytest.param(6, faq_answer("Veja [aqui](http://a.example)."), id="link"),
         pytest.param(6, faq_answer("Veja:\n\n- um\n- dois"), id="list"),
@@ -109,6 +113,7 @@ def faq_answer(answer: str) -> str:
         pytest.param(6, faq_answer("#### Título\n\nTexto."), id="heading"),
         pytest.param(6, faq_answer("> Citação."), id="quote"),
         pytest.param(6, faq_answer("Em <b>30 dias</b>."), id="html"),
+        pytest.param(6, faq_answer("Sim. <!-- nota -->"), id="html-comment"),
     ],
 )
 def test_invalid_document_error_names_file_and_rule(
@@ -120,6 +125,28 @@ def test_invalid_document_error_names_file_and_rule(
         load_knowledge_base(tmp_path)
 
     assert str(error.value).startswith(f"{file}: regra {rule}: ")
+
+
+@pytest.mark.parametrize("name", ["Troca", "troca_1", "troca--1", "-troca", "troca 1"])
+def test_invalid_id_is_rejected_even_when_equal_to_file_name(tmp_path: Path, name: str) -> None:
+    file = write(tmp_path, VALID.replace("id: troca", f"id: {name}"), name)
+
+    with pytest.raises(KnowledgeBaseError) as error:
+        load_knowledge_base(tmp_path)
+
+    assert str(error.value).startswith(f"{file}: regra 2: ")
+
+
+def test_file_with_bom_is_accepted(tmp_path: Path) -> None:
+    write(tmp_path, "\ufeff" + VALID)
+
+    assert [chunk.id for chunk in load_knowledge_base(tmp_path).chunks] == ["troca#1", "troca#2"]
+
+
+def test_less_than_sign_in_answer_is_not_html(tmp_path: Path) -> None:
+    write(tmp_path, faq_answer("Compras <199 pagam frete."))
+
+    assert load_knowledge_base(tmp_path).faq[0].answer == "Compras <199 pagam frete."
 
 
 def test_repeated_id_is_rejected(tmp_path: Path) -> None:

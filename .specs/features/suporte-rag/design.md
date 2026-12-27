@@ -407,9 +407,11 @@ Padrões em `settings.py`. O `backend/.env.example` versionado traz só `NOME=`,
 | `SUPPORT_RAG_MIN_SCORE` | 0.43 (calibrado na T8) | 0 a 1 |
 | `SUPPORT_RAG_REWRITE_TIMEOUT_SECONDS` | 30 | 1 a 600 |
 | `SUPPORT_CHAT_MAX_MESSAGE_LENGTH` | 1000 | 1 a 4000 |
-| `SUPPORT_CHAT_MAX_HISTORY_MESSAGES` | 6 | 0 a 50 |
+| `SUPPORT_CHAT_MAX_HISTORY_MESSAGES` | 6. **Aumentar só aqui não muda a tela** (ver abaixo) | 0 a 50 |
 | `SUPPORT_CHAT_MAX_HISTORY_CHARACTERS` | 6000 | 0 a 50000 |
 | `SUPPORT_CHAT_MAX_REQUEST_BYTES` | 65536 | 1024 a 1048576 |
+
+**O limite do histórico fica em dois lugares.** A tela envia só as 3 últimas trocas (6 mensagens), pela constante `MAX_HISTORY_EXCHANGES` em `frontend/src/app/support/chat-panel.ts`. Para a conversa lembrar mais, mude a constante e a variável no mesmo PR, com teste dos dois lados (CHAT-09 e UI-10).
 
 O campo em `Settings` é o nome sem o prefixo, em minúsculas: `rag_min_score`. A porta 5080 é fixa, porque o proxy do front aponta para ela.
 

@@ -29,6 +29,7 @@ Para quem muda código em `backend/`, `frontend/` ou `scripts/`. A regra vale pa
 
 - Código, JSON e configuração em inglês; textos de tela, conteúdo e documentação em português (AD-005).
 - Configuração nova: variável `SUPPORT_` em `settings.py`, com padrão e limites; nome sem valor no `.env.example`; linha na tabela do README e do design.
+- Limite do histórico: fica no back-end e na tela (`frontend/src/app/support/chat-panel.ts`). Mudar só a variável não muda a conversa de quem usa a página.
 - Nenhum texto da conversa no log nem em mensagem de erro (CHAT-17).
 - Erro HTTP sai em `application/problem+json`, com `code`, pelo formato do [design](../.specs/features/suporte-rag/design.md#erros-http).
 - Na tela, pergunta e resposta são texto simples. `innerHTML` não entra.

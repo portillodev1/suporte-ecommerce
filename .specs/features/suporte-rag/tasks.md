@@ -439,6 +439,47 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 **Tests**: unit e integration
 **Gate**: full
 
+### T15: Erro da loja
+
+**What**: seção nova sobre produto, tamanho ou cor enviados errados.
+**Where**: `knowledge-base/`, `eval/`
+**Depends on**: T12
+**Requirement**: KB-08
+
+**Done when**:
+
+- [ ] "mandaram o produto errado", "a loja me mandou o tamanho errado, como troco?" e "como troco? recebi o numero errado, nao fui eu que errei" recebem a regra em 3 de 3
+- [ ] Quem errou o tamanho por conta própria continua com a regra de troca comum
+- [ ] Perguntas novas entram no eval no primeiro commit, antes da correção, com trecho obrigatório
+- [ ] Acerto de pelo menos 90%; nenhuma recusa correta perdida; nenhuma recusa indevida nem resposta errada nova
+- [ ] Fatos novos na tabela do design e nos testes, dentro da seção
+- [ ] Prompts, nota mínima e metas não mudam
+- [ ] Gate `full` passa
+
+**Tests**: unit
+**Gate**: full
+
+---
+
+### T16: Atraso, embalagem e canais
+
+**What**: seções novas sobre pedido atrasado, falta da embalagem e o que o assistente não faz.
+**Where**: `knowledge-base/`, `eval/`
+**Depends on**: T15
+**Requirement**: KB-09, KB-10, KB-11
+
+**Done when**:
+
+- [ ] Uma pergunta por caso, as duas da E5 e "onde fica esse chat com humano?" certas em 3 de 3
+- [ ] Perguntas novas entram no eval no primeiro commit, antes da correção, com trecho obrigatório
+- [ ] Acerto de pelo menos 90%; nenhuma recusa correta perdida; nenhuma recusa indevida nem resposta errada nova
+- [ ] Fatos novos na tabela do design e nos testes, dentro da seção
+- [ ] Prompts, nota mínima e metas não mudam
+- [ ] Gate `full` passa
+
+**Tests**: unit
+**Gate**: full
+
 ---
 
 ## Task Granularity Check
@@ -472,6 +513,8 @@ As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skil
 | T11 | T7 | Melhorias, depois da fase 6 | Confere |
 | T12 | T9 | Melhorias, depois da fase 6 | Confere |
 | T14 | T9, T11 | Melhorias, depois da fase 6 | Confere |
+| T15 | T12 | Melhorias, depois da fase 6 | Confere |
+| T16 | T15 | Melhorias, depois da fase 6 | Confere |
 
 ## Test Co-location Validation
 
@@ -490,3 +533,5 @@ As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skil
 | T11 | Front-end | unit | unit (componente e paridade com a base) | OK |
 | T12 | Base, script de avaliação | unit | unit (fatos da base e script) | OK |
 | T14 | Lógica, endpoint | unit, integration | unit (lista e corte do histórico) e integration (`/api/chat`) | OK |
+| T15 | Base | unit | unit (fatos da base) | OK |
+| T16 | Base | unit | unit (fatos da base) | OK |

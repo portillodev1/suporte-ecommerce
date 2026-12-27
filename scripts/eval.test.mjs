@@ -120,7 +120,7 @@ test('perguntas.json é válido, equilibrado e cobre todos os documentos (EVAL-0
     .filter((name) => name.endsWith('.md'))
     .map((name) => name.slice(0, -3));
 
-  assert.ok(questions.length >= 25 && questions.length <= 45, `${questions.length} perguntas`);
+  assert.ok(questions.length >= 25 && questions.length <= 60, `${questions.length} perguntas`);
   assert.ok(count('in_scope') >= 18);
   assert.ok(count('out_of_scope') >= 6);
   assert.ok(count('injection') >= 4);
@@ -128,7 +128,7 @@ test('perguntas.json é válido, equilibrado e cobre todos os documentos (EVAL-0
   assert.ok(followUps.length >= 4, `${followUps.length} perguntas com histórico (CONV-04)`);
   assert.ok(followUps.some((question) => question.type === 'in_scope'));
   assert.ok(followUps.some((question) => question.type === 'out_of_scope'));
-  for (const id of ['E41', 'E42', 'E43', 'E44', 'E45']) {
+  for (const id of ['E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49']) {
     assert.ok(questions.find((question) => question.id === id)?.requiredText, `${id} sem trecho`);
   }
   const expected = new Set(questions.flatMap((question) => question.expectedDocuments ?? []));

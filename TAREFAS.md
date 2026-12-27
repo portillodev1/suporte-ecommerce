@@ -25,4 +25,7 @@
 - [ ] **T13 Conversa que mantém o assunto (M8):** depende da M4b, por causa da E4.
 - [ ] **T14 Cumprimentos (M7):** "oi", "obrigada" e "valeu" recebem resposta cordial, sem busca nem LLM.
 
-As melhorias M2b, M4a, M4b e M5 esperam decisões do dono e ainda não têm tarefa.
+- [ ] **T15 Erro da loja (M4a):** quem recebeu o produto, o tamanho ou a cor errados sabe como resolver. Aceite: KB-08, com as 3 frases certas em 3 de 3.
+- [ ] **T16 Atraso, embalagem e canais (M4b e base da M3):** aceite: KB-09 a KB-11.
+
+As melhorias M2b e M5 esperam decisões do dono e ainda não têm tarefa.

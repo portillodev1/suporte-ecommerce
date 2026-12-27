@@ -112,6 +112,30 @@ FACTS = {
 
 # Fatos que precisam estar na própria seção, porque outra parte do documento também os traz.
 SECTION_FACTS = {
+    ("troca", "Recebi o item errado por engano da loja"): [
+        # O ponto final barra condição acrescentada no fim da regra.
+        "A loja enviou outro produto, outro número, outro tamanho ou outra cor, diferente do "
+        "pedido?",
+        "Avise em até 30 dias corridos após o recebimento, pelo e-mail "
+        "atendimento@lojaexemplo.example ou pelo chat com atendentes humanos, e informe o número "
+        "do pedido.",
+        "A loja paga o frete de ida e volta, e essa troca não gasta a sua primeira troca grátis.",
+        "Você não precisa ter a embalagem.",
+        "Se não houver o item certo, a loja devolve o dinheiro.",
+    ],
+    ("troca", "Frete da troca"): [
+        "Quando o produto tem defeito ou a loja envia o item errado, o frete é sempre por conta "
+        "da loja.",
+    ],
+    ("devolucao", "Prazo e condições"): [
+        "Você pediu um tamanho, uma cor ou um produto e a loja enviou outro? Então vale a regra do "
+        "item errado, e não esta: avise em até 30 dias corridos após o recebimento.",
+        "A loja paga o frete de ida e volta, e você não precisa ter a embalagem.",
+        "O produto deve voltar sem sinais de uso e com a embalagem.",
+    ],
+    ("devolucao", "Se o prazo de devolução já passou"): [
+        "avisar que a loja enviou o item errado, em até 30 dias corridos após o recebimento.",
+    ],
     ("garantia-defeito", "Produto que chegou quebrado"): [
         "chegou todo quebrado, rachado ou amassado, fale com o atendimento",
         "Escreva para atendimento@lojaexemplo.example",
@@ -141,7 +165,11 @@ FAQ_FACTS = {
         "sem sinais de uso",
         "embalagem",
     ],
-    "troca-2": ["A primeira troca é grátis", "A partir da segunda, o frete é pago por você"],
+    "troca-2": [
+        "A primeira troca é grátis",
+        "A partir da segunda, o frete é pago por você, a não ser que a loja tenha "
+        "enviado o item errado.",
+    ],
     "troca-3": [
         "Sim. Peça o número do pedido",
         "até 30 dias corridos após o recebimento",

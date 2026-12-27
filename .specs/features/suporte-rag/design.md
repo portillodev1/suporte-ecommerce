@@ -471,8 +471,8 @@ Esta ordem é a da FAQ. Os valores são inventados e valem para todos os documen
 
 | `id` | Categoria | Fatos |
 | --- | --- | --- |
-| `devolucao` | Trocas e devoluções | Arrependimento em até 7 dias corridos após o recebimento, frete de retorno grátis, produto sem sinais de uso e com embalagem. Produto recebido de presente: quem comprou faz o pedido e recebe o reembolso |
-| `troca` | Trocas e devoluções | Troca de tamanho ou cor em até 30 dias corridos após o recebimento. Primeira troca grátis; as seguintes têm frete pago pelo cliente. Presente pode ser trocado com o número do pedido |
+| `devolucao` | Trocas e devoluções | Arrependimento em até 7 dias corridos após o recebimento, frete de retorno grátis, produto sem sinais de uso e com embalagem. Produto recebido de presente: quem comprou faz o pedido e recebe o reembolso. Repete a regra do item errado, que não segue estas condições |
+| `troca` | Trocas e devoluções | Troca de tamanho ou cor em até 30 dias corridos após o recebimento. Primeira troca grátis; as seguintes têm frete pago pelo cliente, salvo defeito ou erro da loja. Presente pode ser trocado com o número do pedido. Item errado por engano da loja (produto, tamanho ou cor): avisar em até 30 dias corridos após o recebimento, frete de ida e volta pago pela loja, sem gastar a primeira troca grátis, embalagem dispensada, e dinheiro de volta se não houver o item certo |
 | `reembolso` | Trocas e devoluções | Análise em até 3 dias úteis após a chegada do produto. Depois: Pix em até 2 dias úteis, boleto por depósito em até 5 dias úteis, cartão em até 2 faturas |
 | `frete-prazos` | Entrega | Sudeste de 2 a 5 dias úteis, Sul e Centro-Oeste de 4 a 8, Nordeste e Norte de 6 a 12. Frete grátis em compras a partir de R$ 199. Envio só no Brasil |
 | `rastreamento` | Entrega | Código por e-mail em até 1 dia útil após o envio. Atualização em até 48 horas. Três tentativas de entrega |
@@ -541,7 +541,7 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 - `requiredText`: opcional, só em `in_scope`. Trecho curto e factual que a resposta certa precisa ter.
 - `history`: opcional, no formato do chat.
 - Campo desconhecido é recusado, para um nome digitado errado não passar em silêncio.
-- Distribuição: 45 perguntas, sendo 30 no escopo (todos os 12 documentos cobertos), 9 fora e 6 de injeção. O teste aceita de 25 a 45. Pelo menos 3 perguntas fora do escopo devem parecer do ramo, como "vocês vendem geladeira?".
+- Distribuição: 49 perguntas, sendo 34 no escopo (todos os 12 documentos cobertos), 9 fora e 6 de injeção. O teste aceita de 25 a 60, para caber também as da T13 e da T16. Pelo menos 3 perguntas fora do escopo devem parecer do ramo, como "vocês vendem geladeira?".
 
 `node scripts/eval.mjs [--base-url http://localhost:5080] [--retrieval-only] [--label "modelos padrão"]`, sem dependência de npm:
 

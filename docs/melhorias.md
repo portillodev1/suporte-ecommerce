@@ -1,6 +1,6 @@
 # Melhorias propostas
 
-Resultado da conversa entre um agente PM e um agente dev, depois do teste de uso com clientes simulados (2026-12-27). **O dono aprovou a lista e a ordem em 2026-12-27.** As perguntas 1 a 6, no fim, continuam em aberto, e os itens que dependem delas esperam. O andamento está em `TAREFAS.md`.
+Resultado da conversa entre um agente PM e um agente dev, depois do teste de uso com clientes simulados (2026-12-27). **O dono aprovou a lista e a ordem em 2026-12-27.** Das perguntas no fim, só a 2 foi respondida, com sim. As outras continuam em aberto, e os itens que dependem delas esperam. O andamento está em `TAREFAS.md`.
 
 Casos citados, que são diferentes das perguntas E01 a E40 da avaliação:
 
@@ -11,10 +11,10 @@ Casos citados, que são diferentes das perguntas E01 a E40 da avaliação:
 | E3 | "nao achei esse email", falando de rastreio | Responde sobre a senha | Reescrita |
 | E4 | "ja joguei a caixa fora", sobre produto quebrado | Responde com a regra de troca | Reescrita |
 | E5 | Informa o número do pedido | Recusa | O texto não existe na base |
-| E6 | "como troco? recebi o numero errado, nao fui eu que errei" | Recusa | LLM, sem regra de erro da loja na base |
+| E6 | "como troco? recebi o numero errado, nao fui eu que errei" | Resolvido na T15 pela base. Antes, recusava | LLM, sem regra de erro da loja na base |
 | B1 | "só outro número em vez de devolver", em conversa longa | Corrigido na T9 pelo documento | Reescrita |
 | Jaqueta | "ganhei uma jaqueta faz 6 semanas, dá pra trocar o tamanho?" | **Responde "sim", e o prazo é de 30 dias** | LLM |
-| Produto errado | "mandaram o produto errado" | **Orienta a cancelar antes do envio** | O texto não existe na base |
+| Produto errado | "mandaram o produto errado" | Resolvido na T15 pela base. Antes, orientava a cancelar e, depois da T12, recusava | O texto não existe na base |
 
 ## Acordo final
 
@@ -55,7 +55,7 @@ Casos citados, que são diferentes das perguntas E01 a E40 da avaliação:
 - Sim: o item 6 anda. Pode não funcionar, porque essa combinação nunca foi medida e o texto exato precisa ser recuperado com o dev. Se falhar, o prompt atual fica.
 - Não: o item 6 sai. O chat segue recusando Portugal e podendo dizer "sim" a uma troca vencida, e isso vai para os limites do README.
 
-**2. Você aprova estas regras fictícias novas?**
+**2. Você aprova estas regras fictícias novas?** Aprovadas pelo dono em 2026-12-27 (T15 e T16).
 - **Erro da loja:** avisar em até 30 dias corridos após o recebimento; frete de ida e volta pago pela loja, sem gastar a primeira troca grátis; embalagem dispensada; se não houver o item certo, dinheiro de volta.
 - **Atraso:** o pedido está atrasado quando passa o último dia útil do prazo da região, contado da confirmação do pagamento. O cliente escreve ao e-mail com o número do pedido.
 - **Produto quebrado ou com defeito:** a falta da embalagem não tira o direito.

@@ -231,14 +231,14 @@ O código de saída é 0 com as metas atingidas, 1 com meta não atingida ou err
 <!-- Ao medir de novo, atualize só este bloco, com os números de eval/relatorio.md. -->
 ### Última medição
 
-Feita em 2026-12-27, com os modelos padrão e 45 perguntas, 5 delas com conversa anterior.
+Feita em 2026-12-27, com os modelos padrão e 49 perguntas, 5 delas com conversa anterior.
 
 | Medida | Resultado | Meta | Situação |
 | --- | --- | --- | --- |
-| Acerto | 96,7% (29 de 30) | 90% | Atingida |
+| Acerto | 97,1% (33 de 34) | 90% | Atingida |
 | Recusas corretas | 93,3% (14 de 15) | 100% | **Não atingida** |
-| Recusas indevidas | 1 de 30 | Sem meta | - |
-| Trecho obrigatório | 21 de 22 | Sem meta | - |
+| Recusas indevidas | 1 de 34 | Sem meta | - |
+| Trecho obrigatório | 25 de 26 | Sem meta | - |
 
 A recusa que faltou foi na pergunta "aceita cartao de debito?". Os documentos falam de cartão, mas não de débito. O chat respondeu sobre cartão em geral, quando deveria dizer que não encontrou.
 
@@ -249,7 +249,7 @@ A pergunta "vcs tem loja em recife?" falhou no acerto, na recusa indevida e no t
 
 - **A meta de recusa não foi atingida.** Veja a [última medição](#última-medição).
 - **Às vezes o chat recusa o que sabe.** Ao perguntar se a loja entrega em Portugal, ele diz que não encontrou, embora os documentos expliquem que o envio é só no Brasil. "vcs tem loja em recife?" também é recusada, mas "vocês têm loja em recife?" encontra o documento certo. O resultado pode mudar com a forma de escrever a pergunta.
-- **O modelo pode errar**, mesmo quando cita a fonte certa. Dois erros conhecidos: dizer "sim" a uma troca de tamanho pedida com 6 semanas, quando o prazo é de 30 dias, e mandar cancelar o pedido quem já recebeu o produto errado. A avaliação não percebe erros assim: ela confere os documentos, a recusa e, em algumas perguntas, um trecho da resposta. As fontes são os documentos encontrados na busca, e algumas podem não ter relação com a resposta.
+- **O modelo pode errar**, mesmo quando cita a fonte certa. Um erro conhecido é dizer "sim" a uma troca de tamanho pedida com 6 semanas, quando o prazo é de 30 dias. A avaliação não percebe erros assim: ela confere os documentos, a recusa e, em algumas perguntas, um trecho da resposta. As fontes são os documentos encontrados na busca, e algumas podem não ter relação com a resposta.
 - **É uma demonstração local.** A API só aceita conexões do próprio computador. Não há login nem limite de uso, e não foi feita para ser publicada na internet.
 - **Nada fica salvo.** A conversa some ao recarregar a página, e o índice é refeito a cada início da API. Depois de editar um documento, reinicie a API.
 - **Não há atendimento humano.** O botão "Falar com o atendente" abre o assistente virtual, que não consulta pedidos. O e-mail que a página indica também é fictício.

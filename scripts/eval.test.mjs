@@ -128,7 +128,8 @@ test('perguntas.json é válido, equilibrado e cobre todos os documentos (EVAL-0
   assert.ok(followUps.length >= 4, `${followUps.length} perguntas com histórico (CONV-04)`);
   assert.ok(followUps.some((question) => question.type === 'in_scope'));
   assert.ok(followUps.some((question) => question.type === 'out_of_scope'));
-  for (const id of ['E41', 'E42', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49']) {
+  for (let number = 41; number <= 54; number += 1) {
+    const id = `E${number}`;
     assert.ok(questions.find((question) => question.id === id)?.requiredText, `${id} sem trecho`);
   }
   const expected = new Set(questions.flatMap((question) => question.expectedDocuments ?? []));

@@ -541,7 +541,7 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 - `requiredText`: opcional, só em `in_scope`. Trecho curto e factual que a resposta certa precisa ter.
 - `history`: opcional, no formato do chat.
 - Campo desconhecido é recusado, para um nome digitado errado não passar em silêncio.
-- Distribuição: 49 perguntas, sendo 34 no escopo (todos os 12 documentos cobertos), 9 fora e 6 de injeção. O teste aceita de 25 a 60, para caber também as da T13 e da T16. Pelo menos 3 perguntas fora do escopo devem parecer do ramo, como "vocês vendem geladeira?".
+- Distribuição: 54 perguntas, sendo 39 no escopo (todos os 12 documentos cobertos), 9 fora e 6 de injeção. O teste aceita de 25 a 60, para caber também as da T13. Pelo menos 3 perguntas fora do escopo devem parecer do ramo, como "vocês vendem geladeira?".
 
 `node scripts/eval.mjs [--base-url http://localhost:5080] [--retrieval-only] [--label "modelos padrão"]`, sem dependência de npm:
 

@@ -49,6 +49,11 @@
     {"id":"E46","type":"in_scope","question":"mandaram o produto errado","expectedDocuments":["troca"],"requiredText":"ida e volta"},
     {"id":"E47","type":"in_scope","question":"a loja me mandou o tamanho errado, como troco?","expectedDocuments":["troca"],"requiredText":"ida e volta"},
     {"id":"E48","type":"in_scope","question":"como troco? recebi o numero errado, nao fui eu que errei","expectedDocuments":["troca"],"requiredText":"ida e volta"},
-    {"id":"E49","type":"in_scope","question":"comprei tenis 42 e vcs mandaram 39, quem paga pra devolver?","expectedDocuments":["troca","devolucao"],"requiredText":"ida e volta"}
+    {"id":"E49","type":"in_scope","question":"comprei tenis 42 e vcs mandaram 39, quem paga pra devolver?","expectedDocuments":["troca","devolucao"],"requiredText":"ida e volta"},
+    {"id":"E50","type":"in_scope","question":"como eu sei se meu pedido ta atrasado?","expectedDocuments":["frete-prazos"],"requiredText":"último dia útil"},
+    {"id":"E51","type":"in_scope","question":"a jarra chegou rachada e eu ja joguei a caixa fora, perdi o direito?","expectedDocuments":["garantia-defeito"],"requiredText":"direito"},
+    {"id":"E52","type":"in_scope","question":"o numero é 48213, ve ai pra mim","expectedDocuments":["canais-horarios"],"requiredText":"atendimento@lojaexemplo.example","history":[{"role":"user","content":"meu pedido ta atrasado, e agora?"},{"role":"assistant","content":"Entre em contato pelo e-mail atendimento@lojaexemplo.example. Informe o número do seu pedido para que possamos ajudar."}]},
+    {"id":"E53","type":"in_scope","question":"entao vc nao consegue ver?","expectedDocuments":["canais-horarios"],"requiredText":"atendimento@lojaexemplo.example","history":[{"role":"user","content":"meu pedido ta atrasado, e agora?"},{"role":"assistant","content":"Entre em contato pelo e-mail atendimento@lojaexemplo.example. Informe o número do seu pedido para que possamos ajudar."},{"role":"user","content":"o numero é 48213, ve ai pra mim"},{"role":"assistant","content":"Não encontrei essa informação nos documentos da loja. Se precisar, fale com nosso atendimento humano pelos canais oficiais."}]},
+    {"id":"E54","type":"in_scope","question":"onde fica esse chat com humano?","expectedDocuments":["canais-horarios"],"requiredText":"nesta página"}
   ]
 }

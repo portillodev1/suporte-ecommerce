@@ -14,7 +14,7 @@ Se o seu produto não é durável e veio com problema, fale com o atendimento as
 
 ## Como acionar a garantia
 
-Escreva para atendimento@lojaexemplo.example ou chame no chat. Informe o número do pedido, explique o defeito e, se puder, mande fotos.
+Escreva para atendimento@lojaexemplo.example ou chame no chat com atendentes humanos. Informe o número do pedido, explique o defeito e, se puder, mande fotos.
 
 Faça o mesmo se o produto chegou quebrado ou danificado.
 
@@ -32,7 +32,11 @@ A loja resolve o problema em até 30 dias corridos após a sua solicitação. Se
 
 ### Meu produto veio com defeito. O que faço?
 
-Fale com o atendimento por e-mail ou chat, informe o número do pedido e explique o problema. A loja resolve em até 30 dias corridos e paga o frete.
+Fale com o atendimento por e-mail ou pelo chat com atendentes humanos, informe o número do pedido e explique o problema. A loja resolve em até 30 dias corridos e paga o frete.
+
+### Meu produto chegou quebrado. O que faço?
+
+Fale com o atendimento por e-mail ou pelo chat com atendentes humanos. Informe o número do pedido, conte o que aconteceu e, se puder, mande fotos. A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete.
 
 ### Qual é o prazo da garantia?
 

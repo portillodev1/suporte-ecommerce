@@ -16,7 +16,7 @@ Se o e-mail não chegou, confira a caixa de spam. Se também não estiver lá, f
 
 As informações do rastreamento são atualizadas em até 48 horas. É normal o código não mostrar nada logo depois de chegar, ou o pedido parecer parado por um tempo.
 
-Se passar de 48 horas sem novidade, escreva para atendimento@lojaexemplo.example ou chame no chat com o número do pedido.
+Se passar de 48 horas sem novidade, escreva para atendimento@lojaexemplo.example ou chame no chat com atendentes humanos e informe o número do pedido.
 
 ## Tentativas de entrega
 

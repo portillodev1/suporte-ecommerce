@@ -25,6 +25,18 @@ def test_invalid_setting_exits_with_code_1_without_showing_value() -> None:
     assert "98765" not in result.stdout + result.stderr
 
 
+def test_invalid_knowledge_base_exits_with_one_line_and_code_1(tmp_path: Path) -> None:
+    file = tmp_path / "troca.md"
+    file.write_text("sem cabeçalho", encoding="utf-8")
+
+    result = run_python("-m", "support_api", SUPPORT_RAG_KNOWLEDGE_BASE_PATH=str(tmp_path))
+
+    assert result.returncode == 1
+    assert result.stdout == ""
+    [line] = result.stderr.splitlines()
+    assert line.startswith(f"{file}: regra 1: ")
+
+
 def test_env_file_not_in_utf8_exits_with_friendly_message(tmp_path: Path) -> None:
     env_file = tmp_path / ".env"
     env_file.write_bytes("SUPPORT_OLLAMA_CHAT_MODEL=segredo-ção".encode("latin-1"))

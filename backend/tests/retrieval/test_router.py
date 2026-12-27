@@ -68,7 +68,7 @@ def test_query_is_the_text_used_in_the_search(
     embeddings = FakeEmbeddings()
     providers = make_providers(embeddings=embeddings, rewrite_model=FakeChatModel(script))
     app = make_app(providers=providers, indexer=indexer_with({"devolucao": 0.8}))
-    history = [{"role": "user", "content": "Oi"}]
+    history = [{"role": "user", "content": "Qual o prazo de devolução?"}]
 
     with TestClient(app) as client:
         response = client.post(URL, json={"message": QUESTION, "history": history})

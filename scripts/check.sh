@@ -46,6 +46,8 @@ start_frontend() {
   start frontend:format frontend npx --no-install prettier --check .
   start frontend:test frontend npm test -- --no-watch
   start frontend:build frontend npm run build
+  # Aqui porque precisa do Node, que no CI só existe neste job.
+  start scripts:test . node --test 'scripts/*.test.mjs'
 }
 
 case "$target" in

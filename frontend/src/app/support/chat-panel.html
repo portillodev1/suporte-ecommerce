@@ -56,7 +56,7 @@
 
   <p class="visually-hidden" role="status">{{ announcement() }}</p>
 
-  <form (submit)="$event.preventDefault(); send()">
+  <form (submit)="$event.preventDefault(); send()" (mousedown)="keepFocus($event)">
     @if (busy()) {
       <div class="progress">
         <span class="activity" aria-hidden="true"></span>

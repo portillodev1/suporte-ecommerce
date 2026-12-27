@@ -155,6 +155,11 @@ label {
   gap: 0.625rem;
 }
 
+/* Botão desabilitado não recebe clique: ele passa para o formulário, que preserva o foco. */
+.composer .button:disabled {
+  pointer-events: none;
+}
+
 textarea {
   flex: 1;
   min-width: 0;

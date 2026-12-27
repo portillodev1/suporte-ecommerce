@@ -326,6 +326,27 @@ describe('ChatPanel', () => {
     expect(history[0]).toEqual({ role: 'user', content: 'Pergunta 2' });
   });
 
+  it('should keep the focus in the message field on a double click on send', async () => {
+    const mousedown = (target: Element) => {
+      const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      return event;
+    };
+    await type('Oi');
+    const send = button('Enviar')!;
+
+    expect(mousedown(send).defaultPrevented).toBe(false);
+    send.click();
+    await settle();
+
+    expect(calls).toHaveLength(1);
+    expect(document.activeElement).toBe(textarea());
+    // O botão desabilitado deixa o clique passar para o formulário, que não solta o foco.
+    expect(getComputedStyle(send).pointerEvents).toBe('none');
+    expect(mousedown(send.parentElement!).defaultPrevented).toBe(true);
+    expect(mousedown(textarea()).defaultPrevented).toBe(false);
+  });
+
   it('should not send on Shift+Enter or while composing text', async () => {
     await type('Oi');
 

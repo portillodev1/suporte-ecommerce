@@ -114,6 +114,16 @@ export class ChatPanel {
     this.send();
   }
 
+  /**
+   * O segundo clique de um clique duplo em "Enviar" cai no botão já desabilitado ou no espaço ao
+   * redor, e o navegador tiraria o foco do campo.
+   */
+  protected keepFocus(event: Event): void {
+    if (!(event.target as Element).closest('textarea, button:enabled')) {
+      event.preventDefault();
+    }
+  }
+
   protected send(): void {
     if (!this.canSend()) {
       return;

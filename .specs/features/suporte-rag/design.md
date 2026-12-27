@@ -162,7 +162,7 @@ class AppContext:
 
 ### knowledge (T3)
 
-- `load_knowledge_base(path: Path) -> KnowledgeBase`, com `chunks: tuple[KnowledgeChunk, ...]` e `faq: tuple[FaqItem, ...]`. Erro de formato: `KnowledgeBaseError`, que derruba a inicialização.
+- `load_knowledge_base(path: Path) -> KnowledgeBase`, com `chunks: tuple[KnowledgeChunk, ...]` e `faq: tuple[FaqItem, ...]`. Erro de formato: `KnowledgeBaseError`. `python -m support_api` o mostra em uma linha, com arquivo e regra, e sai com código 1.
 - Cabeçalho lido à mão: são três linhas `chave: valor`. Não usar YAML.
 
 ### indexing (T4)
@@ -407,7 +407,7 @@ Orçamento de contexto estimado: 4 trechos (até 6000 caracteres), histórico (6
 
 ## Formato da base de conhecimento
 
-Arquivo `knowledge-base/<id>.md`, UTF-8:
+Arquivo `knowledge-base/<id>.md`, UTF-8 com ou sem BOM:
 
 ```markdown
 ---

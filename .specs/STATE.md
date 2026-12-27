@@ -20,17 +20,20 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro.
 - **AD-015** IA com `langchain-core`, `langchain-ollama` e `InMemoryVectorStore`. Motivo: troca de provedor e busca com nota já prontas. O cliente `ollama` puro exigiria escrevê-las; o ChromaDB traz infraestrutura que o PLANO dispensa.
 - **AD-016** `uv.lock` versionado e `exclude-newer = "2026-12-01"`: só entram pacotes com algumas semanas de publicação. Correção de segurança mais nova avança a data, com justificativa no PR.
 - **AD-017** Variáveis com prefixo `SUPPORT_`, para não colidir com as do próprio Ollama. Padrões e limites ficam em `settings.py` e na tabela do design.
+- **AD-018** Nota mínima 0,43. A regra de calibração mudou na T8, depois de ver os dados: entre as notas com 95% de acerto, vale a que mais recusa. Trocar o modelo de embedding ou editar a base exige medir de novo.
+- **AD-019** A meta de recusa de 100% não foi mudada nem a pergunta que falha (E23, cartão de débito). A T8 usou as 3 tentativas do AGENTS.md, e o próximo passo é decisão do dono.
+- **AD-020** Só a busca usa a pergunta reescrita. A LLM de resposta recebe a pergunta original e o histórico.
+- **AD-021** Depois do merge dos PRs 2 a 6, as branches T2 a T5 foram reescritas no GitHub. Nada mais é enviado a elas. Correção de tarefa que já está na `main` ganha branch e PR próprios.
 
 ## Handoff
 - **Feature**: `.specs/features/suporte-rag/` (spec, design com contratos, tasks).
-- **Fase**: T1 no PR #2, validada pelo QA e pelo dev sênior. T2 no PR empilhado sobre ela. T3, T4 e T5 implementadas e em validação; T6 e T7 em desenvolvimento.
-- **Próximo passo**: corrigir os achados de T3 a T5, abrir os PRs em ordem numérica, validar T6 e T7; depois T8, T9 e T10. Em seguida, QA-cliente e conversa PM e dev sobre melhorias.
+- **Fase**: T1 a T5 na `main`. T6 e T7 em conferência com o modelo real. T8 com a meta de recusa em 92,3%. T9 implementada, falta medir. T10 com o README escrito, falta o clone limpo com o modelo real.
+- **Próximo passo**: PRs de T6 a T10 em ordem, QA-cliente, conversa entre PM e dev sobre melhorias e documentação final.
 - **Leitura mínima para um dev**: a tarefa em `tasks.md`, os critérios citados e, no `design.md`, contratos, armadilhas e a seção do seu módulo.
-- **Base pronta para T3, T4 e T5**: cada um altera só a sua pasta em `src/support_api/` e em `tests/`. Fixtures `make_app`, `make_context` e `client` em `tests/conftest.py`; fakes em `tests/fakes.py`. Rotas com corpo de chat usam `Depends(ready_chat_request)`.
-- **Gate**: `scripts/check.sh all`, cerca de 10 s. O `pip-audit` precisa de rede.
+- **Gate**: `scripts/check.sh all`, cerca de 20 s. O `pip-audit` precisa de rede.
 - **Ambiente**: Ollama com `gemma4:12b` e `bge-m3`. Só um agente por vez usa o Ollama.
-- **GitHub**: `portillodev1/suporte-ecommerce-rag`, público, autorizado pelo dono; o ruleset da `main` é criado depois do primeiro CI verde.
-- **Descartada**: branch local `agent/t1-esqueleto` (versão .NET). O front já foi reaproveitado.
-- **Pendências**: `orjson` excluído por falhas sem correção (ver tabela de versões do design), rever quando sair versão nova; nota mínima 0,45 é provisória até a T8.
-- **Bloqueios**: nenhum.
-- **Branches**: uma por tarefa, `agent/t<n>-...`, cada uma com `git merge` da anterior, em `.worktrees/T<n>`. Merge dos PRs só com "Create a merge commit".
+- **GitHub**: `portillodev1/suporte-ecommerce-rag`, público, autorizado pelo dono. O ruleset da `main` exige PR e bloqueia exclusão e force push.
+- **Branches**: uma por tarefa, `agent/t<n>-...`, em `.worktrees/T<n>`. Base do PR: `main`, ou a branch anterior enquanto ela não tiver merge. Depois de cada merge do dono, integrar a `main` com `git merge`.
+- **Pendências**: `orjson` excluído por falhas sem correção (ver tabela de versões do design), rever quando sair versão nova. Troca pedida fora do prazo em semanas ou meses recebe "não encontrei" em vez de "o prazo passou".
+- **Esperam o dono**: medir uma vez o prompt da primeira tentativa da T8 com nota 0,43; exigir os checks `backend` e `frontend` no ruleset.
+- **Bloqueios**: EVAL-05, pela E23.

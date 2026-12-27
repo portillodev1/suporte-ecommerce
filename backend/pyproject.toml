@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "API de suporte da Loja Exemplo com RAG e LLM local"
 requires-python = ">=3.12"
 dependencies = [
+    "anyio==4.16.0",
     "fastapi==0.165.0",
     "httpx==0.29.0",
     "langchain-core==1.8.5",
@@ -36,7 +37,8 @@ requires = ["uv_build>=0.13.6,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv]
-exclude-newer = "2026-12-01"
+# Com horário e fuso: só a data valeria no fuso de cada máquina, e o uv.lock mudaria no CI.
+exclude-newer = "2026-12-02T00:00:00Z"
 # O orjson 3.13.0 tem falhas de memória sem correção (PYSEC-2026-4403 a 4406). Só o langsmith o pede,
 # e ele usa o json da biblioteca padrão quando o orjson não está instalado. Remover esta linha quando
 # sair uma versão corrigida.

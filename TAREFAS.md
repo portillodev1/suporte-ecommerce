@@ -1,12 +1,12 @@
 # Tarefas (executar em ordem)
 
 ## Antes (você)
-- [ ] `git config --global user.name` e `user.email`
-- [ ] Abrir o Ollama e rodar `ollama pull bge-m3`
-- [ ] Criar o repositório no GitHub
+- [x] `git config --global user.name` e `user.email`
+- [x] Abrir o Ollama e rodar `ollama pull bge-m3`
+- [x] Criar o repositório no GitHub
 
 ## Fundação (fazer com você acompanhando)
-- [ ] **T1 Esqueleto:** estrutura de pastas, API, front vazio, um teste em cada lado, cópia dos arquivos desta pasta. Aceite: build e testes passam localmente.
+- [x] **T1 Esqueleto:** estrutura de pastas, API, front vazio, um teste em cada lado, cópia dos arquivos desta pasta. Aceite: build e testes passam localmente.
 - [ ] **T2 Automação:** CI, `.claude/settings.json`, `.mcp.json`, `scripts/run-agent.sh`, ruleset da `main`. Aceite: um PR de teste roda o CI e o agente não consegue fazer merge.
 
 ## Autônomas

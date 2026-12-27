@@ -135,7 +135,8 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 **Arquivos**:
 
 - `.github/workflows/ci.yml`: jobs `backend` e `frontend`, em `pull_request` e em push na `main`, com `permissions: contents: read`
-- `.claude/settings.json`: comandos liberados e bloqueio de `gh pr merge` e de `git push --force`, `-f` e `--force-with-lease`
+- `docs/permissoes-sugeridas.md`: lista de comandos liberados, só como sugestão ao dono (AD-011)
+- `.claude/settings.json`: só o bloqueio de `gh pr merge` e de `git push --force`, `-f` e `--force-with-lease`
 - `scripts/run-agent.sh`: valida o id (`T1` a `T10`), cria `.worktrees/<id>` na branch `agent/<id>-<resumo>`, chama `claude -p`; `--dry-run` só mostra os comandos
 
 **Done when**:

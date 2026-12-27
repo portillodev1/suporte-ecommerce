@@ -58,6 +58,10 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 5. **KB-05** WHEN um documento é publicado na base THEN o arquivo SHALL conter o aviso de que o conteúdo é fictício.
 6. **KB-06** WHEN dois documentos citam o mesmo prazo ou valor THEN ambos SHALL usar o valor da tabela de fatos canônicos do design.
 7. **KB-07** WHEN o cliente escreve que o produto chegou quebrado ou pergunta por loja física em uma cidade THEN a base SHALL ter texto que a busca encontre acima da nota mínima.
+8. **KB-08** WHEN a loja envia produto, tamanho ou cor errados THEN a base SHALL dizer: avisar em até 30 dias corridos após o recebimento; a loja paga o frete de ida e volta, sem gastar a primeira troca grátis; a embalagem é dispensada; se não houver o item certo, a loja devolve o dinheiro.
+9. **KB-09** WHEN passa o último dia útil do prazo da região, contado da confirmação do pagamento, THEN a base SHALL dizer que o pedido está atrasado e que o cliente deve escrever ao e-mail com o número do pedido.
+10. **KB-10** WHEN o produto chega quebrado ou com defeito THEN a base SHALL dizer que a falta da embalagem não tira o direito.
+11. **KB-11** WHEN o cliente procura o chat com atendentes humanos ou manda o número do pedido THEN a base SHALL dizer que esse chat não fica nesta página, que o assistente não consulta pedidos e que o caminho é o e-mail.
 7. **FAQ-01** WHEN o cliente chama `GET /api/faq` THEN o sistema SHALL responder 200 com todas as perguntas da seção `## Perguntas frequentes` dos documentos, na ordem definida no design.
 8. **FAQ-02** WHILE o Ollama está fora do ar o sistema SHALL responder 200 em `GET /api/faq`.
 
@@ -302,11 +306,15 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | OPS-06 | Automação | T10 | Verified |
 | OPS-07 | Automação | T2 | Verified |
 | KB-07 | Base e FAQ | T12 | Implementing |
+| KB-08 | Base e FAQ | T15 | In Tasks |
+| KB-09 | Base e FAQ | T16 | In Tasks |
+| KB-10 | Base e FAQ | T16 | In Tasks |
+| KB-11 | Base e FAQ | T16 | In Tasks |
 | UI-13 | Tela | T11 | Verified |
 | UI-14 | Tela | T11 | Verified |
 | EVAL-07 | Avaliação | T12 | Verified |
 
-**Coverage:** 77 total, 77 mapeados para tarefas, 0 sem tarefa.
+**Coverage:** 81 total, 81 mapeados para tarefas, 0 sem tarefa.
 
 ---
 

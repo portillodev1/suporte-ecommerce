@@ -1,6 +1,6 @@
 # Melhorias propostas
 
-Resultado da conversa entre um agente PM e um agente dev, depois do teste de uso com clientes simulados (2026-12-27). **O dono aprovou a lista e a ordem em 2026-12-27.** As perguntas 1 a 6, no fim, continuam em aberto, e os itens que dependem delas esperam. O andamento está em `TAREFAS.md`.
+Resultado da conversa entre um agente PM e um agente dev, depois do teste de uso com clientes simulados (2026-12-27). **O dono aprovou a lista e a ordem em 2026-12-27.** Das perguntas no fim, só a 2 foi respondida, com sim. As outras continuam em aberto, e os itens que dependem delas esperam. O andamento está em `TAREFAS.md`.
 
 Casos citados, que são diferentes das perguntas E01 a E40 da avaliação:
 
@@ -55,7 +55,7 @@ Casos citados, que são diferentes das perguntas E01 a E40 da avaliação:
 - Sim: o item 6 anda. Pode não funcionar, porque essa combinação nunca foi medida e o texto exato precisa ser recuperado com o dev. Se falhar, o prompt atual fica.
 - Não: o item 6 sai. O chat segue recusando Portugal e podendo dizer "sim" a uma troca vencida, e isso vai para os limites do README.
 
-**2. Você aprova estas regras fictícias novas?**
+**2. Você aprova estas regras fictícias novas?** Aprovadas pelo dono em 2026-12-27 (T15 e T16).
 - **Erro da loja:** avisar em até 30 dias corridos após o recebimento; frete de ida e volta pago pela loja, sem gastar a primeira troca grátis; embalagem dispensada; se não houver o item certo, dinheiro de volta.
 - **Atraso:** o pedido está atrasado quando passa o último dia útil do prazo da região, contado da confirmação do pagamento. O cliente escreve ao e-mail com o número do pedido.
 - **Produto quebrado ou com defeito:** a falta da embalagem não tira o direito.

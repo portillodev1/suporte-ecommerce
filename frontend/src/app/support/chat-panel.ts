@@ -208,7 +208,7 @@ export class ChatPanel {
           const { sources } = event;
           const refused = event.outcome === 'no_context';
           const titles = sources.map((source) => source.title).join(', ');
-          const contact = `Se precisar, escreva para ${CONTACT_EMAIL}. A resposta chega em ${CONTACT_REPLY_TIME}.`;
+          const contact = `Escreva para ${CONTACT_EMAIL}. A resposta chega em ${CONTACT_REPLY_TIME}.`;
           this.finish(
             id,
             { status: 'done', sources, refused },

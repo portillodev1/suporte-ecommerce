@@ -132,7 +132,7 @@ describe('ChatPanel', () => {
     expect(link?.textContent).toBe(CONTACT_EMAIL);
     expect(link?.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}`);
     expect(link?.tabIndex).toBe(0);
-    const text = `Se precisar, escreva para ${CONTACT_EMAIL}. A resposta chega em ${CONTACT_REPLY_TIME}.`;
+    const text = `Escreva para ${CONTACT_EMAIL}. A resposta chega em ${CONTACT_REPLY_TIME}.`;
     expect(contact()?.textContent?.trim()).toBe(text);
     expect(status()).toBe(`Resposta: ${REFUSAL} ${text}`);
   });

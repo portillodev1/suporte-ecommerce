@@ -113,7 +113,7 @@ FACTS = {
 # Fatos que precisam estar na própria seção, porque outra parte do documento também os traz.
 SECTION_FACTS = {
     ("troca", "Recebi o item errado por engano da loja"): [
-        "chegou outro produto, outro número, outro tamanho ou outra cor, e não foi você",
+        "A loja enviou outro produto, outro número, outro tamanho ou outra cor",
         "Avise em até 30 dias corridos após o recebimento",
         "pelo e-mail atendimento@lojaexemplo.example",
         "A loja paga o frete de ida e volta",

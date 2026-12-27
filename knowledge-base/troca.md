@@ -26,7 +26,7 @@ Essa regra vale para troca de tamanho ou cor. Quando o produto tem defeito ou a 
 
 ## Recebi o item errado por engano da loja
 
-A loja enviou errado: chegou outro produto, outro número, outro tamanho ou outra cor, e não foi você que se enganou? Avise em até 30 dias corridos após o recebimento, pelo e-mail atendimento@lojaexemplo.example ou pelo chat com atendentes humanos, e informe o número do pedido.
+A loja enviou outro produto, outro número, outro tamanho ou outra cor, diferente do pedido? Avise em até 30 dias corridos após o recebimento, pelo e-mail atendimento@lojaexemplo.example ou pelo chat com atendentes humanos, e informe o número do pedido.
 
 A loja paga o frete de ida e volta, e essa troca não gasta a sua primeira troca grátis. Você não precisa ter a embalagem. Se não houver o item certo, a loja devolve o dinheiro.
 

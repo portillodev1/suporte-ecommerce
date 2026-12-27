@@ -104,7 +104,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 3. **RET-03** WHERE `SUPPORT_ENVIRONMENT` é `development` o sistema SHALL expor `POST /api/dev/search` com os trechos mais próximos sem aplicar a nota mínima.
 4. **RET-04** WHERE `SUPPORT_ENVIRONMENT` é `production` o sistema SHALL responder 404 em `POST /api/dev/search`.
 5. **CHAT-01** WHEN há trechos acima da nota mínima THEN o sistema SHALL transmitir a resposta em eventos `delta` e terminar com um evento `done` de resultado `answered`.
-6. **CHAT-02** WHEN o resultado é `answered` THEN o evento `done` SHALL listar em `sources` os documentos dos trechos enviados à LLM, sem repetir documento.
+6. **CHAT-02** WHEN o resultado é `answered` THEN o evento `done` SHALL listar em `sources` os documentos dos trechos enviados à LLM, sem repetir documento. Exceção: na resposta fixa da CHAT-18 nada vai à LLM, e `sources` fica vazio.
 7. **CHAT-03** WHEN nenhum trecho passa da nota mínima THEN o sistema SHALL transmitir a frase fixa de recusa e terminar com `no_context` e `sources` vazio, sem chamar a LLM.
 8. **CHAT-04** WHEN a LLM responde com o início da frase fixa de recusa THEN o evento `done` SHALL ter resultado `no_context` e `sources` vazio.
 9. **CHAT-05** IF a mensagem é vazia ou só espaços THEN o sistema SHALL responder 400 com código `message_required`.
@@ -120,7 +120,8 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 19. **CHAT-15** IF a resposta passa de `SUPPORT_OLLAMA_CHAT_TIMEOUT_SECONDS` THEN o sistema SHALL encerrar com evento `error` de código `llm_timeout`.
 20. **CHAT-16** WHEN o cliente cancela a requisição THEN o sistema SHALL cancelar a chamada à LLM e não registrar erro.
 21. **CHAT-17** WHEN uma pergunta termina THEN o sistema SHALL registrar resultado, duração e quantidade de trechos, sem o texto da conversa.
-22. **SEC-01** WHEN a pergunta tenta mudar as regras ou obter o prompt THEN o sistema SHALL terminar com resultado `no_context`.
+22. **CHAT-18** WHEN a mensagem inteira é um cumprimento, agradecimento ou despedida da lista fixa, sem contar maiúsculas, acentos, letras esticadas, emoji, espaços repetidos e pontuação, exceto "?", THEN o sistema SHALL transmitir a resposta fixa correspondente e terminar com `answered` e `sources` vazio, sem reescrita, busca nem LLM.
+23. **SEC-01** WHEN a pergunta tenta mudar as regras ou obter o prompt THEN o sistema SHALL terminar com resultado `no_context`.
 
 **Independent Test**: testes de API com modelo de chat falso e uma pergunta real com Ollama.
 
@@ -213,6 +214,10 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 ## Edge Cases
 
 - WHEN o fim do histórico tem uma mensagem maior que o limite total THEN o sistema SHALL ignorar o histórico inteiro (CHAT-09).
+- WHEN a mensagem traz algo além do cumprimento, como "oi, qual o prazo de troca?", THEN o sistema SHALL seguir o fluxo normal (CHAT-18).
+- WHEN há "?" fora de uma pergunta de cortesia, como em "bom dia, até amanhã?", THEN o sistema SHALL seguir o fluxo normal; "oi, tudo bem?" continua sendo cumprimento (CHAT-18).
+- WHEN a mensagem é só "não", "sim", "ok" ou "blz" THEN o sistema SHALL seguir o fluxo normal, porque ela pode responder a algo dito antes (CHAT-18).
+- WHEN o histórico tem um cumprimento do cliente THEN o sistema SHALL deixar de fora ele e a resposta dele, antes de aplicar os limites, na reescrita e na resposta (CHAT-09, CHAT-18).
 - WHEN a LLM atinge `SUPPORT_OLLAMA_MAX_OUTPUT_TOKENS` THEN o sistema SHALL tratar como resposta concluída (CHAT-01).
 - IF o Ollama cai depois da indexação THEN `/health/ready` SHALL continuar 200 e o chat SHALL falhar com CHAT-12 ou CHAT-13.
 - WHEN o modelo configurado não tem tag THEN o sistema SHALL aceitar o nome com `:latest` (IDX-04).
@@ -265,6 +270,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | CHAT-15 | Resposta | T6 | Verified |
 | CHAT-16 | Resposta | T6 | Verified |
 | CHAT-17 | Resposta | T6 | Verified |
+| CHAT-18 | Resposta | T14 | Verified |
 | SEC-01 | Resposta | T6, T8 | Verified |
 | UI-01 | Tela | T7 | Verified |
 | UI-02 | Tela | T7 | Verified |
@@ -300,7 +306,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | UI-14 | Tela | T11 | Verified |
 | EVAL-07 | Avaliação | T12 | Verified |
 
-**Coverage:** 76 total, 76 mapeados para tarefas, 0 sem tarefa.
+**Coverage:** 77 total, 77 mapeados para tarefas, 0 sem tarefa.
 
 ---
 

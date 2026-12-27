@@ -266,3 +266,20 @@ async def test_leaving_before_the_first_event_is_still_logged(
     await dependency.aclose()
 
     assert_only_cancelled_was_logged(caplog)
+
+
+async def test_leaving_during_a_small_talk_reply_is_logged_as_cancelled(
+    make_context: MakeContext, caplog: pytest.LogCaptureFixture
+) -> None:
+    """CHAT-18: o resultado só vira `answered` depois que o texto foi enviado."""
+    caplog.set_level(logging.INFO, "support_api")
+    dependency = cast(
+        AsyncGenerator[AsyncGenerator[ServerSentEvent]],
+        open_answer(connected_request(), ChatRequest("oi", ()), make_context()),
+    )
+
+    events = await anext(dependency)
+    assert (await anext(events)).event == "delta"
+    await dependency.aclose()
+
+    assert_single_info(caplog, CANCELLED_LINE)

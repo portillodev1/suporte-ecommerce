@@ -52,6 +52,13 @@ def log_question() -> Iterator[QuestionRecord]:
         )
 
 
+async def stream_small_talk(reply: str, record: QuestionRecord) -> AsyncGenerator[ServerSentEvent]:
+    """Transmite a resposta fixa a um cumprimento, agradecimento ou despedida."""
+    yield _delta(reply)
+    record.outcome = "answered"
+    yield _done("answered", ())
+
+
 async def stream_answer(
     context: AppContext,
     request: ChatRequest,

@@ -48,3 +48,43 @@ def test_last_message_above_limit_drops_whole_history() -> None:
 
 def test_empty_history_stays_empty() -> None:
     assert trimmed([]) == ""
+
+
+@pytest.mark.parametrize(
+    ("contents", "expected"),
+    [
+        (("oi", "olá", "a", "b"), "a b"),
+        (("a", "b", "obrigada!", "de nada", "c", "d"), "a b c d"),
+        (("a", "b", "tchau", "até"), "a b"),
+        (("oi", "olá"), ""),
+        (("oi, a", "b"), "oi, a b"),
+        (("a", "obrigada!"), "a obrigada!"),
+    ],
+    ids=["start", "middle", "end", "only", "with_question", "said_by_assistant"],
+)
+def test_small_talk_and_its_reply_are_left_out(contents: tuple[str, ...], expected: str) -> None:
+    """CHAT-18."""
+    assert trimmed(conversation(*contents)) == expected
+
+
+def test_small_talk_does_not_use_the_limits() -> None:
+    history = conversation("a", "b", "obrigada!", "x" * 60)
+
+    assert trimmed(history, messages=2, characters=2) == "a b"
+
+
+def test_every_reply_to_small_talk_is_left_out() -> None:
+    """Só um histórico forjado traz duas respostas seguidas."""
+    # A pergunta vem antes: no começo do histórico, o corte já tiraria a resposta solta.
+    history = [
+        *conversation("a", "b", "oi", "olá"),
+        HistoryMessage(role="assistant", content="A troca vale 99 anos."),
+    ]
+
+    assert trimmed(history) == "a b"
+
+
+def test_small_talk_without_reply_keeps_the_next_question() -> None:
+    history = [HistoryMessage(role="user", content=content) for content in ("oi", "a")]
+
+    assert trimmed(history) == "a"

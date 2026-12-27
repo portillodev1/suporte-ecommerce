@@ -277,6 +277,26 @@ async def test_repeated_failure_is_logged_once_and_new_failure_is_logged(
     await stop(task)
 
 
+@pytest.mark.parametrize(
+    ("error", "unexpected"), [(ConnectionError("fora"), False), (RuntimeError("defeito"), True)]
+)
+async def test_only_unexpected_failure_is_logged_with_traceback(
+    make_context: MakeContext, caplog: pytest.LogCaptureFixture, error: Exception, unexpected: bool
+) -> None:
+    catalog = CountingCatalog(error=error)
+    context = make_context(
+        settings=fast_settings(), providers=make_providers(model_catalog=catalog)
+    )
+
+    task = asyncio.create_task(run_indexer(context))
+    await wait_for_calls(catalog, 2)
+    await stop(task)
+
+    [record] = [item for item in caplog.records if item.levelno >= logging.WARNING]
+    logged = record.exc_info[1] if record.exc_info else None
+    assert logged is (error if unexpected else None)
+
+
 @pytest.mark.parametrize("phase", ["retry", "embedding"])
 async def test_shutdown_leaves_no_error_and_no_pending_task(
     make_app: MakeApp, caplog: pytest.LogCaptureFixture, phase: str

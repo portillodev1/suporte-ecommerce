@@ -52,7 +52,15 @@ relacionadas do design.md. Você já está no worktree da tarefa, na branch $bra
 Cumpra os critérios de \"Done when\", rode scripts/check.sh all, faça commits pequenos e abra o PR. \
 Não faça merge."
 
-# Se a branch ou a pasta já existir, o git recusa e o script para aqui.
+# Com a pasta ocupada, o git falharia só depois de criar a branch. A simulação apenas avisa.
+if [ -e "$worktree" ]; then
+  echo "A pasta já existe: $worktree" >&2
+  "$dry_run" || exit 1
+fi
+
+# Se a branch já existir, o git recusa sem criar nada e o script para aqui.
 run git worktree add -b "$branch" "$worktree"
 run cd "$worktree"
+# O MCP mcp-tools-py precisa do backend/.venv.
+run uv sync --locked --directory backend
 run claude -p "$prompt"

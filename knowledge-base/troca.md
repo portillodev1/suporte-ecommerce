@@ -14,7 +14,7 @@ A troca é pelo mesmo produto, em outro tamanho ou outra cor. Para levar um prod
 
 ## Como pedir a troca
 
-Fale com o atendimento pelo e-mail atendimento@lojaexemplo.example ou pelo chat. Informe o número do pedido e o tamanho ou a cor que você quer. O atendimento responde com as instruções para enviar o produto.
+Fale com o atendimento pelo e-mail atendimento@lojaexemplo.example ou pelo chat com atendentes humanos. Informe o número do pedido e o tamanho ou a cor que você quer. O atendimento responde com as instruções para enviar o produto.
 
 ## Frete da troca
 
@@ -24,7 +24,7 @@ Essa regra vale para troca de tamanho ou cor. Quando o produto tem defeito, o fr
 
 ## Troca de presente
 
-Quem ganhou o presente pode pedir a troca de tamanho ou cor. Basta ter o número do pedido, que está com quem comprou. O prazo é o mesmo: até 30 dias corridos após o recebimento.
+Quem ganhou o presente pode pedir a troca de tamanho ou cor. Basta ter o número do pedido, que está com quem comprou. O prazo é o mesmo, até 30 dias corridos após o recebimento, e conta da entrega do pedido, não do dia em que a pessoa ganhou o presente.
 
 ## Perguntas frequentes
 
@@ -38,7 +38,7 @@ A primeira troca é grátis. A partir da segunda, o frete é pago por você.
 
 ### Posso trocar um presente que ganhei?
 
-Sim. Peça o número do pedido a quem comprou e fale com o atendimento em até 30 dias corridos após o recebimento.
+Sim. Peça o número do pedido a quem comprou e fale com o atendimento em até 30 dias corridos após o recebimento. O prazo conta da entrega do pedido, não do dia em que você ganhou o presente.
 
 ### Posso trocar por um produto diferente?
 

@@ -28,12 +28,12 @@ MAX_QUESTIONS = 4
 MAX_ANSWER_LENGTH = 500
 
 _HEADER_KEYS = {"id", "titulo", "categoria"}
-_HEADER_LINE = re.compile(r"(\w+): *(\S.*)")
+_HEADER_LINE = re.compile(r"(\w+): +(\S.*)")
 _ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 _SECTION = re.compile(r"^##(?!#)(.*)$", re.MULTILINE)
 _QUESTION = re.compile(r"^###(?!#)(.*)$", re.MULTILINE)
 _MARKDOWN = re.compile(
-    r"[*`|\[\]]|~~|(?<!\w)_\S|</?\w"  # ênfase, código, tabela, link e HTML
+    r"[*`|\[\]]|~~|(?<!\w)_\S|</?[a-zA-Z]|<!--"  # ênfase, código, tabela, link e HTML
     r"|^\s*(?:#|>|[-+]\s|\d+[.)]\s|[-=]{2,}\s*$)",  # título, citação, lista e linha horizontal
     re.MULTILINE,
 )
@@ -67,7 +67,7 @@ def _document_position(file: Path) -> tuple[int, str]:
 
 def _load_document(file: Path) -> KnowledgeBase:
     try:
-        content = file.read_text(encoding="utf-8")
+        content = file.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError as error:
         raise KnowledgeBaseError(file, 1, "o arquivo precisa estar em UTF-8") from error
 

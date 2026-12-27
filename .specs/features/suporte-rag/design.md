@@ -162,12 +162,13 @@ class AppContext:
 
 ### knowledge (T3)
 
-- `load_knowledge_base(path: Path) -> KnowledgeBase`, com `chunks: tuple[KnowledgeChunk, ...]` e `faq: tuple[FaqItem, ...]`. Erro de formato: `KnowledgeBaseError`, que derruba a inicialização.
+- `load_knowledge_base(path: Path) -> KnowledgeBase`, com `chunks: tuple[KnowledgeChunk, ...]` e `faq: tuple[FaqItem, ...]`. Erro de formato: `KnowledgeBaseError`. `python -m support_api` o mostra em uma linha, com arquivo e regra, e sai com código 1.
 - Cabeçalho lido à mão: são três linhas `chave: valor`. Não usar YAML.
 
 ### indexing (T4)
 
 - `async run_indexer(context) -> None`. Um laço: verifica modelos, grava com `aadd_documents(ids=...)`, marca pronto e termina. Em falha atualiza `Readiness`, espera `ollama_retry_seconds` e tenta de novo. Exceção não prevista vira `indexing_failed` e segue o mesmo laço. `CancelledError` sempre propaga.
+- A indexação roda uma vez por início da API. Se o modelo de embedding for trocado no Ollama sem mudar de nome (novo `ollama pull` ou `ollama create`), os vetores em memória continuam sendo os do modelo antigo: é preciso reiniciar a API.
 - Embeddings em um lote só, sob `embedding_timeout`.
 
 ### retrieval (T5)
@@ -376,7 +377,7 @@ Mesmo corpo e mesmas regras de `/api/chat`. Serve à calibração do eval.
 
 ## Configuração por ambiente
 
-Padrões em `settings.py`. O `backend/.env.example` versionado traz só `NOME=`, sem valor (AD-013). Variável ausente ou vazia usa o padrão, então copiar o exemplo para `.env` funciona. Valor inválido encerra a inicialização e cita a variável. Nunca registrar valores no log.
+Padrões em `settings.py`. O `backend/.env.example` versionado traz só `NOME=`, sem valor (AD-013). Variável ausente ou vazia usa o padrão, então copiar o exemplo para `.env` funciona. Valor inválido encerra a inicialização e cita a variável. Nunca registrar valores no log, com uma exceção: o nome do modelo ausente, que aparece no aviso do indexador e em `/health/ready` para o usuário saber o que baixar.
 
 | Variável | Padrão | Limites aceitos |
 | --- | --- | --- |
@@ -407,7 +408,7 @@ Orçamento de contexto estimado: 4 trechos (até 6000 caracteres), histórico (6
 
 ## Formato da base de conhecimento
 
-Arquivo `knowledge-base/<id>.md`, UTF-8:
+Arquivo `knowledge-base/<id>.md`, UTF-8 com ou sem BOM:
 
 ```markdown
 ---
@@ -548,10 +549,10 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 
 `.mcp.json` (T2), com caminhos relativos à raiz do repositório:
 
-- `mcp-tools-py`: `uvx --python 3.12 --exclude-newer 2026-12-01 --with "mcp<2" mcp-tools-py==0.1.10 --project-dir backend --venv-path backend/.venv`
+- `mcp-tools-py`: `sh -c "exec uvx --python 3.12 --exclude-newer 2026-12-01 --with 'mcp<2' mcp-tools-py==0.1.10 --project-dir backend --venv-path \"$PWD/backend/.venv\""`
 - `mcp-server-analyzer`: `uvx --python 3.15 --exclude-newer 2026-12-01 mcp-server-analyzer==0.4.1`
 
-Sem `mcp<2`, o primeiro cai ao iniciar. O segundo exige Python 3.13 ou mais e roda em ambiente próprio. Eles apoiam a revisão do dev sênior e não substituem o gate.
+Sem `mcp<2`, o primeiro cai ao iniciar. O `sh` só monta o caminho absoluto do venv com `$PWD`: o servidor confere `--venv-path` a partir da raiz, mas roda as ferramentas dentro de `backend`, e com caminho relativo todas falham. O segundo exige Python 3.13 ou mais e roda em ambiente próprio. Eles apoiam a revisão do dev sênior e não substituem o gate.
 
 ---
 

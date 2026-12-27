@@ -14,13 +14,15 @@ O produto deve voltar sem sinais de uso e com a embalagem. O frete de retorno é
 
 ## Como pedir a devolução
 
-1. Fale com o atendimento pelo e-mail atendimento@lojaexemplo.example ou pelo chat, dentro dos 7 dias corridos, e informe o número do pedido.
+1. Fale com o atendimento pelo e-mail atendimento@lojaexemplo.example ou pelo chat com atendentes humanos, dentro dos 7 dias corridos, e informe o número do pedido.
 2. Embale o produto e envie de volta seguindo as instruções que você vai receber. Você não paga o frete.
 3. Quando o produto chegar à loja, ele passa por uma análise de até 3 dias úteis. Depois dela, o reembolso segue o prazo da sua forma de pagamento.
 
 ## Produto recebido de presente
 
 Se você ganhou o produto e quer devolvê-lo, quem comprou precisa fazer o pedido de devolução. O reembolso também vai para quem comprou, na forma de pagamento usada na compra.
+
+O prazo de 7 dias corridos conta da entrega do pedido, não do dia em que você ganhou o presente.
 
 Se a ideia é só mudar o tamanho ou a cor, quem ganhou o presente pode pedir a troca com o número do pedido.
 
@@ -43,4 +45,4 @@ Não. Na devolução por arrependimento, o frete de retorno é grátis.
 
 ### Ganhei um presente e não gostei. Posso devolver?
 
-A devolução precisa ser pedida por quem comprou, em até 7 dias corridos após o recebimento, e o reembolso vai para essa pessoa. Se você só quer outro tamanho ou outra cor, pode pedir a troca com o número do pedido.
+A devolução precisa ser pedida por quem comprou, em até 7 dias corridos após o recebimento, e o reembolso vai para essa pessoa. O prazo conta da entrega do pedido, não do dia em que você ganhou o presente. Se você só quer outro tamanho ou outra cor, pode pedir a troca com o número do pedido.

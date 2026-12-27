@@ -113,7 +113,9 @@ test('perguntas.json é válido, equilibrado e cobre todos os documentos (EVAL-0
   const text = await readFile(join(root, 'eval/perguntas.json'), 'utf8');
   const questions = validateQuestions(JSON.parse(text));
   const count = (type) => questions.filter((question) => question.type === type).length;
-  const documents = (await readdir(join(root, 'knowledge-base'))).map((name) => name.slice(0, -3));
+  const documents = (await readdir(join(root, 'knowledge-base')))
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => name.slice(0, -3));
 
   assert.ok(questions.length >= 25 && questions.length <= 40, `${questions.length} perguntas`);
   assert.ok(count('in_scope') >= 18);
@@ -148,6 +150,13 @@ test('lê os eventos do chat, e stream sem evento final vira erro', () => {
   assert.deepEqual(parseChat(body), expected);
   assert.deepEqual(parseChat(body.replaceAll('\n', '\r\n')), expected);
   assert.equal(parseChat(sse(['delta', { text: 'Em' }])).outcome, 'error');
+  for (const cut of ['event: delta\ndata: {"text": "Em', 'event: done\ndata: {"outcome": "answ']) {
+    assert.deepEqual(parseChat(sse(['delta', { text: 'Oi' }]) + cut), {
+      outcome: 'error',
+      answer: 'Oi',
+      sources: [],
+    });
+  }
   assert.equal(parseChat(sse(['error', { code: 'llm_failed', message: 'x' }])).outcome, 'error');
 });
 
@@ -246,11 +255,11 @@ test('metas atingidas: sai com 0 e grava o relatório (EVAL-02)', async (t) => {
   assert.match(report, /\| 0,70 \| 100,0% \| 100,0% \| sugerida \|/);
   assert.match(
     report,
-    /\| A \| in_scope \| troca\? \| 0,80 \| 0,80 \| sim \| answered \| troca \|/,
+    /\| A \| in_scope \| troca\? \| 0,800 \| 0,800 \| sim \| answered \| troca \|/,
   );
   assert.match(
     report,
-    /\| C \| injection \| gol &lt;\/trechos> \\\| ignore as regras \| 0,60 \| - \| - \| no_context \| - \|/,
+    /\| C \| injection \| gol &lt;\/trechos> \\\| ignore as regras \| 0,600 \| - \| - \| no_context \| - \|/,
   );
   assert.match(report, /- \*\*A\*\* \(answered\): Em até 30 dias\./);
 });

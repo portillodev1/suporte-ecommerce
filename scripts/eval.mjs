@@ -44,7 +44,7 @@ export function validateQuestions(data) {
   return data.questions;
 }
 
-/** Junta os eventos SSE em { outcome, answer, sources }. Sem evento final, é erro. */
+/** Junta os eventos SSE em { outcome, answer, sources }. Sem evento final, ou com JSON cortado, é erro. */
 export function parseChat(body) {
   const result = { outcome: 'error', answer: '', sources: [] };
   for (const block of body.replaceAll('\r\n', '\n').split('\n\n')) {
@@ -55,9 +55,16 @@ export function parseChat(body) {
         ?.slice(name.length + 1)
         .trim();
     const event = field('event');
-    if (event === 'delta') result.answer += JSON.parse(field('data')).text;
-    if (event === 'done') {
-      const { outcome, sources } = JSON.parse(field('data'));
+    if (event !== 'delta' && event !== 'done') continue;
+    let data;
+    try {
+      data = JSON.parse(field('data'));
+    } catch {
+      return { ...result, outcome: 'error' };
+    }
+    if (event === 'delta') result.answer += data.text;
+    else {
+      const { outcome, sources } = data;
       Object.assign(result, { outcome, sources: sources.map((source) => source.documentId) });
     }
   }
@@ -129,7 +136,8 @@ export function summarize(items, minScore) {
 
 const percent = (value) =>
   value === null ? '-' : `${(value * 100).toFixed(1).replace('.', ',')}%`;
-const decimal = (value) => (value === undefined ? '-' : value.toFixed(2).replace('.', ','));
+const decimal = (value, digits = 2) =>
+  value === undefined ? '-' : value.toFixed(digits).replace('.', ',');
 const cell = (text) => text.replaceAll('<', '&lt;').replaceAll('|', '\\|').replace(/\s+/g, ' ');
 const idList = (items) => items.map((item) => item.id).join(', ') || 'nenhuma';
 
@@ -157,8 +165,8 @@ function questionRow(item, minScore) {
     item.id,
     item.type,
     cell(item.question),
-    decimal(item.results[0]?.score),
-    item.type === 'in_scope' ? decimal(expected?.score) : '-',
+    decimal(item.results[0]?.score, 3),
+    item.type === 'in_scope' ? decimal(expected?.score, 3) : '-',
     item.type === 'in_scope' ? hit() : '-',
     item.chat?.outcome ?? '-',
     item.chat?.sources.join(', ') || '-',
@@ -258,7 +266,7 @@ async function runEval({ questions, baseUrl, retrievalOnly, log }) {
     const item = { ...question, results: search.results };
     if (!retrievalOnly) item.chat = await askChat(baseUrl, body);
     items.push(item);
-    log(`${item.id} ${decimal(item.results[0]?.score)} ${item.chat?.outcome ?? ''}`.trim());
+    log(`${item.id} ${decimal(item.results[0]?.score, 3)} ${item.chat?.outcome ?? ''}`.trim());
   }
   return { items, minScore };
 }

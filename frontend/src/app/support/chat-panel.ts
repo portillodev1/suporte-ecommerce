@@ -64,6 +64,10 @@ export class ChatPanel {
   // Conta caracteres como o servidor: um emoji vale 1, não 2.
   protected readonly length = computed(() => [...this.draft().trim()].length);
   protected readonly tooLong = computed(() => this.length() > MAX_MESSAGE_LENGTH);
+  protected readonly tooLongMessage = computed(
+    () =>
+      `A mensagem pode ter no máximo ${MAX_MESSAGE_LENGTH} caracteres. Agora tem ${this.length()}.`,
+  );
   protected readonly showCounter = computed(() => this.length() >= COUNTER_FROM);
   protected readonly canSend = computed(() => !this.busy() && this.length() > 0 && !this.tooLong());
 
@@ -123,6 +127,12 @@ export class ChatPanel {
   }
 
   protected send(): void {
+    if (this.tooLong()) {
+      // O leitor de tela só fala quando o texto muda: o espaço extra repete o aviso a cada tentativa.
+      const message = this.tooLongMessage();
+      this.announcement.update((current) => (current === message ? `${message}\u00a0` : message));
+      return;
+    }
     if (!this.canSend()) {
       return;
     }

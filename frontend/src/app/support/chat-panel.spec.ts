@@ -312,6 +312,24 @@ describe('ChatPanel', () => {
     expect(calls[0].request.message).toBe(longest);
   });
 
+  it('should announce a message that is too long on every attempt to send it', async () => {
+    const message = 'A mensagem pode ter no máximo 1000 caracteres. Agora tem 1200.';
+    await type('a'.repeat(1200));
+    expect(status()).toBe('');
+
+    await press();
+    const first = status();
+    await press();
+    const second = status();
+    await press();
+
+    expect(first).toBe(message);
+    expect(second?.trim()).toBe(message);
+    expect(second).not.toBe(first);
+    expect(status()).not.toBe(second);
+    expect(calls).toHaveLength(0);
+  });
+
   it('should send only completed exchanges as history', async () => {
     await emit(await ask('Primeira'), delta('Resposta 1'), answered(DEVOLUCAO));
     await emit(await ask('Com erro'), delta('Parcial'), new SupportApiError(GENERIC, 'x'));

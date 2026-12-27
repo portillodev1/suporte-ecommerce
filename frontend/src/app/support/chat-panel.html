@@ -85,7 +85,7 @@
     </div>
     <p id="chat-limit" class="limit" [class.over]="tooLong()">
       @if (tooLong()) {
-        A mensagem pode ter no máximo {{ maxLength }} caracteres. Agora tem {{ length() }}.
+        {{ tooLongMessage() }}
       } @else if (showCounter()) {
         {{ length() }} de {{ maxLength }} caracteres
       }

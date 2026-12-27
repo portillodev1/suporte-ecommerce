@@ -141,7 +141,7 @@ SECTION_FACTS = {
         "Escreva para atendimento@lojaexemplo.example",
         "Informe o número do pedido, conte o que aconteceu e, se puder, mande fotos",
         "A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete.",
-        "A falta da caixa ou da embalagem não tira o seu direito.",
+        "Já jogou fora a caixa ou a embalagem? Isso não tira o seu direito.",
     ],
     ("garantia-defeito", "Como acionar a garantia"): [
         "Se o produto está quebrado ou com defeito, a falta da embalagem não tira o seu direito.",
@@ -183,8 +183,8 @@ SECTION_TEXTS = {
         "amassado, fale com o atendimento. Escreva para atendimento@lojaexemplo.example ou chame "
         "no chat com atendentes humanos. Informe o número do pedido, conte o que aconteceu e, se "
         "puder, mande fotos.\n\n"
-        "A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete. A falta da "
-        "caixa ou da embalagem não tira o seu direito."
+        "A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete. Já jogou "
+        "fora a caixa ou a embalagem? Isso não tira o seu direito."
     ),
     ("canais-horarios", "Atendimento por chat"): (
         "O chat com atendentes humanos não fica nesta página. Aqui, você fala com o assistente "

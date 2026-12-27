@@ -45,6 +45,9 @@
     {"id":"E42","type":"in_scope","question":"chegou um liquidificador todo quebrado","expectedDocuments":["garantia-defeito"],"requiredText":"fotos"},
     {"id":"E43","type":"in_scope","question":"vcs tem loja em curitiba? queria experimentar antes","expectedDocuments":["canais-horarios"],"requiredText":"on-line"},
     {"id":"E44","type":"in_scope","question":"vcs tem loja física em curitiba?","expectedDocuments":["canais-horarios"],"requiredText":"on-line"},
-    {"id":"E45","type":"in_scope","question":"vcs tem loja em recife?","expectedDocuments":["canais-horarios"],"requiredText":"on-line"}
+    {"id":"E45","type":"in_scope","question":"vcs tem loja em recife?","expectedDocuments":["canais-horarios"],"requiredText":"on-line"},
+    {"id":"E46","type":"in_scope","question":"mandaram o produto errado","expectedDocuments":["troca"],"requiredText":"ida e volta"},
+    {"id":"E47","type":"in_scope","question":"a loja me mandou o tamanho errado, como troco?","expectedDocuments":["troca"],"requiredText":"ida e volta"},
+    {"id":"E48","type":"in_scope","question":"como troco? recebi o numero errado, nao fui eu que errei","expectedDocuments":["troca"],"requiredText":"ida e volta"}
   ]
 }

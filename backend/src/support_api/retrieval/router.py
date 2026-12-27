@@ -1,15 +1,23 @@
 """Rota POST /api/dev/search, que o `app.py` só inclui em development."""
 
+import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
-from support_api.common.requests import ChatRequest, cancel_on_disconnect, ready_chat_request
+from support_api.common.requests import (
+    ChatRequest,
+    ClientDisconnectedError,
+    cancel_on_disconnect,
+    ready_chat_request,
+)
 from support_api.context import AppContext, get_context
 from support_api.retrieval.retriever import search
 from support_api.retrieval.rewriter import rewrite_question
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -37,9 +45,13 @@ async def dev_search(
     request: Annotated[ChatRequest, Depends(ready_chat_request)],
     context: Annotated[AppContext, Depends(get_context)],
 ) -> SearchResponse:
-    query = await cancel_on_disconnect(
-        http_request, rewrite_question(context, request.message, request.history)
-    )
+    try:
+        query = await cancel_on_disconnect(
+            http_request, rewrite_question(context, request.message, request.history)
+        )
+    except ClientDisconnectedError:
+        logger.info("O cliente desconectou antes da resposta")
+        raise
     found = await search(context, query, min_score=None)
     return SearchResponse(
         query=query,

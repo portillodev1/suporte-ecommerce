@@ -1,7 +1,6 @@
 """Corpo e verificações comuns a /api/chat e /api/dev/search."""
 
 import asyncio
-import logging
 from collections.abc import Coroutine
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal
@@ -11,8 +10,6 @@ from pydantic import BaseModel, StringConstraints
 
 from support_api.common.problems import ProblemError
 from support_api.context import AppContext, get_context
-
-logger = logging.getLogger(__name__)
 
 
 class HistoryMessage(BaseModel):
@@ -99,7 +96,6 @@ async def cancel_on_disconnect[T](request: Request, work: Coroutine[Any, Any, T]
         await asyncio.wait((working, leaving), return_when=asyncio.FIRST_COMPLETED)
         if working.done():
             return working.result()
-        logger.info("O cliente desconectou antes da resposta")
         raise ClientDisconnectedError
     finally:
         working.cancel()

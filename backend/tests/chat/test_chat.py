@@ -387,3 +387,40 @@ def test_failed_rewrite_still_answers(make_app: MakeApp, script: ChatScript) -> 
 
     assert read_events(response) == [*DELTAS, ANSWERED]
     assert embeddings.texts == ["e se for presente?"]
+
+
+def logged_questions(caplog: pytest.LogCaptureFixture) -> list[str]:
+    lines = [record.getMessage() for record in caplog.records]
+    return [line for line in lines if line.startswith("Pergunta encerrada")]
+
+
+def test_logged_duration_includes_the_rewrite_and_the_search(
+    make_app: MakeApp, caplog: pytest.LogCaptureFixture
+) -> None:
+    """CHAT-17: o cliente espera desde a reescrita, não só pela resposta."""
+    caplog.set_level(logging.INFO, "support_api")
+
+    ask(
+        make_app,
+        FakeChatModel(ChatScript(ANSWER)),
+        body=FOLLOW_UP,
+        embeddings=FakeEmbeddings(delay=0.2),
+        rewrite_model=FakeChatModel(ChatScript((REWRITTEN,), first_delay=0.2)),
+    )
+
+    [line] = logged_questions(caplog)
+    duration = float(line.split("duracao=")[1].split("s ")[0])
+    assert 0.4 <= duration < 2
+
+
+def test_failed_search_is_logged_once(make_app: MakeApp, caplog: pytest.LogCaptureFixture) -> None:
+    """CHAT-17."""
+    caplog.set_level(logging.INFO, "support_api")
+
+    ask(make_app, FakeChatModel(), embeddings=FakeEmbeddings(error=ConnectionError("segredo")))
+
+    [line] = logged_questions(caplog)
+    assert "resultado=ollama_unavailable " in line
+    assert line.endswith("trechos=0")
+    assert QUESTION not in caplog.text
+    assert "segredo" not in caplog.text

@@ -190,7 +190,8 @@ class AppContext:
 - A LLM de resposta recebe a pergunta original e o histórico; a reescrita serve só para a busca.
 - O histórico passa pelo mesmo corte do chat (`trim_history`); se nada couber, vale a regra de sem histórico. A conversa vai como texto dentro de `<conversa>`, com o mesmo escape de `<`.
 - Reescrita cortada pelo limite de tokens (`done_reason` igual a `length`) também devolve a pergunta original.
-- A reescrita roda antes da resposta, quando o FastAPI ainda não percebe que o cliente saiu. `cancel_on_disconnect`, em `common/requests.py`, vigia a conexão e cancela a chamada à LLM.
+- A reescrita roda antes da resposta, quando o FastAPI ainda não percebe que o cliente saiu. `cancel_on_disconnect`, em `common/requests.py`, vigia a conexão e cancela a chamada à LLM. No chat, vigia também a busca.
+- Log de encerramento do chat (CHAT-17): uma linha por requisição que passa da validação e da prontidão. A duração conta desde antes da reescrita. Saída do cliente antes da resposta: `resultado=cancelled` e `trechos=0`. Falha da busca: `resultado=ollama_unavailable`.
 
 ### Front-end (T7)
 

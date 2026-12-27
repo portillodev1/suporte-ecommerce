@@ -1,6 +1,7 @@
 """Montagem da aplicação."""
 
 import asyncio
+import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
@@ -17,7 +18,14 @@ from support_api.knowledge.router import router as knowledge_router
 from support_api.retrieval.router import router as retrieval_router
 from support_api.settings import Settings
 
+logger = logging.getLogger(__name__)
+
 Indexer = Callable[[AppContext], Awaitable[None]]
+
+
+def _log_indexer_failure(indexing: asyncio.Future[None]) -> None:
+    if not indexing.cancelled() and (error := indexing.exception()):
+        logger.error("A indexação parou com um erro não previsto.", exc_info=error)
 
 
 def create_app(
@@ -29,6 +37,7 @@ def create_app(
         context = create_context(settings, providers or create_providers(settings), knowledge)
         app.state.context = context
         indexing = asyncio.ensure_future(indexer(context))
+        indexing.add_done_callback(_log_indexer_failure)
         try:
             yield
         finally:

@@ -152,7 +152,7 @@ class AppContext:
 ```
 
 - `create_app(settings, providers=None, indexer=run_indexer) -> FastAPI`. `providers` agrupa embeddings, os dois modelos e o catálogo; os testes passam fakes, sem `monkeypatch`.
-- O `lifespan` carrega a base, monta o contexto em `app.state.context`, inicia `indexer(context)` como tarefa e a cancela ao encerrar. Rotas recebem o contexto por `Depends(get_context)`.
+- O `lifespan` carrega a base, monta o contexto em `app.state.context`, inicia `indexer(context)` como tarefa e a cancela ao encerrar. Se o indexador morrer com exceção não prevista, ela vai para o log na hora. Rotas recebem o contexto por `Depends(get_context)`.
 - `python -m support_api` sobe o Uvicorn em `127.0.0.1:5080`, com `timeout_graceful_shutdown` de 5 s, para um stream aberto não travar o encerramento.
 
 ### Readiness (T1)

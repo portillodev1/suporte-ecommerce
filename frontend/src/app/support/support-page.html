@@ -1,0 +1,42 @@
+<header class="masthead">
+  <div class="page">
+    <p class="brand">Loja Exemplo</p>
+    <p class="area">Suporte</p>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <div class="page">
+      <h1>Suporte da Loja Exemplo</h1>
+      <p>
+        Veja as respostas para as dúvidas mais comuns. Se não encontrar a sua, fale com o atendente
+        no fim da página.
+      </p>
+    </div>
+  </div>
+
+  <div class="page">
+    <app-faq-list />
+
+    <div class="contact">
+      @if (chatOpen()) {
+        <app-chat-panel />
+      } @else {
+        <div class="invite">
+          <div>
+            <h2>Não encontrou o que procurava?</h2>
+            <p>Escreva sua dúvida. Quem responde é um assistente virtual.</p>
+          </div>
+          <button type="button" class="button" (click)="chatOpen.set(true)">
+            Falar com o atendente
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p class="page">A Loja Exemplo é fictícia. Este site é uma demonstração.</p>
+</footer>

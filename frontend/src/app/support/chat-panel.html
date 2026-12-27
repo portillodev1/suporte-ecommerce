@@ -1,0 +1,94 @@
+<section #panel class="chat" aria-labelledby="chat-title">
+  <header>
+    <h2 id="chat-title">Atendimento</h2>
+    <p id="chat-notice">
+      Você fala com um <strong>assistente virtual</strong>, não com uma pessoa. As respostas vêm dos
+      documentos da loja.
+    </p>
+  </header>
+
+  <div #log class="log" role="region" aria-label="Conversa" tabindex="0" (scroll)="trackScroll()">
+    <p class="welcome">Olá! Sobre o que você precisa de ajuda?</p>
+
+    @for (exchange of exchanges(); track exchange.id) {
+      <div class="question">
+        <span class="visually-hidden">Você perguntou:</span>
+        <p>{{ exchange.question }}</p>
+      </div>
+      <div class="answer">
+        <p class="author">Assistente virtual</p>
+        @if (exchange.answer) {
+          <p class="text">{{ exchange.answer }}</p>
+        }
+        @switch (exchange.status) {
+          @case ('waiting') {
+            <p class="hint">
+              Preparando a resposta. Isso pode levar alguns segundos, e o texto aparece aos poucos.
+            </p>
+          }
+          @case ('stopped') {
+            <p class="hint">Resposta interrompida.</p>
+          }
+          @case ('error') {
+            <p class="error">{{ exchange.errorMessage }}</p>
+          }
+          @case ('done') {
+            @if (exchange.sources.length > 0) {
+              <div class="sources">
+                <p>Fontes</p>
+                <ul>
+                  @for (source of exchange.sources; track source.documentId) {
+                    <li>{{ source.title }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          }
+        }
+        @if ($last && (exchange.status === 'error' || exchange.status === 'stopped')) {
+          <button type="button" class="button button-quiet" (click)="retry()">
+            Tentar de novo
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <p class="visually-hidden" role="status">{{ announcement() }}</p>
+
+  <form (submit)="$event.preventDefault(); send()">
+    @if (busy()) {
+      <div class="progress">
+        <span class="activity" aria-hidden="true"></span>
+        <span>{{
+          exchanges().at(-1)?.status === 'waiting' ? 'Preparando a resposta' : 'Escrevendo'
+        }}</span>
+        <button #stopButton type="button" class="button button-quiet" (click)="stop()">
+          Parar
+        </button>
+      </div>
+    }
+    <label for="chat-input">Sua mensagem</label>
+    <div class="composer">
+      <textarea
+        #input
+        id="chat-input"
+        rows="2"
+        autocomplete="off"
+        [value]="draft()"
+        [attr.aria-invalid]="tooLong()"
+        aria-describedby="chat-notice chat-limit"
+        (input)="draft.set(input.value)"
+        (keydown.enter)="onEnter($event)"
+      ></textarea>
+      <button type="submit" class="button" [disabled]="!canSend()">Enviar</button>
+    </div>
+    <p id="chat-limit" class="limit" [class.over]="tooLong()">
+      @if (tooLong()) {
+        {{ tooLongMessage() }}
+      } @else if (showCounter()) {
+        {{ length() }} de {{ maxLength }} caracteres
+      }
+    </p>
+  </form>
+</section>

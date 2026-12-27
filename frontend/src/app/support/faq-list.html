@@ -1,0 +1,41 @@
+<section #container class="faq" tabindex="-1" aria-label="Perguntas frequentes">
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="notice" role="status">
+        <p>Carregando as perguntas frequentes…</p>
+      </div>
+    }
+    @case ('error') {
+      <div class="notice" role="alert">
+        <h2>Não conseguimos carregar as perguntas</h2>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="button" (click)="retry()">Tentar de novo</button>
+      </div>
+    }
+    @case ('ready') {
+      @for (group of groups(); track group.category) {
+        <div class="group">
+          <h2>{{ group.category }}</h2>
+          <div class="questions">
+            @for (item of group.items; track item.id) {
+              <details>
+                <summary>
+                  <span>{{ item.question }}</span>
+                  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                    <path d="M3 6l5 5 5-5" />
+                  </svg>
+                </summary>
+                <p>{{ item.answer }}</p>
+              </details>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="notice">
+          <h2>Ainda não há perguntas publicadas</h2>
+          <p>Se precisar de ajuda, fale com o atendente logo abaixo.</p>
+        </div>
+      }
+    }
+  }
+</section>

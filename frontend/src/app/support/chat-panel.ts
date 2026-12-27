@@ -1,0 +1,201 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import {
+  INCOMPLETE_MESSAGE,
+  SupportApi,
+  SupportApiError,
+  UNAVAILABLE_MESSAGE,
+} from '../core/support-api';
+import { ChatMessage, Source } from '../core/support-types';
+
+const MAX_MESSAGE_LENGTH = 1000;
+/** O servidor só usa o fim da conversa. O corte evita passar do limite de tamanho da requisição. */
+const MAX_HISTORY_EXCHANGES = 6;
+const COUNTER_FROM = 800;
+
+interface Exchange {
+  id: number;
+  question: string;
+  answer: string;
+  status: 'waiting' | 'streaming' | 'done' | 'stopped' | 'error';
+  sources: Source[];
+  errorMessage: string;
+}
+
+@Component({
+  selector: 'app-chat-panel',
+  templateUrl: './chat-panel.html',
+  styleUrl: './chat-panel.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ChatPanel {
+  private readonly api = inject(SupportApi);
+  private readonly injector = inject(Injector);
+  private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
+  private readonly input = viewChild.required<ElementRef<HTMLTextAreaElement>>('input');
+  private readonly log = viewChild.required<ElementRef<HTMLElement>>('log');
+  private readonly stopButton = viewChild<ElementRef<HTMLButtonElement>>('stopButton');
+
+  private controller: AbortController | null = null;
+  private followsEnd = true;
+
+  protected readonly maxLength = MAX_MESSAGE_LENGTH;
+  protected readonly exchanges = signal<Exchange[]>([]);
+  protected readonly draft = signal('');
+  /** Texto para leitor de tela: muda no início e no fim da resposta, nunca a cada pedaço. */
+  protected readonly announcement = signal('');
+
+  protected readonly busy = computed(() => {
+    const status = this.exchanges().at(-1)?.status;
+    return status === 'waiting' || status === 'streaming';
+  });
+  // Conta caracteres como o servidor: um emoji vale 1, não 2.
+  protected readonly length = computed(() => [...this.draft().trim()].length);
+  protected readonly tooLong = computed(() => this.length() > MAX_MESSAGE_LENGTH);
+  protected readonly showCounter = computed(() => this.length() >= COUNTER_FROM);
+  protected readonly canSend = computed(() => !this.busy() && this.length() > 0 && !this.tooLong());
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.controller?.abort());
+    afterNextRender(() => {
+      // O foco sozinho rolaria só até o campo e cortaria o aviso de assistente virtual no topo.
+      this.input().nativeElement.focus({ preventScroll: true });
+      this.panel().nativeElement.scrollIntoView({ block: 'nearest' });
+    });
+    afterRenderEffect(() => {
+      // O campo cresce com o rascunho e encolhe a conversa: também precisa acompanhar o fim.
+      this.exchanges();
+      this.draft();
+      const log = this.log().nativeElement;
+      if (this.followsEnd) {
+        log.scrollTop = log.scrollHeight;
+      }
+    });
+  }
+
+  protected onScroll(): void {
+    const log = this.log().nativeElement;
+    this.followsEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+  }
+
+  protected onEnter(event: Event): void {
+    // Enter também confirma acentos e sugestões do teclado: nesse caso não envia.
+    if ((event as KeyboardEvent).isComposing) {
+      return;
+    }
+    event.preventDefault();
+    this.send();
+  }
+
+  protected send(): void {
+    if (!this.canSend()) {
+      return;
+    }
+    const question = this.draft().trim();
+    this.draft.set('');
+    this.input().nativeElement.focus();
+    const id = this.exchanges().length;
+    this.exchanges.update((list) => [...list, newExchange(id, question)]);
+    void this.run(id);
+  }
+
+  protected retry(): void {
+    const last = this.exchanges().at(-1);
+    if (!last || this.busy()) {
+      return;
+    }
+    this.exchanges.update((list) => [...list.slice(0, -1), newExchange(last.id, last.question)]);
+    void this.run(last.id);
+    // O botão clicado some: o foco vai para "Parar", que aparece no próximo desenho da tela.
+    afterNextRender(() => this.stopButton()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected stop(): void {
+    const last = this.exchanges().at(-1);
+    if (last && this.busy()) {
+      this.controller?.abort();
+      this.finish(last.id, { status: 'stopped' }, 'Resposta interrompida.');
+    }
+  }
+
+  private async run(id: number): Promise<void> {
+    const controller = new AbortController();
+    this.controller = controller;
+    this.followsEnd = true;
+    this.announcement.set('Preparando a resposta.');
+    const { question } = this.exchanges()[id];
+
+    try {
+      const request = { message: question, history: this.history() };
+      for await (const event of this.api.chat(request, controller.signal)) {
+        if (controller.signal.aborted) {
+          return;
+        }
+        const { answer } = this.exchanges()[id];
+        if (event.type === 'delta') {
+          this.patch(id, { status: 'streaming', answer: answer + event.text });
+        } else if (event.type === 'error') {
+          this.fail(id, event.message);
+        } else if (!answer.trim()) {
+          this.fail(id, INCOMPLETE_MESSAGE);
+        } else {
+          const { sources } = event;
+          const titles = sources.map((source) => source.title).join(', ');
+          this.finish(
+            id,
+            { status: 'done', sources },
+            `Resposta: ${answer}${titles ? ` Fontes: ${titles}.` : ''}`,
+          );
+        }
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        this.fail(id, error instanceof SupportApiError ? error.message : UNAVAILABLE_MESSAGE);
+      }
+    }
+  }
+
+  private history(): ChatMessage[] {
+    return this.exchanges()
+      .filter((exchange) => exchange.status === 'done')
+      .slice(-MAX_HISTORY_EXCHANGES)
+      .flatMap(({ question, answer }): ChatMessage[] => [
+        { role: 'user', content: question },
+        { role: 'assistant', content: answer },
+      ]);
+  }
+
+  private fail(id: number, errorMessage: string): void {
+    this.finish(id, { status: 'error', errorMessage }, errorMessage);
+  }
+
+  private finish(id: number, change: Partial<Exchange>, announcement: string): void {
+    // "Parar" vai sumir: se o foco está nele, volta para o campo de mensagem.
+    if (document.activeElement === this.stopButton()?.nativeElement) {
+      this.input().nativeElement.focus();
+    }
+    this.patch(id, change);
+    this.announcement.set(announcement);
+  }
+
+  private patch(id: number, change: Partial<Exchange>): void {
+    this.exchanges.update((list) =>
+      list.map((exchange) => (exchange.id === id ? { ...exchange, ...change } : exchange)),
+    );
+  }
+}
+
+function newExchange(id: number, question: string): Exchange {
+  return { id, question, answer: '', status: 'waiting', sources: [], errorMessage: '' };
+}

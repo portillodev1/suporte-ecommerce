@@ -1,0 +1,337 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SupportApi, SupportApiError } from '../core/support-api';
+import { ChatEvent, ChatRequest, Source } from '../core/support-types';
+import { ChatPanel } from './chat-panel';
+
+const GENERIC = 'O atendimento está indisponível no momento. Tente de novo em instantes.';
+const DEVOLUCAO: Source = { documentId: 'devolucao', title: 'Devolução e arrependimento' };
+
+/** Uma chamada a `chat()` controlada pelo teste, evento a evento. */
+class FakeCall {
+  private readonly queue: (ChatEvent | Error | 'end')[] = [];
+  private wake: () => void = () => undefined;
+
+  constructor(
+    readonly request: ChatRequest,
+    readonly signal: AbortSignal,
+  ) {
+    signal.addEventListener('abort', () => this.push(new DOMException('Aborted', 'AbortError')));
+  }
+
+  push(step: ChatEvent | Error | 'end'): void {
+    this.queue.push(step);
+    this.wake();
+  }
+
+  async *events(): AsyncGenerator<ChatEvent> {
+    for (;;) {
+      const step = this.queue.shift();
+      if (step === undefined) {
+        await new Promise<void>((resolve) => (this.wake = resolve));
+      } else if (step === 'end') {
+        return;
+      } else if (step instanceof Error) {
+        throw step;
+      } else {
+        yield step;
+      }
+    }
+  }
+}
+
+describe('ChatPanel', () => {
+  let calls: FakeCall[];
+  let fixture: ComponentFixture<ChatPanel>;
+  let element: HTMLElement;
+
+  beforeEach(async () => {
+    // O jsdom não implementa rolagem.
+    Element.prototype.scrollIntoView = vi.fn();
+    calls = [];
+    const api: Pick<SupportApi, 'chat'> = {
+      chat: (request, signal) => {
+        const call = new FakeCall(request, signal);
+        calls.push(call);
+        return call.events();
+      },
+    };
+    TestBed.configureTestingModule({ providers: [{ provide: SupportApi, useValue: api }] });
+    fixture = TestBed.createComponent(ChatPanel);
+    element = fixture.nativeElement;
+    document.body.append(element);
+    await fixture.whenStable();
+  });
+
+  const textarea = () => element.querySelector('textarea')!;
+  const log = () => element.querySelector('.log')!;
+  const status = () => element.querySelector('[role=status]')!.textContent;
+  const button = (name: string) =>
+    [...element.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+
+  async function settle(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+  }
+
+  async function type(text: string): Promise<void> {
+    textarea().value = text;
+    textarea().dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  async function press(init: KeyboardEventInit = {}): Promise<void> {
+    textarea().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', cancelable: true, ...init }),
+    );
+    await settle();
+  }
+
+  async function ask(text: string): Promise<FakeCall> {
+    await type(text);
+    await press();
+    return calls.at(-1)!;
+  }
+
+  async function emit(call: FakeCall, ...steps: (ChatEvent | Error)[]): Promise<void> {
+    steps.forEach((step) => call.push(step));
+    if (steps.some((step) => !(step instanceof Error) && step.type !== 'delta')) {
+      call.push('end');
+    }
+    await settle();
+  }
+
+  const delta = (text: string): ChatEvent => ({ type: 'delta', text });
+  const answered = (...sources: Source[]): ChatEvent => ({
+    type: 'done',
+    outcome: 'answered',
+    sources,
+  });
+
+  it('should show the waiting state and block a new message until the answer ends', async () => {
+    const call = await ask('Qual é o prazo?');
+
+    expect(log().textContent).toContain('Preparando a resposta.');
+    expect(status()).toBe('Preparando a resposta.');
+    expect(textarea().value).toBe('');
+
+    await ask('Outra pergunta');
+    expect(calls).toHaveLength(1);
+    expect(button('Enviar')!.disabled).toBe(true);
+
+    await emit(call, delta('7 dias.'));
+    await press();
+    expect(calls).toHaveLength(1);
+
+    await emit(call, answered());
+    expect(textarea().value).toBe('Outra pergunta');
+    expect(button('Enviar')!.disabled).toBe(false);
+  });
+
+  it('should append each delta as plain text, without interpreting HTML', async () => {
+    const call = await ask('Oi');
+
+    await emit(call, delta('Até <b>7'));
+    expect(element.querySelector('.text')?.textContent).toBe('Até <b>7');
+
+    await emit(call, delta(' dias</b><img src=x>'));
+    expect(element.querySelector('.text')?.textContent).toBe('Até <b>7 dias</b><img src=x>');
+    expect(element.querySelector('.log b, .log img')).toBeNull();
+    expect(log().textContent).not.toContain('Preparando a resposta.');
+  });
+
+  it('should announce the answer once, only when it is complete', async () => {
+    const call = await ask('Oi');
+
+    await emit(call, delta('Até 7'), delta(' dias.'));
+    expect(status()).toBe('Preparando a resposta.');
+
+    await emit(call, answered(DEVOLUCAO));
+    expect(status()).toBe('Resposta: Até 7 dias. Fontes: Devolução e arrependimento.');
+  });
+
+  it('should list the source titles of an answered question', async () => {
+    const call = await ask('Oi');
+    const troca = { documentId: 'troca', title: 'Troca de tamanho ou cor' };
+
+    await emit(call, delta('Resposta'), answered(DEVOLUCAO, troca));
+
+    expect([...element.querySelectorAll('.sources li')].map((li) => li.textContent)).toEqual([
+      'Devolução e arrependimento',
+      'Troca de tamanho ou cor',
+    ]);
+    expect(button('Parar')).toBeUndefined();
+  });
+
+  it('should keep the refusal text and show no sources', async () => {
+    const call = await ask('Qual é a capital da França?');
+    const refusal = 'Não encontrei essa informação nos documentos da loja.';
+
+    await emit(call, delta(refusal), { type: 'done', outcome: 'no_context', sources: [] });
+
+    expect(element.querySelector('.text')?.textContent).toBe(refusal);
+    expect(element.querySelector('.sources')).toBeNull();
+    expect(button('Tentar de novo')).toBeUndefined();
+  });
+
+  it.each<[string, ChatEvent | Error, string]>([
+    [
+      'an error event',
+      { type: 'error', code: 'llm_timeout', message: 'A resposta demorou demais. Tente de novo.' },
+      'A resposta demorou demais. Tente de novo.',
+    ],
+    [
+      'a stream without final event',
+      new SupportApiError('Não foi possível concluir a resposta. Tente de novo.', 'incomplete'),
+      'Não foi possível concluir a resposta. Tente de novo.',
+    ],
+    ['an unexpected failure', new Error('boom'), GENERIC],
+  ])('should keep the partial text and offer retry after %s', async (_, failure, message) => {
+    const call = await ask('Oi');
+
+    await emit(call, delta('Texto parcial'), failure);
+
+    expect(element.querySelector('.text')?.textContent).toBe('Texto parcial');
+    expect(element.querySelector('.error')?.textContent).toBe(message);
+    expect(status()).toBe(message);
+    expect(button('Tentar de novo')).toBeDefined();
+    expect(button('Parar')).toBeUndefined();
+  });
+
+  it('should show the message of an HTTP error', async () => {
+    const call = await ask('Oi');
+
+    await emit(call, new SupportApiError('O atendimento está iniciando.', 'not_ready'));
+
+    expect(element.querySelector('.error')?.textContent).toBe('O atendimento está iniciando.');
+    expect(element.querySelector('.text')).toBeNull();
+  });
+
+  it('should treat a final event without any text as an incomplete answer', async () => {
+    const call = await ask('Oi');
+
+    await emit(call, answered(DEVOLUCAO));
+
+    expect(element.querySelector('.error')?.textContent).toBe(
+      'Não foi possível concluir a resposta. Tente de novo.',
+    );
+  });
+
+  it('should send the same question again on retry and replace the failed answer', async () => {
+    const first = await ask('Qual é o prazo?');
+    await emit(first, delta('Parcial'), new SupportApiError(GENERIC, 'unavailable'));
+
+    button('Tentar de novo')!.click();
+    await settle();
+
+    expect(calls[1].request).toEqual({ message: 'Qual é o prazo?', history: [] });
+    expect(document.activeElement).toBe(button('Parar'));
+    expect(element.querySelector('.error')).toBeNull();
+
+    await emit(calls[1], delta('7 dias.'), answered());
+    expect([...element.querySelectorAll('.text')].map((p) => p.textContent)).toEqual(['7 dias.']);
+    expect(document.activeElement).toBe(textarea());
+  });
+
+  it.each([
+    ['before the first word', false],
+    ['during the answer', true],
+  ])('should abort and keep what was written when stopped %s', async (_, started) => {
+    const call = await ask('Oi');
+    if (started) {
+      await emit(call, delta('Texto parcial'));
+    }
+    button('Parar')!.focus();
+
+    button('Parar')!.click();
+    await settle();
+
+    expect(call.signal.aborted).toBe(true);
+    expect(element.querySelector('.text')?.textContent).toBe(started ? 'Texto parcial' : undefined);
+    expect(element.querySelector('.hint')?.textContent).toBe('Resposta interrompida.');
+    expect(element.querySelector('.error')).toBeNull();
+    expect(button('Tentar de novo')).toBeDefined();
+    expect(document.activeElement).toBe(textarea());
+  });
+
+  it('should ignore events of a stopped answer after a retry', async () => {
+    const first = await ask('Oi');
+    button('Parar')!.click();
+    await settle();
+    button('Tentar de novo')!.click();
+    await settle();
+
+    await emit(first, delta('atrasado'));
+    await emit(calls[1], delta('novo'));
+
+    expect(element.querySelector('.text')?.textContent).toBe('novo');
+  });
+
+  it('should abort the answer when the panel is destroyed', async () => {
+    const call = await ask('Oi');
+
+    fixture.destroy();
+
+    expect(call.signal.aborted).toBe(true);
+  });
+
+  it('should block empty messages and messages over 1000 characters', async () => {
+    expect(button('Enviar')!.disabled).toBe(true);
+    await ask('   \n ');
+    await ask('a'.repeat(1001));
+    expect(calls).toHaveLength(0);
+    expect(button('Enviar')!.disabled).toBe(true);
+    expect(element.querySelector('#chat-limit')?.textContent).toContain(
+      'A mensagem pode ter no máximo 1000 caracteres. Agora tem 1001.',
+    );
+
+    // Como no servidor, um emoji conta como 1 caractere, e os espaços das pontas não contam.
+    const longest = '😀'.repeat(1000);
+    await ask(`  ${longest}  `);
+    expect(calls[0].request.message).toBe(longest);
+  });
+
+  it('should send only completed exchanges as history', async () => {
+    await emit(await ask('Primeira'), delta('Resposta 1'), answered(DEVOLUCAO));
+    await emit(await ask('Com erro'), delta('Parcial'), new SupportApiError(GENERIC, 'x'));
+    await ask('Interrompida');
+    button('Parar')!.click();
+    await settle();
+    await emit(await ask('Fora'), delta('Não encontrei'), {
+      type: 'done',
+      outcome: 'no_context',
+      sources: [],
+    });
+
+    const last = await ask('Última');
+
+    expect(last.request).toEqual({
+      message: 'Última',
+      history: [
+        { role: 'user', content: 'Primeira' },
+        { role: 'assistant', content: 'Resposta 1' },
+        { role: 'user', content: 'Fora' },
+        { role: 'assistant', content: 'Não encontrei' },
+      ],
+    });
+  });
+
+  it('should send only the 6 most recent exchanges of a long conversation', async () => {
+    for (let n = 1; n <= 7; n++) {
+      await emit(await ask(`Pergunta ${n}`), delta(`Resposta ${n}`), answered());
+    }
+
+    const { history } = (await ask('Última')).request;
+
+    expect(history).toHaveLength(12);
+    expect(history[0]).toEqual({ role: 'user', content: 'Pergunta 2' });
+  });
+
+  it('should not send on Shift+Enter or while composing text', async () => {
+    await type('Oi');
+
+    await press({ shiftKey: true });
+    await press({ isComposing: true });
+
+    expect(calls).toHaveLength(0);
+  });
+});

@@ -184,8 +184,11 @@ class AppContext:
 - `prompt.py`: `build_messages(question, history, chunks) -> list[BaseMessage]`.
 - `service.py`: `stream_answer(...) -> AsyncIterator[ServerSentEvent]`.
 - `small_talk.py` (T14): `small_talk_reply(message) -> str | None`, com a lista e as duas respostas fixas: uma para cumprimento, outra para agradecimento ou despedida. Se a mensagem mistura os dois, vale a segunda. A mensagem inteira precisa ser formada por frases da lista. Complementos como "ok", "blz" e "tudo bem" só contam junto de um cumprimento ou agradecimento: sozinhos, podem responder a algo dito antes.
+- Um "?" só é aceito logo depois de uma cortesia da lista, como em "oi, tudo bem?". "bom dia, até amanhã?" e "oi, é gente?" seguem o fluxo normal.
+- Letras esticadas valem como uma só ("oiii", "obrigadaaa"), menos "r" e "s", que dobrados formam outra palavra.
 - A rota confere o cumprimento depois da validação e da prontidão, antes da reescrita. O log registra `resultado=answered` e `trechos=0`.
 - `trim_history` tira do histórico cada cumprimento do cliente e a resposta dele, antes dos limites. Assim, "obrigada" não toma o lugar de uma pergunta, e a reescrita não roda quando só houve cumprimento. O front ainda envia as 3 últimas trocas, com os cumprimentos: três seguidos fazem o assunto anterior sair do que chega à API.
+- `/api/dev/search` usa a mesma reescrita, então também ignora os cumprimentos do histórico. Ele não usa o atalho: se a própria mensagem for "oi", a busca roda, porque a rota serve para medir notas.
 
 ### rewriter (T9)
 

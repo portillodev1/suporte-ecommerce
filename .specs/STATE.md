@@ -28,10 +28,10 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro.
 
 ## Handoff
 - **Feature**: `.specs/features/suporte-rag/` (spec, design com contratos, tasks).
-- **Fase**: T1 a T7 na `main`. T8 a T10 prontas, com a meta de recusa não atingida pela E23 (cartão de débito). Melhorias: T11 e T12 prontas, T14 em revisão, T13 espera a M4b.
+- **Fase**: T1 a T7 na `main`. T8 a T10 prontas, com a meta de recusa não atingida pela E23 (cartão de débito). Melhorias: T11, T12 e T14 prontas, T13 espera a M4b.
 - **PRs abertos**, todos com base `main`: #11 (T8), #12 (T9 e T10), #15 (T11) e o da T12. Merge nessa ordem. O #13 entrou na branch da T9, então a T10 chega à `main` pelo #12.
 - **QA-cliente**: aprovado com ressalvas, como demonstração. Para clientes reais, reprovaria até corrigir as recusas e os textos que prometem atendente.
-- **Próximo passo**: T14 e T13. O dono aprovou a lista de `docs/melhorias.md`; as perguntas 1 a 6 seguem abertas, e M2b, M4a, M4b e M5 esperam por elas.
+- **Próximo passo**: T13, que espera a M4b. O dono aprovou a lista de `docs/melhorias.md`; as perguntas 1 a 6 seguem abertas, e M2b, M4a, M4b e M5 esperam por elas.
 - **Descrição de PR**: o dono pediu detalhe: comandos, cenários, números, quem testou, o que não foi testado e limites.
 - **Leitura mínima para um dev**: a tarefa em `tasks.md`, os critérios citados e, no `design.md`, contratos, armadilhas e a seção do seu módulo.
 - **Gate**: `scripts/check.sh all`, cerca de 20 s. O `pip-audit` precisa de rede.

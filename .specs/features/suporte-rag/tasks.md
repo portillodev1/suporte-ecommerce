@@ -7,7 +7,8 @@ Implemente com a skill `tlc-spec-driven`: **ative pelo nome e siga o fluxo Execu
 Neste projeto valem ainda:
 
 - AD-002 e AD-003: um PR por tarefa, PRs empilhados, quem implementa não valida.
-- Vários commits pequenos por tarefa são permitidos (AGENTS.md). O último marca a tarefa como feita aqui.
+- Vários commits pequenos por tarefa são permitidos (AGENTS.md).
+- Os devs **não editam** `tasks.md` nem `STATE.md`, para não haver conflito entre tarefas em paralelo. Relatam a situação ao terminar, e o orquestrador atualiza os dois.
 - Cada dev lê só esta página, a sua tarefa, os critérios citados na spec e as seções citadas do design.
 
 **Design**: `.specs/features/suporte-rag/design.md`
@@ -200,6 +201,7 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 - `indexing/indexer.py`
 - `backend/tests/indexing/`, com trechos criados no próprio teste, sem depender dos documentos da T3
+- Dica: `make_app` não recebe `knowledge`. No teste de `/health/ready`, passar em `indexer` uma função que troca `context.knowledge` e chama `run_indexer(context)`
 
 **Done when**:
 

@@ -306,7 +306,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | OPS-06 | Automação | T10 | Verified |
 | OPS-07 | Automação | T2 | Verified |
 | KB-07 | Base e FAQ | T12 | Implementing |
-| KB-08 | Base e FAQ | T15 | In Tasks |
+| KB-08 | Base e FAQ | T15 | Verified |
 | KB-09 | Base e FAQ | T16 | Implementing |
 | KB-10 | Base e FAQ | T16 | Implementing |
 | KB-11 | Base e FAQ | T16 | Implementing |

@@ -10,7 +10,7 @@ Casos citados, que são diferentes das perguntas E01 a E40 da avaliação:
 | E2 | "vcs tem loja em curitiba?" e "vcs tem loja física em curitiba?" | **Resolvido em parte** na T12: as duas frases são respondidas, mas "vcs tem loja em [cidade]?" passa da nota em só 6 de 24 cidades. Com "física", 21 de 24 | Nota mínima |
 | E3 | "nao achei esse email", falando de rastreio | Responde sobre a senha | Reescrita |
 | E4 | "ja joguei a caixa fora", sobre produto quebrado | Responde com a regra de troca | Reescrita |
-| E5 | Informa o número do pedido | Resolvido na T16 pela base. Antes, recusava. Só o número, sem outra palavra, ainda é recusado | O texto não existe na base |
+| E5 | Informa o número do pedido | **Resolvido em parte** na T16: as duas frases da E5 são respondidas, mas algumas formas ainda recebem recusa, como "segue o numero do pedido: 5531-02" e "é o 48213" | O texto não existe na base |
 | E6 | "como troco? recebi o numero errado, nao fui eu que errei" | Resolvido na T15 pela base. Antes, recusava | LLM, sem regra de erro da loja na base |
 | B1 | "só outro número em vez de devolver", em conversa longa | Corrigido na T9 pelo documento | Reescrita |
 | Jaqueta | "ganhei uma jaqueta faz 6 semanas, dá pra trocar o tamanho?" | **Responde "sim", e o prazo é de 30 dias** | LLM |

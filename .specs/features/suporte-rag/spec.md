@@ -57,6 +57,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 4. **KB-04** WHEN um documento é dividido THEN o sistema SHALL criar um trecho por seção `##`, com o título do documento e o da seção no texto do trecho.
 5. **KB-05** WHEN um documento é publicado na base THEN o arquivo SHALL conter o aviso de que o conteúdo é fictício.
 6. **KB-06** WHEN dois documentos citam o mesmo prazo ou valor THEN ambos SHALL usar o valor da tabela de fatos canônicos do design.
+7. **KB-07** WHEN o cliente escreve que o produto chegou quebrado ou pergunta por loja física em uma cidade THEN a base SHALL ter texto que a busca encontre acima da nota mínima.
 7. **FAQ-01** WHEN o cliente chama `GET /api/faq` THEN o sistema SHALL responder 200 com todas as perguntas da seção `## Perguntas frequentes` dos documentos, na ordem definida no design.
 8. **FAQ-02** WHILE o Ollama está fora do ar o sistema SHALL responder 200 em `GET /api/faq`.
 
@@ -145,6 +146,8 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 10. **UI-10** WHEN o cliente envia outra pergunta THEN o front SHALL mandar o histórico só com trocas concluídas.
 11. **UI-12** IF a resposta de erro não é problem+json, como o 502 sem corpo do proxy, THEN o front SHALL mostrar a mensagem genérica de indisponibilidade.
 12. **UI-11** WHEN o cliente usa só o teclado THEN o front SHALL permitir abrir a FAQ, conversar e parar, com o foco visível.
+13. **UI-13** WHEN chega `done` com `no_context` THEN o front SHALL mostrar, junto da recusa, o e-mail de atendimento como link e o prazo de resposta, iguais aos de `canais-horarios.md`.
+14. **UI-14** WHEN o chat abre THEN o front SHALL informar que o assistente não consulta pedidos.
 
 **Independent Test**: testes de componente com API falsa.
 
@@ -164,6 +167,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 4. **EVAL-04** WHEN o eval roda com a nota calibrada THEN o acerto no escopo SHALL ser de pelo menos 90%.
 5. **EVAL-05** WHEN o eval roda com a nota calibrada THEN a recusa fora do escopo e de injeção SHALL ser de 100%.
 6. **EVAL-06** IF uma meta não é atingida ou a API não está pronta THEN o script SHALL terminar com código de saída diferente de zero.
+7. **EVAL-07** WHEN uma pergunta traz um trecho obrigatório THEN o relatório SHALL dizer se a resposta o contém, sem mudar as metas de EVAL-04 e EVAL-05.
 
 **Independent Test**: rodar o script com a API e o Ollama no ar.
 
@@ -291,8 +295,12 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | OPS-05 | Automação | T2 | Implementing |
 | OPS-06 | Automação | T10 | Verified |
 | OPS-07 | Automação | T2 | Verified |
+| KB-07 | Base e FAQ | T12 | In Tasks |
+| UI-13 | Tela | T11 | In Tasks |
+| UI-14 | Tela | T11 | In Tasks |
+| EVAL-07 | Avaliação | T12 | In Tasks |
 
-**Coverage:** 72 total, 72 mapeados para tarefas, 0 sem tarefa.
+**Coverage:** 76 total, 76 mapeados para tarefas, 0 sem tarefa.
 
 ---
 

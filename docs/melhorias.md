@@ -1,6 +1,6 @@
 # Melhorias propostas
 
-Resultado da conversa entre um agente PM e um agente dev, depois do teste de uso com clientes simulados (2026-12-27). **É uma proposta: nada aqui foi aprovado nem implementado.**
+Resultado da conversa entre um agente PM e um agente dev, depois do teste de uso com clientes simulados (2026-12-27). **O dono aprovou a lista e a ordem em 2026-12-27.** As perguntas 1 a 6, no fim, continuam em aberto, e os itens que dependem delas esperam. O andamento está em `TAREFAS.md`.
 
 Casos citados, que são diferentes das perguntas E01 a E40 da avaliação:
 
@@ -18,7 +18,7 @@ Casos citados, que são diferentes das perguntas E01 a E40 da avaliação:
 
 ## Acordo final
 
-**Proposta conjunta de PM e dev. Nada está aprovado: a lista inteira espera o aval do dono.** As correções ainda não foram testadas. Tamanho: P (pequeno) ou M (médio).
+**Proposta conjunta de PM e dev, com a lista aprovada depois pelo dono.** As correções ainda não foram testadas. Tamanho: P (pequeno) ou M (médio).
 
 | Ordem | Item | Resultado para o cliente | Critério de aceite | Tam. | Espera do dono |
 | --- | --- | --- | --- | --- | --- |

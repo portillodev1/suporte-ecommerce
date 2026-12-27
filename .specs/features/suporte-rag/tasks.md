@@ -378,6 +378,46 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 **Tests**: e2e (clone limpo, manual)
 **Gate**: build
 
+### T11: Recusa com contato
+
+**What**: a recusa mostra o e-mail e o prazo; a abertura do chat diz que não consulta pedidos.
+**Where**: `frontend/src/app/support/`, `scripts/`
+**Depends on**: T7
+**Requirement**: UI-13, UI-14
+
+**Done when**:
+
+- [ ] O contato aparece em `no_context`, com `mailto:`, e não aparece em `answered` nem em erro
+- [ ] O leitor de tela anuncia o contato, e o link é alcançado pelo teclado
+- [ ] Um teste falha se o e-mail ou o prazo da tela divergir de `canais-horarios.md`
+- [ ] Não anuncia o chat humano, que não existe na página
+- [ ] A frase fixa de recusa e o prompt não mudam
+- [ ] Gate `full` passa
+
+**Tests**: unit
+**Gate**: full
+
+---
+
+### T12: Base com as palavras do cliente
+
+**What**: seções novas na base para E1 e E2, e trecho obrigatório da resposta no eval.
+**Where**: `knowledge-base/`, `eval/`, `scripts/eval.mjs`
+**Depends on**: T9
+**Requirement**: KB-07, EVAL-07
+
+**Done when**:
+
+- [ ] Perguntas novas entram no eval no primeiro commit, antes da correção
+- [ ] As 4 frases de E1 e E2 são respondidas certo em 3 de 3
+- [ ] 4 variações, escritas antes do ajuste e guardadas, sem recusa nem erro
+- [ ] E24 e E26 continuam recusadas; acerto de pelo menos 90%; nenhuma recusa indevida nova
+- [ ] Nota mínima, prompts e metas não mudam
+- [ ] Gate `full` passa
+
+**Tests**: unit e integration
+**Gate**: full
+
 ---
 
 ## Task Granularity Check
@@ -408,6 +448,8 @@ As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skil
 | T8 | T6 | Dependência em fase anterior | Confere |
 | T9 | T8 | T8 | Confere |
 | T10 | T7, T9, T2 | T9; T2 e T7 em fase anterior | Confere |
+| T11 | T7 | Melhorias, depois da fase 6 | Confere |
+| T12 | T9 | Melhorias, depois da fase 6 | Confere |
 
 ## Test Co-location Validation
 
@@ -423,3 +465,5 @@ As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skil
 | T8 | Script de avaliação | unit | unit (script de avaliação) | OK |
 | T9 | Lógica, endpoint | unit, integration | unit (reescrita) e integration (`/api/chat` com histórico) | OK |
 | T10 | Documentação | e2e | e2e (clone limpo, manual) | OK |
+| T11 | Front-end | unit | unit (componente e paridade com a base) | OK |
+| T12 | Base, script de avaliação | unit | unit (fatos da base e script) | OK |

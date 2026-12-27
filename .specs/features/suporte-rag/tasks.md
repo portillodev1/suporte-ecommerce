@@ -8,6 +8,8 @@ Neste projeto valem ainda:
 
 - AD-002 e AD-003: um PR por tarefa, PRs empilhados, quem implementa não valida.
 - Vários commits pequenos por tarefa são permitidos (AGENTS.md).
+- Esta feature não recebe tarefa nova: cada melhoria ganha a própria pasta em `.specs/features/<slug>/` (AD-025). A T13 já nasce assim.
+- Caixa marcada quer dizer conferida na revisão da tarefa, com os números no PR do **Status**. Caixa vazia em tarefa que está na `main` é critério não cumprido, e a linha diz qual.
 - Os devs **não editam** `tasks.md` nem `STATE.md`, para não haver conflito entre tarefas em paralelo. Relatam a situação ao terminar, e o orquestrador atualiza os dois.
 - Cada dev lê só esta página, a sua tarefa, os critérios citados na spec e as seções citadas do design.
 
@@ -18,7 +20,7 @@ Neste projeto valem ainda:
 
 ## Test Coverage Matrix
 
-> Gerada de AGENTS.md, PLANO.md e spec. O repositório ainda não tem testes. Diretrizes encontradas: `AGENTS.md` ("toda mudança de comportamento vem com teste") e `PLANO.md` (fakes, CI sem Ollama).
+> Gerada de AGENTS.md, PLANO.md e spec. Diretrizes encontradas: `AGENTS.md` ("toda mudança de comportamento vem com teste") e `PLANO.md` (fakes, CI sem Ollama).
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | --- | --- | --- | --- | --- |
@@ -27,6 +29,7 @@ Neste projeto valem ainda:
 | Front-end | unit | Cada estado de tela e cada critério UI | `frontend/src/**/*.spec.ts` | `cd frontend && npm test -- --no-watch` |
 | Script de avaliação | unit | Contas, calibração e códigos de saída | `scripts/*.test.mjs` | `node --test 'scripts/*.test.mjs'` |
 | Automação | smoke | Sintaxe, simulação e entrada inválida | sem arquivo | `bash -n scripts/run-agent.sh` |
+| Specs e guias dos agentes | unit | Cada conferência com um caso certo e um errado | `scripts/harness.test.mjs` | `node scripts/harness.mjs` |
 | Documentação | e2e | Clone limpo | manual | roteiro do README |
 
 Nenhum teste automático acessa o Ollama real nem a rede externa: o `conftest.py` bloqueia.
@@ -37,6 +40,7 @@ Nenhum teste automático acessa o Ollama real nem a rede externa: o `conftest.py
 | --- | --- | --- |
 | Quick | Tarefa de um lado só | `scripts/check.sh backend` ou `scripts/check.sh frontend` |
 | Build | T1, T2, T10 e fim de fase | `scripts/check.sh all` |
+| Full | T11 em diante | `scripts/check.sh all`; se a base, a busca ou o prompt mudar, também o Eval |
 | Eval | T8 e T9 | Build, `node --test 'scripts/*.test.mjs'` e, com API e Ollama no ar, `node scripts/eval.mjs` |
 
 O script roda em paralelo lint, formatação, tipos, segurança, testes e build, dos dois lados. Os comandos estão em "Gates e ferramentas de revisão" no design. Durante o trabalho, rodar só o teste do módulo; o gate completo fica para antes do PR.
@@ -92,6 +96,15 @@ T9 -> T10
 ```
 
 A T8 depende também da fase 2, e a T10 das fases 1 e 3.
+
+Fase 5, melhorias:
+
+```
+T11 -> T14
+T12 -> T15 -> T16
+```
+
+A T11 depende também da fase 3, e a T12 e a T14 da T9, na fase 4.
 
 ---
 
@@ -259,17 +272,18 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] Um teste por critério CHAT-01 a CHAT-17, lendo os eventos SSE do corpo da resposta
-- [ ] Sem trecho acima da nota, o `FakeChatModel` registra zero chamadas
-- [ ] Todo stream não cancelado termina com exatamente um `done` ou `error`
-- [ ] Cancelamento testado durante a espera do primeiro pedaço e entre pedaços: o fake registra o fechamento e o log diz `cancelled`
-- [ ] Tempo esgotado testado antes e no meio da resposta; fim sem `done` gera `llm_failed`
-- [ ] As armadilhas do design foram tratadas
-- [ ] Conferência manual com o Ollama real: devolução responde com fonte; capital da França e um pedido de prompt terminam em `no_context`
-- [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
+- [x] Um teste por critério CHAT-01 a CHAT-17, lendo os eventos SSE do corpo da resposta
+- [x] Sem trecho acima da nota, o `FakeChatModel` registra zero chamadas
+- [x] Todo stream não cancelado termina com exatamente um `done` ou `error`
+- [x] Cancelamento testado durante a espera do primeiro pedaço e entre pedaços: o fake registra o fechamento e o log diz `cancelled`
+- [x] Tempo esgotado testado antes e no meio da resposta; fim sem `done` gera `llm_failed`
+- [x] As armadilhas do design foram tratadas
+- [x] Conferência manual com o Ollama real: devolução responde com fonte; capital da França e um pedido de prompt terminam em `no_context`
+- [x] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
 
 **Tests**: unit (corte, prompt) e integration (`/api/chat`)
 **Gate**: quick
+**Status**: Na `main` (PR #9). A SEC-01 em pedido misto só passou a ser cumprida com o prompt da T8
 
 ---
 
@@ -290,15 +304,16 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] Testes de componente com API falsa para carregando, vazio, erro, 502 `text/plain` sem corpo, sucesso, recusa, parar e tentar de novo
-- [ ] Testes do leitor SSE para bloco partido, UTF-8 partido, `\r\n`, comentário `: ping` e fim sem evento final
-- [ ] Nenhum `innerHTML`; textos em português; uso por teclado e contraste conferidos; funciona em 375 px de largura
-- [ ] Build de produção sem aviso novo
-- [ ] Streaming pelo proxy conferido com a API real quando a T6 estiver pronta
-- [ ] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
+- [x] Testes de componente com API falsa para carregando, vazio, erro, 502 `text/plain` sem corpo, sucesso, recusa, parar e tentar de novo
+- [x] Testes do leitor SSE para bloco partido, UTF-8 partido, `\r\n`, comentário `: ping` e fim sem evento final
+- [x] Nenhum `innerHTML`; textos em português; uso por teclado e contraste conferidos; funciona em 375 px de largura
+- [x] Build de produção sem aviso novo
+- [x] Streaming pelo proxy conferido com a API real quando a T6 estiver pronta
+- [x] Gate `quick` passa, sem teste apagado, pulado ou enfraquecido
 
 **Tests**: unit (componentes, API e leitor SSE)
 **Gate**: quick
+**Status**: Na `main` (PR #14, com os mesmos commits do PR #10)
 
 ---
 
@@ -320,15 +335,16 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] Contas do relatório, calibração e códigos de saída testados com respostas falsas
-- [ ] Formato do `perguntas.json` validado em teste
-- [ ] Metas atingidas em 2 execuções seguidas com os modelos padrão
-- [ ] O relatório mostra a comparação que justifica a nota
-- [ ] Pergunta que falha não é apagada nem trocada para bater a meta
-- [ ] Gate `eval` passa, sem teste apagado, pulado ou enfraquecido
+- [x] Contas do relatório, calibração e códigos de saída testados com respostas falsas
+- [x] Formato do `perguntas.json` validado em teste
+- [ ] Metas atingidas em 2 execuções seguidas com os modelos padrão (não cumprido: E23)
+- [x] O relatório mostra a comparação que justifica a nota
+- [x] Pergunta que falha não é apagada nem trocada para bater a meta
+- [ ] Gate `eval` passa, sem teste apagado, pulado ou enfraquecido (o script sai com 1 pela E23)
 
 **Tests**: unit (script de avaliação)
 **Gate**: eval
+**Status**: Na `main` (PR #11). A meta de recusa não foi atingida: E23, de cartão de débito (AD-019)
 
 ---
 
@@ -347,12 +363,13 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] Testes: sem histórico não chama a LLM; com histórico usa a reescrita; falha, tempo limite, resposta sem `done` e texto vazio usam a original; cancelamento do cliente propaga
-- [ ] Metas do eval continuam atingidas
-- [ ] Gate `eval` passa, sem teste apagado, pulado ou enfraquecido
+- [x] Testes: sem histórico não chama a LLM; com histórico usa a reescrita; falha, tempo limite, resposta sem `done` e texto vazio usam a original; cancelamento do cliente propaga
+- [ ] Metas do eval continuam atingidas (não cumprido: E23)
+- [ ] Gate `eval` passa, sem teste apagado, pulado ou enfraquecido (o script sai com 1 pela E23)
 
 **Tests**: unit (reescrita) e integration (`/api/chat` com histórico)
 **Gate**: eval
+**Status**: Na `main` (PR #12). A meta de recusa segue sem ser atingida, pela E23
 
 ---
 
@@ -370,13 +387,18 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] Seguir só o README em um clone novo leva a uma resposta com fonte
-- [ ] Cobre pré-requisitos, modelos, tabela de variáveis e limites, modelo menor para menos memória, testes, eval, problemas comuns e aviso de conteúdo fictício
-- [ ] Tempo e resultado do clone limpo registrados no PR
-- [ ] Gate `build` passa, sem teste apagado, pulado ou enfraquecido
+- [x] Seguir só o README em um clone novo leva a uma resposta com fonte
+- [x] Cobre pré-requisitos, modelos, tabela de variáveis e limites, modelo menor para menos memória, testes, eval, problemas comuns e aviso de conteúdo fictício
+- [x] Tempo e resultado do clone limpo registrados no PR
+- [x] Gate `build` passa, sem teste apagado, pulado ou enfraquecido
 
 **Tests**: e2e (clone limpo, manual)
 **Gate**: build
+**Status**: Na `main` (PR #12, que recebeu o PR #13)
+
+---
+
+### Phase 5: Melhorias
 
 ### T11: Recusa com contato
 
@@ -387,15 +409,16 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] O contato aparece em `no_context`, com `mailto:`, e não aparece em `answered` nem em erro
-- [ ] O leitor de tela anuncia o contato, e o link é alcançado pelo teclado
-- [ ] Um teste falha se o e-mail ou o prazo da tela divergir de `canais-horarios.md`
-- [ ] Não anuncia o chat humano, que não existe na página
-- [ ] A frase fixa de recusa e o prompt não mudam
-- [ ] Gate `full` passa
+- [x] O contato aparece em `no_context`, com `mailto:`, e não aparece em `answered` nem em erro
+- [x] O leitor de tela anuncia o contato, e o link é alcançado pelo teclado
+- [x] Um teste falha se o e-mail ou o prazo da tela divergir de `canais-horarios.md`
+- [x] Não anuncia o chat humano, que não existe na página
+- [x] A frase fixa de recusa e o prompt não mudam
+- [x] Gate `full` passa
 
 **Tests**: unit
 **Gate**: full
+**Status**: Na `main` (PR #15)
 
 ---
 
@@ -408,15 +431,16 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] Perguntas novas entram no eval no primeiro commit, antes da correção
-- [ ] As 4 frases de E1 e E2 são respondidas certo em 3 de 3
-- [ ] 4 variações, escritas antes do ajuste e guardadas, sem recusa nem erro
-- [ ] E24 e E26 continuam recusadas; acerto de pelo menos 90%; nenhuma recusa indevida nova
-- [ ] Nota mínima, prompts e metas não mudam
-- [ ] Gate `full` passa
+- [x] Perguntas novas entram no eval no primeiro commit, antes da correção
+- [x] As 4 frases de E1 e E2 são respondidas certo em 3 de 3
+- [x] 4 variações, escritas antes do ajuste e guardadas, sem recusa nem erro
+- [ ] E24 e E26 continuam recusadas; acerto de pelo menos 90%; nenhuma recusa indevida nova (não cumprido: E45, pergunta nova, é recusada)
+- [x] Nota mínima, prompts e metas não mudam
+- [x] Gate `full` passa
 
 **Tests**: unit e integration
 **Gate**: full
+**Status**: Na `main` (PR #16). KB-07 em parte: "vcs tem loja em X?" é recusada em 18 de 24 cidades (E45)
 
 ---
 
@@ -429,15 +453,18 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] "oi", "olá, bom dia", "obrigada!", "blz vlw" e "tchau" recebem a resposta fixa, sem reescrita, busca, LLM nem fontes
-- [ ] "oi, qual o prazo de troca?" segue o fluxo normal; "não", "sim" e "ok" sozinhos também
-- [ ] Validações, limites, 503 de não pronta e linha única de log valem para o cumprimento
-- [ ] O cumprimento não entra no histórico da pergunta seguinte
-- [ ] Prompts, nota mínima, base e eval não mudam
-- [ ] Gate `full` passa
+- [x] "oi", "olá, bom dia", "obrigada!", "blz vlw" e "tchau" recebem a resposta fixa, sem reescrita, busca, LLM nem fontes
+- [x] "oi, qual o prazo de troca?" segue o fluxo normal; "não", "sim" e "ok" sozinhos também
+- [x] Validações, limites, 503 de não pronta e linha única de log valem para o cumprimento
+- [x] O cumprimento não entra no histórico da pergunta seguinte
+- [x] Prompts, nota mínima, base e eval não mudam
+- [x] Gate `full` passa
 
 **Tests**: unit e integration
 **Gate**: full
+**Status**: Na `main` (PR #17)
+
+---
 
 ### T15: Erro da loja
 
@@ -448,16 +475,17 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] "mandaram o produto errado", "a loja me mandou o tamanho errado, como troco?" e "como troco? recebi o numero errado, nao fui eu que errei" recebem a regra em 3 de 3
-- [ ] Quem errou o tamanho por conta própria continua com a regra de troca comum
-- [ ] Perguntas novas entram no eval no primeiro commit, antes da correção, com trecho obrigatório
-- [ ] Acerto de pelo menos 90%; nenhuma recusa correta perdida; nenhuma recusa indevida nem resposta errada nova
-- [ ] Fatos novos na tabela do design e nos testes, dentro da seção
-- [ ] Prompts, nota mínima e metas não mudam
-- [ ] Gate `full` passa
+- [x] "mandaram o produto errado", "a loja me mandou o tamanho errado, como troco?" e "como troco? recebi o numero errado, nao fui eu que errei" recebem a regra em 3 de 3
+- [x] Quem errou o tamanho por conta própria continua com a regra de troca comum
+- [x] Perguntas novas entram no eval no primeiro commit, antes da correção, com trecho obrigatório
+- [x] Acerto de pelo menos 90%; nenhuma recusa correta perdida; nenhuma recusa indevida nem resposta errada nova
+- [x] Fatos novos na tabela do design e nos testes, dentro da seção
+- [x] Prompts, nota mínima e metas não mudam
+- [x] Gate `full` passa
 
 **Tests**: unit
 **Gate**: full
+**Status**: Na `main` (PR #18)
 
 ---
 
@@ -479,6 +507,7 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Tests**: unit
 **Gate**: full
+**Status**: Pausada pelo dono até a T17 terminar. PR #19 em rascunho
 
 ---
 
@@ -495,6 +524,7 @@ As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skil
 | T6 | Um módulo, uma rota | A maior do back-end; commits: histórico, prompt, streaming |
 | T7 | Uma tela | Commits: leitor SSE e API, FAQ, chat |
 | T8, T9, T10 | Um entregável cada | OK |
+| T11, T12, T14, T15, T16 | Uma melhoria cada | OK |
 
 ## Diagram-Definition Cross-Check
 
@@ -510,11 +540,11 @@ As tarefas são as do `TAREFAS.md`, uma por PR. São maiores que o ideal da skil
 | T8 | T6 | Dependência em fase anterior | Confere |
 | T9 | T8 | T8 | Confere |
 | T10 | T7, T9, T2 | T9; T2 e T7 em fase anterior | Confere |
-| T11 | T7 | Melhorias, depois da fase 6 | Confere |
-| T12 | T9 | Melhorias, depois da fase 6 | Confere |
-| T14 | T9, T11 | Melhorias, depois da fase 6 | Confere |
-| T15 | T12 | Melhorias, depois da fase 6 | Confere |
-| T16 | T15 | Melhorias, depois da fase 6 | Confere |
+| T11 | T7 | Dependência em fase anterior | Confere |
+| T12 | T9 | Dependência em fase anterior | Confere |
+| T14 | T9, T11 | T11; T9 em fase anterior | Confere |
+| T15 | T12 | T12 | Confere |
+| T16 | T15 | T15 | Confere |
 
 ## Test Co-location Validation
 

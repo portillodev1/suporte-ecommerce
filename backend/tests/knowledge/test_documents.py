@@ -37,7 +37,10 @@ FACTS = {
         "O reembolso também vai para quem comprou",
     ],
     "troca": [
-        "trocar em até 30 dias corridos após o recebimento",
+        "trocar em até 30 dias corridos após o recebimento, o que dá cerca de 1 mês",
+        "O prazo é contado em dias, a partir da entrega do pedido",
+        "Se você pedir a troca depois de 30 dias corridos, ela está fora do prazo",
+        "Em calçados, o tamanho é o número: mudar a numeração do mesmo modelo é troca de tamanho",
         "A primeira troca é grátis",
         "o frete das trocas seguintes é por sua conta",
         "Quem ganhou o presente pode pedir a troca de tamanho ou cor. Basta ter o número do pedido",
@@ -117,7 +120,12 @@ FAQ_FACTS = {
         "O prazo conta da entrega do pedido, não do dia em que você ganhou o presente",
         "a troca com o número do pedido",
     ],
-    "troca-1": ["até 30 dias corridos após o recebimento", "sem sinais de uso", "embalagem"],
+    "troca-1": [
+        "até 30 dias corridos após o recebimento, cerca de 1 mês",
+        "Se você pedir depois disso, a troca está fora do prazo",
+        "sem sinais de uso",
+        "embalagem",
+    ],
     "troca-2": ["A primeira troca é grátis", "A partir da segunda, o frete é pago por você"],
     "troca-3": [
         "Sim. Peça o número do pedido",
@@ -126,6 +134,7 @@ FAQ_FACTS = {
     ],
     "troca-4": [
         "A troca é só de tamanho ou cor",
+        "Em calçados, o tamanho é o número: mudar a numeração do mesmo modelo é troca de tamanho",
         "devolução em até 7 dias corridos após o recebimento",
     ],
     "reembolso-1": [
@@ -205,7 +214,8 @@ AMOUNT = re.compile(
 )
 AMOUNTS = {
     "devolucao": {"7 dias corridos", "3 dias úteis", "30 dias corridos", "90 dias corridos"},
-    "troca": {"30 dias corridos", "7 dias corridos"},
+    # 1 mês é só a conversão aproximada dos 30 dias.
+    "troca": {"30 dias corridos", "7 dias corridos", "1 mês"},
     "reembolso": {"3 dias úteis", "2 dias úteis", "5 dias úteis", "2 faturas"},
     "frete-prazos": {"2 a 5 dias úteis", "4 a 8 dias úteis", "6 a 12 dias úteis", "R$ 199"},
     "rastreamento": {"1 dia útil", "48 horas"},

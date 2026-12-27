@@ -1,14 +1,10 @@
 {
   "mcpServers": {
     "mcp-tools-py": {
-      "command": "uvx",
+      "command": "sh",
       "args": [
-        "--python", "3.12",
-        "--exclude-newer", "2026-12-01",
-        "--with", "mcp<2",
-        "mcp-tools-py==0.1.10",
-        "--project-dir", "backend",
-        "--venv-path", "backend/.venv"
+        "-c",
+        "exec uvx --python 3.12 --exclude-newer 2026-12-01 --with 'mcp<2' mcp-tools-py==0.1.10 --project-dir backend --venv-path \"$PWD/backend/.venv\""
       ]
     },
     "mcp-server-analyzer": {

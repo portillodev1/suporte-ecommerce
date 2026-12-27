@@ -83,7 +83,7 @@ O back-end começa do zero. O front Angular pronto está no commit local `b51900
 5. **Sem tempo limite por padrão.** O cliente do Ollama usa `timeout=None`. Passar `httpx.Timeout(None, connect=5)` e controlar o total com `asyncio`.
 6. **Opções por chamada.** Passar `options=` substitui todas as opções, inclusive `num_ctx`; passar `num_predict=` na chamada quebra o cliente. Outra configuração pede outra instância: por isso existe `rewrite_model`. Manter o mesmo `num_ctx` nas duas, para não forçar recarga do modelo.
 7. **Rastreamento do LangSmith.** O `langchain-core` envia as conversas para fora se o terminal tiver `LANGSMITH_TRACING=true`. A aplicação define `LANGSMITH_TRACING` e `LANGSMITH_TRACING_V2` como `false`, além das versões `LANGCHAIN_`, antes de importar o LangChain. Um teste cobre isso.
-8. **Ambiente do terminal.** Sempre passar `base_url`: sem ele vale `OLLAMA_HOST`. Passar `trust_env=False` ao httpx para ignorar proxy. O prefixo `SUPPORT_` evita colisão com variáveis do próprio Ollama, como `OLLAMA_CONTEXT_LENGTH`.
+8. **Ambiente do terminal.** Sempre passar `base_url`: sem ele vale `OLLAMA_HOST`. Passar `trust_env=False` ao httpx para ignorar proxy, inclusive no `AsyncClient` do catálogo, que é criado à parte. O `httpx.MockTransport` não prova isso, porque não passa pelo proxy: quem prova é `tests/ai/test_proxy.py`, com proxy e Ollama falsos em servidores locais. O prefixo `SUPPORT_` evita colisão com variáveis do próprio Ollama, como `OLLAMA_CONTEXT_LENGTH`.
 9. **Erro antes do SSE.** Numa rota geradora, o status 200 já saiu quando o corpo começa. Validação, prontidão e busca ficam em uma dependência (`Depends`), que ainda pode responder 400 ou 503.
 10. **Middleware.** Não usar `BaseHTTPMiddleware`: ele interfere em streaming e no aviso de desconexão. Se precisar, ASGI puro.
 11. **Nome da variável no erro.** O erro do `pydantic-settings` cita o campo (`rag_min_score`), não a variável. Montar a mensagem com `SUPPORT_` mais o nome em maiúsculas, sem mostrar o valor recebido.
@@ -133,6 +133,7 @@ A T1 cria os módulos com funções vazias já ligadas no `app.py`: `load_knowle
 
 - `Settings(BaseSettings)` com campos planos; `load_settings()` converte erro em mensagem que cita as variáveis e encerra com código 1.
 - O valor padrão da pasta da base não é validado em `Settings`: se ela faltar, quem acusa é o leitor da T3 (regra 7). Um caminho informado na variável é validado.
+- `.env` que não está em UTF-8 encerra com código 1 e mensagem própria.
 - `.env` lido de `backend/.env` por caminho calculado a partir do arquivo, com qualquer diretório de trabalho.
 
 ### AppContext (T1)
@@ -587,7 +588,7 @@ Sem `mcp<2`, o primeiro cai ao iniciar. O segundo exige Python 3.13 ou mais e ro
 
 Resolvidos na T1:
 
-- As versões do design resolvem no `uv.lock`, e o teste de paridade confirma as armadilhas 1, 4, 5, 6, 7 e 8.
+- As versões do design resolvem no `uv.lock`, e os testes confirmam as armadilhas: paridade (1, 4, 5, 6 e o `base_url` da 8), `test_startup.py` (7) e `test_proxy.py` (proxy da 8).
 - O 413 nativo sai em texto puro quando há `Content-Length`. Trocado por middleware próprio.
 - `mypy --strict` passa sem exceção por módulo, com o plugin `pydantic.mypy`.
 - `ng test` e `ng build` rodam ao mesmo tempo sem conflito, com e sem cache `.angular`.

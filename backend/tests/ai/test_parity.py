@@ -157,11 +157,10 @@ async def test_request_sent_to_ollama(model: str, num_predict: int) -> None:
     assert [(m["role"], m["content"]) for m in sent["messages"]] == QUESTION
 
 
-async def test_terminal_environment_does_not_change_the_connection(
+async def test_connection_uses_settings_url_and_only_connect_timeout(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("OLLAMA_HOST", "http://192.0.2.1:1")
-    monkeypatch.setenv("ALL_PROXY", "http://192.0.2.1:2")
     simulated = SimulatedOllama(line("Olá"), DONE)
 
     await stream_events(simulated.providers().chat_model)

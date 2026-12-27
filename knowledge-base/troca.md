@@ -22,7 +22,13 @@ Fale com o atendimento pelo e-mail atendimento@lojaexemplo.example ou pelo chat 
 
 A primeira troca é grátis. Se você precisar trocar de novo, o frete das trocas seguintes é por sua conta.
 
-Essa regra vale para troca de tamanho ou cor. Quando o produto tem defeito, o frete é sempre por conta da loja.
+Essa regra vale para troca de tamanho ou cor. Quando o produto tem defeito ou a loja envia o item errado, o frete é sempre por conta da loja.
+
+## Recebi o item errado por engano da loja
+
+A loja enviou errado: chegou outro produto, outro número, outro tamanho ou outra cor, e não foi você que se enganou? Avise em até 30 dias corridos após o recebimento, pelo e-mail atendimento@lojaexemplo.example ou pelo chat com atendentes humanos, e informe o número do pedido.
+
+A loja paga o frete de ida e volta, e essa troca não gasta a sua primeira troca grátis. Você não precisa ter a embalagem. Se não houver o item certo, a loja devolve o dinheiro.
 
 ## Troca de presente
 

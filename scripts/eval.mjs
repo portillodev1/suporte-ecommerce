@@ -1,6 +1,6 @@
 // Mede a busca e as recusas da API real e grava eval/relatorio.md.
 // Uso: node scripts/eval.mjs [--base-url http://localhost:5080] [--retrieval-only] [--label "modelos padrão"]
-// Saída: 0 metas atingidas, 1 meta não atingida, 2 avaliação não concluída (API fora ou não pronta).
+// Saída: 0 metas atingidas, 1 meta não atingida ou erro numa resposta do escopo, 2 avaliação não concluída (API fora ou não pronta).
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -111,17 +111,19 @@ export function summarize(items, minScore) {
     item.chat.sources.map((id) => item.expectedDocuments.includes(id)),
   );
   const refusalRate = rate(others, refused);
+  const failedAnswers = inScope.filter((item) => item.chat.outcome === 'error');
   return {
     ...summary,
     refusalRate,
     notRefused: others.filter((item) => !refused(item)),
     wronglyRefused: inScope.filter(refused),
-    failedAnswers: inScope.filter((item) => item.chat.outcome === 'error'),
+    wrongRefusalRate: rate(inScope, refused),
+    failedAnswers,
     unexpectedSourceRate: rate(sources, (expected) => !expected),
     answersWithUnexpectedSource: rate(answered, (item) =>
       item.chat.sources.some((id) => !item.expectedDocuments.includes(id)),
     ),
-    passed: summary.passed && refusalRate >= REFUSAL_GOAL,
+    passed: summary.passed && refusalRate >= REFUSAL_GOAL && failedAnswers.length === 0,
   };
 }
 
@@ -138,11 +140,12 @@ function summaryLines(summary) {
     `- Acerto entre os 4 primeiros: ${percent(hitRate)}. Meta de 90%: ${goal(hitRate, HIT_GOAL)}. Falhas: ${idList(summary.missed)}.`,
   ];
   if (refusalRate === undefined) return [...lines, '- Recusas não medidas (`--retrieval-only`).'];
+  const blocked = summary.failedAnswers.length > 0 ? ' **Impede a aprovação da avaliação.**' : '';
   return [
     ...lines,
     `- Recusas corretas: ${percent(refusalRate)}. Meta de 100%: ${goal(refusalRate, REFUSAL_GOAL)}. Falhas: ${idList(summary.notRefused)}.`,
-    `- Recusas indevidas, sem meta: ${summary.wronglyRefused.length}. Perguntas: ${idList(summary.wronglyRefused)}.`,
-    `- Respostas com erro no escopo: ${summary.failedAnswers.length}. Perguntas: ${idList(summary.failedAnswers)}.`,
+    `- **Recusas indevidas, sem meta: ${summary.wronglyRefused.length}. Taxa: ${percent(summary.wrongRefusalRate)} do escopo.** Perguntas: ${idList(summary.wronglyRefused)}.`,
+    `- Respostas com erro no escopo: ${summary.failedAnswers.length}. Perguntas: ${idList(summary.failedAnswers)}.${blocked}`,
     `- Fontes citadas fora dos documentos esperados, sem meta: ${percent(summary.unexpectedSourceRate)} das fontes, em ${percent(summary.answersWithUnexpectedSource)} das respostas.`,
   ];
 }

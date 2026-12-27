@@ -269,6 +269,35 @@ test('meta não atingida sai com 1 e ainda grava o relatório (EVAL-06)', async 
   assert.match(report, /Respostas com erro no escopo: 1\. Perguntas: A\./);
 });
 
+test('erro numa pergunta do escopo sai com 1, mesmo com as metas atingidas', async (t) => {
+  const failed = sse(['error', { code: 'llm_failed', message: 'x' }]);
+  const refusal = sse(['done', { outcome: 'no_context', sources: [] }]);
+  const { baseUrl } = await withApi(t, {
+    '/api/chat': ({ message }) => [200, message === 'troca?' ? failed : refusal],
+  });
+
+  const { code, report } = await runMain(t, baseUrl);
+
+  assert.equal(code, 1);
+  assert.match(report, /Meta de 90%: atingida/);
+  assert.match(report, /Meta de 100%: atingida/);
+  assert.match(report, /erro no escopo: 1\. Perguntas: A\. \*\*Impede a aprovação da avaliação/);
+});
+
+test('LLM que recusa tudo aparece em destaque, sem virar meta', async (t) => {
+  const refusal = sse(['done', { outcome: 'no_context', sources: [] }]);
+  const { baseUrl } = await withApi(t, { '/api/chat': () => [200, refusal] });
+
+  const { code, report } = await runMain(t, baseUrl);
+
+  assert.equal(code, 0);
+  assert.match(
+    report,
+    /\*\*Recusas indevidas, sem meta: 1\. Taxa: 100,0% do escopo\.\*\* Perguntas: A\./,
+  );
+  assert.doesNotMatch(report, /Impede a aprovação/);
+});
+
 test('--retrieval-only não chama o chat, e só o acerto decide a saída', async (t) => {
   const { baseUrl, calls } = await withApi(t);
 

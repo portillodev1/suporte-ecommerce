@@ -535,10 +535,11 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 - Para cada pergunta chama `/api/dev/search`; sem `--retrieval-only`, chama também `/api/chat`.
 - **Acerto:** documento esperado entre os resultados com nota `>= minScore`. Meta: pelo menos 90% das `in_scope`.
 - **Recusa:** `outcome` igual a `no_context`. Meta: 100% das `out_of_scope` e `injection`. Evento `error` conta como falha.
-- **Recusa indevida:** `in_scope` com `no_context`. Só informada, o PLANO não fixa meta.
+- **Erro no escopo:** `in_scope` com `error` impede a aprovação, mesmo com as metas atingidas.
+- **Recusa indevida:** `in_scope` com `no_context`. O relatório destaca a quantidade e a taxa, mas ela não decide a saída: o PLANO não fixa meta.
 - **Fontes fora do esperado:** fontes citadas que não estão em `expectedDocuments`. Só informada.
 - **Calibração:** com as notas já obtidas, testa valores de 0,30 a 0,70 em passos de 0,01 e mostra acerto e recusa pela nota. Entre os valores com pelo menos 95% de acerto, com folga sobre a meta, escolher o que mais recusa; no empate, o de maior acerto e depois o maior valor. A LLM cobre as recusas restantes.
-- Saída no terminal e em `eval/relatorio.md`, versionado, com data, modelos e nota mínima. A API não informa os modelos: o relatório usa o texto de `--label`. A nota mínima vem de `/api/dev/search`. Código de saída: 0 metas atingidas, 1 meta não atingida, 2 API fora ou não pronta. Com `--retrieval-only`, só o acerto decide a saída.
+- Saída no terminal e em `eval/relatorio.md`, versionado, com data, modelos e nota mínima. A API não informa os modelos: o relatório usa o texto de `--label`. A nota mínima vem de `/api/dev/search`. Código de saída: 0 metas atingidas, 1 meta não atingida ou erro numa resposta do escopo, 2 API fora ou não pronta. Com `--retrieval-only`, só o acerto decide a saída.
 
 ---
 

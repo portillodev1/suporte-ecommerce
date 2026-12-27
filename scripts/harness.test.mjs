@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, beforeEach, test } from 'node:test';
@@ -8,7 +8,11 @@ import { spawnSync } from 'node:child_process';
 import { checkHarness } from './harness.mjs';
 import { branchName, parseArrows, parseTasks, requirementIds } from './specs.mjs';
 
+// Rodando dentro de um hook, estas variáveis apontariam para o repositório real.
+for (const name of Object.keys(process.env)) if (name.startsWith('GIT_')) delete process.env[name];
+
 const root = mkdtempSync(join(tmpdir(), 'harness-'));
+assert.equal(spawnSync('git', ['init', '-q'], { cwd: root }).status, 0);
 after(() => rmSync(root, { recursive: true, force: true }));
 
 const decision = (id, extra = '') => `### ${id}
@@ -29,6 +33,7 @@ const INDEX = 'docs/adr/README.md';
 const VALID = {
   'AGENTS.md':
     '# Regras\n\nAbra `docs/guia.md`, `scripts/<nome>` e [o guia](docs/guia.md#título-é-este-1).\n',
+  'rules/a.md': 'Abra `docs/guia.md`.\n',
   'docs/guia.md':
     '# Guia\n\n## Título é este\n\n## Título, é este!\n\n```\n[exemplo](nada.md)\n```\n[fora](https://example.com)\n',
   [STATE]: `# STATE
@@ -136,7 +141,9 @@ function write(path, text) {
 }
 
 beforeEach(() => {
-  rmSync(root, { recursive: true, force: true });
+  for (const name of readdirSync(root).filter((item) => item !== '.git')) {
+    rmSync(join(root, name), { recursive: true, force: true });
+  }
   for (const [path, text] of Object.entries(VALID)) write(path, text);
 });
 
@@ -149,6 +156,13 @@ const BROKEN = [
   ['ligação para arquivo ausente', 'AGENTS.md', '(docs/guia.md', '(docs/outro.md', /não existe/],
   ['ligação para título ausente', 'AGENTS.md', '-é-este-1', '-é-este-2', /título que não existe/],
   ['caminho ausente em um guia', 'AGENTS.md', '`docs/guia.md`', '`docs/x.md`', /`docs\/x\.md` não/],
+  [
+    'caminho ausente em uma regra',
+    'rules/a.md',
+    '`docs/guia.md`',
+    '`docs/x.md`',
+    /rules\/a\.md: o/,
+  ],
   ['decisão fora da sequência', STATE, '### AD-002', '### AD-003', /esperava AD-002/],
   ['decisão sem trade-off', STATE, '- **Trade-off**: não registrado\n', '', /"Trade-off"/],
   ['data que não existe', STATE, '2026-12-27', '2026-13-27', /data inválida/],
@@ -189,6 +203,7 @@ const BROKEN = [
     ': CHAT-03, CHAT-07',
     /CHAT-07, que não/,
   ],
+  ['tarefa sem nenhum critério', TASKS, ': CHAT-03', ': AD-020', /T3 não cita nenhum critério/],
   ['tarefa que não cita o critério', TASKS, ': CHAT-03', ': CHAT-02', /CHAT-03 aponta para a T3/],
   [
     'critério sem linha na tabela',
@@ -214,6 +229,84 @@ for (const [name, path, from, to, expected] of BROKEN) {
     assert.match(checkHarness(root).join('\n'), expected);
   });
 }
+
+/** [o que não é erro, arquivo, trecho, troca] */
+const ACCEPTED = [
+  [
+    'Handoff com 15 linhas',
+    STATE,
+    '- **Branch**: main\n',
+    `- **Branch**: main\n${'- a\n'.repeat(10)}`,
+  ],
+  ['decisão e norma citadas junto do critério', TASKS, ': CHAT-03', ': CHAT-03 (AD-020), em UTF-8'],
+  [
+    'linha de tabela alinhada',
+    SPEC,
+    '| CHAT-03 | Chat | T3 | In Tasks |',
+    '| CHAT-03   | Chat  | T3     | In Tasks  |',
+  ],
+  ['gate de tabela alinhada', TASKS, '| Quick | x |', '| Quick      | x    |'],
+  ['barra dentro de uma célula', SPEC, '| CHAT-03 | Chat |', '| CHAT-03 | Chat \\| voz |'],
+  [
+    'exemplo de ligação entre crases',
+    'docs/guia.md',
+    '# Guia',
+    '# Guia\n\nEscreva `[texto](arquivo.md)`.',
+  ],
+  ['dependência que só está no TAREFAS.md', TASKS, 'on**: T2', 'on**: T2, T9'],
+];
+for (const [name, path, from, to] of ACCEPTED) {
+  test(`aceita ${name}`, () => {
+    assert.ok(VALID[path].includes(from), 'o caso não altera nada');
+    write(path, VALID[path].replace(from, to));
+
+    assert.deepEqual(checkHarness(root), []);
+  });
+}
+
+const otherFeature = (dependency) =>
+  VALID[TASKS].replace(/### Phase 1[\s\S]*/, '').replace('T2 -> T3', '').concat(`### Phase 1: Um
+
+### T9: Ideia
+
+**Depends on**: ${dependency}
+**Tests**: unit
+**Gate**: quick
+`);
+
+test('aceita dependência de outra feature, com ou sem seta, e recusa a que não existe', () => {
+  const path = '.specs/features/outra/tasks.md';
+  write(path, otherFeature('T3'));
+  assert.deepEqual(checkHarness(root), []);
+
+  write(path, otherFeature('T3').replace('```\n\n```', '```\nT3 -> T9\n```'));
+  assert.deepEqual(checkHarness(root), []);
+
+  write(path, otherFeature('T77'));
+  assert.match(checkHarness(root).join('\n'), /a T9 depende da T77, que não existe/);
+});
+
+test('a mensagem da caixa diz como o Status precisa começar', () => {
+  write(TASKS, VALID[TASKS].replace('Na `main` (PR #1)', 'Na main (PR #1)'));
+  const errors = checkHarness(root).join('\n');
+  assert.match(errors, /caixa da T1 está marcada/);
+  assert.match(errors, /é "Na main \(PR #1\)"/);
+  assert.match(errors, /começando com "Na `main`", com as crases/);
+});
+
+test('confere o .md novo, e não o que o Git ignora nem o que foi apagado', () => {
+  write('.gitignore', 'notas/\n');
+  write('notas/local.md', 'a\n'.repeat(150));
+  assert.deepEqual(checkHarness(root), []);
+
+  write('docs/novo.md', 'a\n'.repeat(150));
+  assert.match(checkHarness(root).join('\n'), /^docs\/novo\.md: 150 linhas/);
+
+  assert.equal(spawnSync('git', ['add', 'docs/novo.md'], { cwd: root }).status, 0);
+  rmSync(join(root, 'docs/novo.md'));
+  assert.deepEqual(checkHarness(root), []);
+  spawnSync('git', ['rm', '-q', '--cached', 'docs/novo.md'], { cwd: root });
+});
 
 test('acusa documento com mais de 100 linhas, menos os que são anteriores ao limite', () => {
   write('docs/guia.md', VALID['docs/guia.md'] + 'a\n'.repeat(90));
@@ -241,9 +334,11 @@ test('acusa o mesmo número de tarefa em duas features', () => {
   assert.match(checkHarness(root).join('\n'), /T1 já existe em/);
 });
 
-test('o comando sai com 0 sem erro e com 1 com erro', () => {
-  const run = () =>
-    spawnSync(process.execPath, [resolve(import.meta.dirname, 'harness.mjs'), root], {
+test('o comando sai com 0 sem erro e com 1 com erro, também por ligação simbólica', () => {
+  const link = join(root, 'atalho');
+  symlinkSync(import.meta.dirname, link);
+  const run = (folder = import.meta.dirname) =>
+    spawnSync(process.execPath, [resolve(folder, 'harness.mjs'), root], {
       encoding: 'utf8',
     });
   assert.equal(run().status, 0);
@@ -253,6 +348,7 @@ test('o comando sai com 0 sem erro e com 1 com erro', () => {
   assert.equal(failed.status, 1);
   assert.match(failed.stderr, /nada\.md/);
   assert.match(failed.stdout, /1 erro/);
+  assert.equal(run(link).status, 1);
 });
 
 test('lê tarefas, setas em cadeia, faixas de critérios e o nome da branch', () => {

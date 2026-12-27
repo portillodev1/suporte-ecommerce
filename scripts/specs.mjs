@@ -1,10 +1,14 @@
 // Leitura de tasks.md e spec.md. Usado por harness.mjs e run-agent.sh.
 // Uso: node scripts/specs.mjs <id>   mostra a branch e a pasta da feature da tarefa.
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const FEATURES = '.specs/features';
+
+/** O arquivo foi chamado pelo terminal? Vale também por uma ligação simbólica. */
+export const isMain = (url) =>
+  Boolean(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(url);
 
 /** Troca as linhas de blocos de código por vazias, para a numeração não mudar. */
 export function withoutFences(text) {
@@ -75,6 +79,20 @@ export function branchName({ id, title }) {
   return `agent/${id.toLowerCase()}-${slug}`;
 }
 
+/** Células de cada linha de tabela, sem os espaços de alinhamento. */
+export function tableRows(text) {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('|'))
+    .map((line) =>
+      line
+        .split('|')
+        .slice(1, -1)
+        .map((cell) => cell.trim()),
+    );
+}
+
 const pad = (number) => String(number).padStart(2, '0');
 
 function readOptional(path) {
@@ -86,7 +104,7 @@ function readOptional(path) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const id = process.argv[2];
   for (const { path, tasks } of readFeatures(resolve(import.meta.dirname, '..'))) {
     const task = parseTasks(tasks ?? '').find((item) => item.id === id);

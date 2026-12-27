@@ -1,28 +1,22 @@
 // Confere o que os agentes leem: ligações, tamanho, decisões, ADRs e rastreabilidade das specs.
 // Uso: node scripts/harness.mjs [raiz]. Sai com 1 se achar erro; cada linha diz como corrigir.
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import {
+  isMain,
   parseArrows,
   parseTasks,
   readFeatures,
   requirementIds,
+  tableRows,
   taskIds,
   withoutFences,
 } from './specs.mjs';
 
 const MAX_LINES = 100;
 const MAX_HANDOFF_LINES = 15;
-const IGNORED_FOLDERS = new Set([
-  'node_modules',
-  '.git',
-  '.venv',
-  '.worktrees',
-  'dist',
-  '.angular',
-]);
 /** Documentos anteriores ao limite, ou escritos por ferramenta. Um documento novo não entra aqui. */
 const LONG_DOCUMENTS = [
   /^README\.md$/,
@@ -51,16 +45,13 @@ export function checkHarness(root) {
   ];
 }
 
+/** Os `.md` do Git e os novos que ele não ignora. Nota local e pasta de ferramenta ficam fora. */
 function readDocuments(root) {
-  const paths = [];
-  const visit = (folder) => {
-    for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
-      const path = join(folder, entry.name);
-      if (entry.isDirectory() && !IGNORED_FOLDERS.has(entry.name)) visit(path);
-      else if (entry.isFile() && entry.name.endsWith('.md')) paths.push(path);
-    }
-  };
-  visit('');
+  const options = ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', '*.md'];
+  const paths = execFileSync('git', options, { cwd: root, encoding: 'utf8' })
+    .split('\0')
+    // Um arquivo apagado e ainda não commitado continua na lista do Git.
+    .filter((path) => path && existsSync(join(root, path)));
   return new Map(paths.sort().map((path) => [path, readFileSync(join(root, path), 'utf8')]));
 }
 
@@ -76,7 +67,9 @@ function checkLinks(root, documents) {
   const errors = [];
   for (const [path, text] of documents) {
     const prose = withoutFences(text);
-    for (const [, target] of prose.matchAll(/\]\(([^)\s]+)\)/g)) {
+    // Ligação entre crases é exemplo.
+    const links = prose.replace(/`[^`\n]+`/g, '');
+    for (const [, target] of links.matchAll(/\]\(([^)\s]+)\)/g)) {
       if (/^[a-z]+:/i.test(target)) continue;
       const [file, anchor] = decodeURIComponent(target).split('#');
       const linked = file ? normalize(join(dirname(path), file)) : path;
@@ -201,30 +194,39 @@ function checkSpecs(root, documents) {
     [...list.matchAll(/^- \[([ x])\] \*\*(T\d+) /gm)].map(([, mark, id]) => [id, mark === 'x']),
   );
   const owners = new Map();
+  const features = readFeatures(root).map((feature) => ({
+    ...feature,
+    list: parseTasks(feature.tasks ?? ''),
+  }));
+  const known = new Set([
+    ...boxes.keys(),
+    ...features.flatMap(({ list }) => list.map((t) => t.id)),
+  ]);
 
-  for (const { path, spec, tasks: tasksText } of readFeatures(root)) {
-    const tasks = parseTasks(tasksText ?? '');
+  for (const { path, spec, tasks: tasksText, list: tasks } of features) {
     for (const { id, Status = '' } of tasks) {
       if (owners.has(id)) errors.push(`${path}/tasks.md: ${id} já existe em ${owners.get(id)}.`);
       owners.set(id, path);
       if (!boxes.has(id)) errors.push(`TAREFAS.md: falta a ${id}, de ${path}/tasks.md.`);
       else if (boxes.get(id) !== Status.startsWith('Na `main`')) {
         errors.push(
-          `TAREFAS.md: a caixa da ${id} não combina com o Status dela em ${path}/tasks.md.`,
+          `TAREFAS.md: a caixa da ${id} está ${boxes.get(id) ? 'marcada' : 'vazia'}, e o Status em ` +
+            `${path}/tasks.md é "${Status || 'vazio'}". Tarefa entregue tem a caixa marcada e o ` +
+            'Status começando com "Na `main`", com as crases: "**Status**: Na `main` (PR #12)".',
         );
       }
     }
-    if (tasksText) errors.push(...checkTasks(`${path}/tasks.md`, tasksText, tasks));
+    if (tasksText) errors.push(...checkTasks(`${path}/tasks.md`, tasksText, tasks, known));
     if (spec) errors.push(...checkTraceability(path, spec, tasksText && tasks));
   }
   return errors;
 }
 
-function checkTasks(path, text, tasks) {
+function checkTasks(path, text, tasks, known) {
   const errors = [];
   const byId = new Map(tasks.map((task) => [task.id, task]));
   const gateTable = text.split(/^## Gate Check Commands$/m)[1]?.split(/^## /m)[0] ?? '';
-  const gates = [...gateTable.matchAll(/^\| (\w+) \|/gm)].map(([, name]) => name.toLowerCase());
+  const gates = tableRows(gateTable).map(([name]) => name.toLowerCase());
   const arrows = new Set(parseArrows(text));
   const expected = new Set();
 
@@ -239,8 +241,14 @@ function checkTasks(path, text, tasks) {
     }
     for (const dependency of taskIds(task['Depends on'])) {
       const other = byId.get(dependency);
-      if (!other) errors.push(`${path}: a ${task.id} depende da ${dependency}, que não existe.`);
-      else if (Number(other.phase) > Number(task.phase)) {
+      if (!other && known.has(dependency)) {
+        // De outra feature: fase não se compara, e a seta é opcional.
+        expected.add(`${dependency} -> ${task.id}`);
+      } else if (!other) {
+        errors.push(
+          `${path}: a ${task.id} depende da ${dependency}, que não existe em nenhum tasks.md nem no TAREFAS.md.`,
+        );
+      } else if (Number(other.phase) > Number(task.phase)) {
         errors.push(`${path}: a ${task.id} depende da ${dependency}, de uma fase posterior.`);
       } else if (other.phase === task.phase) {
         expected.add(`${dependency} -> ${task.id}`);
@@ -261,15 +269,20 @@ function checkTraceability(path, spec, tasks) {
   const where = `${path}/spec.md`;
   const criteria = [...spec.matchAll(/^\d+\. \*\*([A-Z]+-\d+)\*\*/gm)].map(([, id]) => id);
   const table = spec.split(/^## Requirement Traceability$/m)[1]?.split(/^## /m)[0] ?? '';
-  const rows = [...table.matchAll(/^\| ([A-Z]+-\d+) \| .*? \| (.*?) \| (.*?) \|$/gm)];
+  const rows = tableRows(table)
+    .filter(([id]) => /^[A-Z]+-\d+$/.test(id))
+    // Contadas do fim: uma célula do meio pode ter uma barra.
+    .map((cells) => ({ id: cells[0], owners: cells.at(-2), status: cells.at(-1) }));
+  // Só estes prefixos são de critério: AD-020 e UTF-8 também têm essa forma.
+  const prefixes = new Set(criteria.map((id) => id.split('-')[0]));
 
   for (const id of new Set(criteria)) {
     if (criteria.filter((item) => item === id).length > 1) errors.push(`${where}: ${id} repetido.`);
-    if (rows.filter((row) => row[1] === id).length !== 1) {
+    if (rows.filter((row) => row.id === id).length !== 1) {
       errors.push(`${where}: ${id} precisa de uma linha na tabela de rastreabilidade.`);
     }
   }
-  for (const [, id, owners, status] of rows) {
+  for (const { id, owners, status } of rows) {
     if (!criteria.includes(id)) errors.push(`${where}: ${id} está na tabela, mas não é critério.`);
     if (!REQUIREMENT_STATUS.test(status)) errors.push(`${where}: status "${status}" em ${id}.`);
     if (!tasks) continue;
@@ -282,8 +295,12 @@ function checkTraceability(path, spec, tasks) {
     }
   }
   for (const { id, Requirement } of tasks || []) {
-    for (const cited of requirementIds(Requirement).filter((item) => !criteria.includes(item))) {
-      errors.push(`${path}/tasks.md: a ${id} cita ${cited}, que não está na spec.`);
+    const cited = requirementIds(Requirement).filter((item) => prefixes.has(item.split('-')[0]));
+    if (cited.length === 0) {
+      errors.push(`${path}/tasks.md: a ${id} não cita nenhum critério da spec em "Requirement".`);
+    }
+    for (const missing of cited.filter((item) => !criteria.includes(item))) {
+      errors.push(`${path}/tasks.md: a ${id} cita ${missing}, que não está na spec.`);
     }
   }
   const total = spec.match(/^\*\*Coverage:\*\* (\d+) total/m)?.[1];
@@ -304,7 +321,7 @@ function parseFields(text) {
 
 const isDate = (text) => /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text));
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const errors = checkHarness(resolve(process.argv[2] ?? join(import.meta.dirname, '..')));
   for (const error of errors) console.error(error);
   console.log(errors.length ? `${errors.length} erro(s) no harness.` : 'Harness sem erros.');

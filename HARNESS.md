@@ -87,4 +87,5 @@ Todos de 2026-12-27, da execução das tarefas T1 a T17.
 | E-mail da tela podia divergir da base | `scripts/contact.test.mjs` |
 | Setas do diagrama não batiam com `Depends on` em 5 pontos | Conferência no `harness.mjs` |
 | A lista fixa de tarefas do `run-agent.sh` parou na T10 | O script lê os `tasks.md`, com teste |
+| O `harness.mjs` recusava trabalho certo: dependência de outra feature, sigla no `Requirement`, tabela alinhada, nota fora do Git | Casos aceitos em `scripts/harness.test.mjs`, ao lado dos recusados |
 | 3 tentativas de texto se esgotaram na T8, na T12 e na T16 | Limites conhecidos guardam o que já foi tentado |

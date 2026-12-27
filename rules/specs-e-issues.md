@@ -18,9 +18,10 @@ Para quem planeja uma mudança ou registra um problema. O formato vem da skill `
 
 - **Melhoria nova ganha feature própria** em `.specs/features/<slug>/`. A `suporte-rag` está fechada para tarefas novas (AD-025).
 - O tamanho define os arquivos: correção de até 3 arquivos dispensa design e tasks. Não crie arquivo vazio.
-- Números não se repetem: o ID da tarefa (`T18`) é único no projeto, e o da decisão (`AD-026`) é o próximo livre.
+- Números não se repetem: o ID da tarefa (`T18`) é único no projeto, e o da decisão (`AD-027`) é o próximo livre.
 - Cada critério tem uma linha na tabela de rastreabilidade, com a tarefa. A tarefa cita o critério de volta.
-- Cada tarefa tem `Depends on`, `Requirement`, `Done when`, `Tests` e `Gate`. Dependência na mesma fase aparece como seta no diagrama.
+- Cada tarefa tem `Depends on`, `Requirement`, `Done when`, `Tests` e `Gate`. Dependência na mesma fase aparece como seta no diagrama; a de outra feature só precisa existir.
+- Tarefa entregue: caixa marcada no `TAREFAS.md` e, no `tasks.md`, ``**Status**: Na `main` (PR #12)``, com as crases.
 - O que falhou é `Not Met (motivo)`; o que ninguém provou é `Not Proven (motivo)`. Não marque como `Verified` sem prova.
 - Documento novo tem até 100 linhas. Passou disso, divida e ligue.
 - Com devs em paralelo, `tasks.md`, `TAREFAS.md` e `STATE.md` só são editados por quem coordena. O dev relata a situação ao terminar.

@@ -159,6 +159,10 @@ describe('SupportApi', () => {
     ],
     ['an error in plain JSON', () => Response.json({ detail: 'Not Found' }, { status: 404 })],
     [
+      'a JSON error with detail and code that is not problem+json',
+      () => Response.json({ detail: 'Texto interno', code: 'not_ready' }, { status: 503 }),
+    ],
+    [
       'an unreadable problem+json',
       () =>
         new Response('{', {

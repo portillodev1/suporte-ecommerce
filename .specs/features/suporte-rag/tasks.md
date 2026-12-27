@@ -114,20 +114,21 @@ A T8 depende também da fase 2, e a T10 das fases 1 e 3.
 
 **Done when**:
 
-- [ ] `uv run --directory backend python -m support_api` sobe na porta 5080, com `.env` ausente ou copiado do exemplo
-- [ ] `/health/live` 200 e `/health/ready` 503 com `reason` `starting`, no JSON do design
-- [ ] Variável vazia usa o padrão; valor inválido ou fora do limite encerra com código 1 e cita a variável, sem mostrar o valor
-- [ ] `.env.example` tem todos os nomes e nenhum valor, provado em teste
-- [ ] JSON inválido, `Content-Type` errado e mensagem vazia ou longa saem 400, e corpo grande sai 413, em problem+json com `code`, provados em rota que existe só no teste
-- [ ] Teste de paridade passa: fake e `ChatOllama` real, com transporte simulado, dão a mesma sequência para fim normal, erro no meio, fim sem `done`, Ollama fora e modelo ausente
-- [ ] O cancelamento fecha a conexão com um servidor local, provado com Uvicorn real
-- [ ] Rastreamento do LangSmith desligado mesmo com a variável ligada no terminal, provado em teste
-- [ ] Um teste que tenta acessar a porta 11434 ou a rede externa falha
-- [ ] Os itens de "Pontos não confirmados" que citam a T1 foram resolvidos e o design atualizado
-- [ ] Gate `build` passa, sem teste apagado, pulado ou enfraquecido
+- [x] `uv run --directory backend python -m support_api` sobe na porta 5080, com `.env` ausente ou copiado do exemplo
+- [x] `/health/live` 200 e `/health/ready` 503 com `reason` `starting`, no JSON do design
+- [x] Variável vazia usa o padrão; valor inválido ou fora do limite encerra com código 1 e cita a variável, sem mostrar o valor
+- [x] `.env.example` tem todos os nomes e nenhum valor, provado em teste
+- [x] JSON inválido, `Content-Type` errado e mensagem vazia ou longa saem 400, e corpo grande sai 413, em problem+json com `code`, provados em rota que existe só no teste
+- [x] Teste de paridade passa: fake e `ChatOllama` real, com transporte simulado, dão a mesma sequência para fim normal, erro no meio, fim sem `done`, Ollama fora e modelo ausente
+- [x] O cancelamento fecha a conexão com um servidor local, provado com Uvicorn real
+- [x] Rastreamento do LangSmith desligado mesmo com a variável ligada no terminal, provado em teste
+- [x] Um teste que tenta acessar a porta 11434 ou a rede externa falha
+- [x] Os itens de "Pontos não confirmados" que citam a T1 foram resolvidos e o design atualizado
+- [x] Gate `build` passa, sem teste apagado, pulado ou enfraquecido
 
 **Tests**: integration (saúde, configuração, erros HTTP, paridade, cancelamento) e unit (um teste de componente no front)
 **Gate**: build
+**Status**: Implementada; aguarda QA e dev sênior
 
 ---
 

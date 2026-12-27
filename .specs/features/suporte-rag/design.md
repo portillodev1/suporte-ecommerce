@@ -48,7 +48,7 @@ O back-end começa do zero. O front Angular pronto está no commit local `b51900
 | Pacote | Versão | Observação |
 | --- | --- | --- |
 | Python | 3.12 | `.python-version` e `requires-python = ">=3.12"`. O `numpy` atual exige 3.12 ou mais |
-| `fastapi` | 0.165.0 | SSE nativo em `fastapi.sse` e `max_body_size` nativo |
+| `fastapi` | 0.165.0 | SSE nativo em `fastapi.sse`. O `max_body_size` nativo não serve (ver APIs) |
 | `uvicorn` | 0.55.0 | |
 | `pydantic`, `pydantic-settings` | 2.14.4, 2.16.3 | |
 | `langchain-core` | 1.8.5 | |
@@ -58,10 +58,12 @@ O back-end começa do zero. O front Angular pronto está no commit local `b51900
 | `ruff`, `mypy`, `bandit`, `pip-audit` | 0.17.6, 2.4.1, 1.9.4, 2.10.1 | Gates |
 | `pytest`, `pytest-asyncio`, `pytest-cov` | 9.2.0, 1.5.0, 7.1.0 | |
 | `pylint`, `pytest-json-report`, `pytest-xdist` | 4.1.5, 1.5.0, 3.8.0 | Só porque o MCP `mcp-tools-py` precisa deles no venv. O gate de lint é o `ruff` |
-| `httpx2` | a que o `uv` resolver | Grupo dev. O `TestClient` do Starlette 1.10 avisa que `httpx` está obsoleto nele |
+| `httpx` | 0.29.0 | Já vem com o `ollama`; declarado porque `providers.py` e os testes o usam direto |
+| `orjson` | excluído | Falhas de memória sem correção na 3.13.0 (PYSEC-2026-4403 a 4406). Só o `langsmith` o pede e usa o `json` padrão sem ele. Excluído por `override-dependencies` até sair versão corrigida |
+| `httpx2` | 2.17.0 | Grupo dev. O `TestClient` do Starlette 1.10 avisa que `httpx` está obsoleto nele |
 | Angular CLI, core | 22.3.2, 22.3.4 | Sem mudança. TypeScript `~6.0`, Vitest, `angular-eslint` 22.9.0 |
 
-### APIs confirmadas no código-fonte das versões acima
+### APIs confirmadas no código-fonte e nos testes da T1
 
 - `ChatOllama(model, base_url, reasoning, num_ctx, num_predict, temperature, async_client_kwargs)`. `reasoning=False` vira `think: false`.
 - `BaseChatModel.astream(messages)` devolve `AsyncIterator[AIMessageChunk]`. O último pedaço do Ollama traz `response_metadata` com `done: True` e `done_reason`. `ainvoke` devolve `AIMessage`.
@@ -69,14 +71,14 @@ O back-end começa do zero. O front Angular pronto está no commit local `b51900
 - `InMemoryVectorStore(embedding)`: `aadd_documents(documents, ids=...)` gera todos os embeddings antes de gravar o primeiro, e regrava por `id`. `similarity_search_with_score_by_vector(vetor, k)` devolve `list[tuple[Document, float]]` em ordem decrescente de cosseno. Não há filtro por nota: a busca aplica `score >= min_score`.
 - `ollama.AsyncClient(host, timeout, ...).list()` devolve `.models`, cada um com `.model` já com tag (`bge-m3:latest`).
 - `fastapi.sse`: `EventSourceResponse` como `response_class` de rota geradora e `ServerSentEvent(event=..., data=...)`, que serializa `data` em JSON. Funciona com POST.
-- `FastAPI(max_body_size=...)` limita o corpo da requisição.
+- `FastAPI(max_body_size=...)` **não é usado**: com `Content-Length` acima do limite, ele troca a resposta por `text/plain` depois dos tratadores de erro. No lugar há o `BodyLimitMiddleware` (ASGI puro) em `common/problems.py`, testado com e sem `Content-Length`.
 - `pydantic-settings`: `env_prefix`, `env_file`, `env_ignore_empty=True`, que vale para o ambiente e para o arquivo `.env`.
 
 ### Armadilhas (leitura obrigatória para T1, T4, T6 e T9)
 
 1. **Stream cortado parece completo.** Se o Ollama fecha a conexão sem `done: true`, o LangChain não lança exceção e ainda acrescenta um pedaço vazio com `chunk_position="last"`. Nunca usar `chunk_position`. Só emitir `done` depois de ver `response_metadata.get("done") is True`. A linha `{"error": ...}` no meio do stream, ao contrário, vira `ollama.ResponseError`.
 2. **`asyncio.timeout` em volta de `yield`.** Num gerador, o tempo pode estourar enquanto o código está fora dele, e o erro escapa do `try`. Aplicar `asyncio.timeout_at(prazo)` só em cada `anext()` da LLM, sem `yield` dentro do bloco.
-3. **Fechamento do stream.** Usar `contextlib.aclosing` no iterador da LLM. O cancelamento chega de duas formas: `CancelledError` durante a espera pela LLM, ou `GeneratorExit` parado em um `yield`. O registro do resultado fica em `finally`, com valor inicial `cancelled`. Nunca engolir `CancelledError`.
+3. **Fechamento do stream.** Usar `contextlib.aclosing` no iterador da LLM. O cancelamento chega de duas formas: `CancelledError` durante a espera pela LLM, ou `GeneratorExit` parado em um `yield`. O registro do resultado fica em `finally`, com valor inicial `cancelled`. Nunca engolir `CancelledError`. O `astream` é anotado como `AsyncIterator`, sem `aclose`: para o `mypy`, usar `cast(AsyncGenerator[AIMessageChunk], ...)`, como em `tests/ai/test_cancellation.py`. Depois do `aclose`, a conexão com o Ollama fecha logo em seguida, não no mesmo instante: o teste deve esperar o registro no fake.
 4. **Exceções diferentes por chamada.** Com o Ollama fora, `list()` e embeddings lançam `ConnectionError`, e o chat em streaming lança `httpx.ConnectError`. Tempo esgotado na rede é `httpx.TimeoutException`. Modelo ausente é `ollama.ResponseError` com `status_code` 404.
 5. **Sem tempo limite por padrão.** O cliente do Ollama usa `timeout=None`. Passar `httpx.Timeout(None, connect=5)` e controlar o total com `asyncio`.
 6. **Opções por chamada.** Passar `options=` substitui todas as opções, inclusive `num_ctx`; passar `num_predict=` na chamada quebra o cliente. Outra configuração pede outra instância: por isso existe `rewrite_model`. Manter o mesmo `num_ctx` nas duas, para não forçar recarga do modelo.
@@ -130,6 +132,7 @@ A T1 cria os módulos com funções vazias já ligadas no `app.py`: `load_knowle
 ### Settings (T1)
 
 - `Settings(BaseSettings)` com campos planos; `load_settings()` converte erro em mensagem que cita as variáveis e encerra com código 1.
+- O valor padrão da pasta da base não é validado em `Settings`: se ela faltar, quem acusa é o leitor da T3 (regra 7). Um caminho informado na variável é validado.
 - `.env` lido de `backend/.env` por caminho calculado a partir do arquivo, com qualquer diretório de trabalho.
 
 ### AppContext (T1)
@@ -154,7 +157,7 @@ class AppContext:
 ### Readiness (T1)
 
 - `current: ReadinessSnapshot`, `mark_ready()`, `mark_not_ready(reason, message, command=None)`. Estado inicial: `starting`.
-- `require_ready`: dependência que responde 503 `not_ready`.
+- `require_ready` (em `common/requests.py`): dependência que responde 503 `not_ready`.
 
 ### knowledge (T3)
 
@@ -174,7 +177,7 @@ class AppContext:
 
 ### chat (T6)
 
-- Corpo e regras de 400 vêm de `common/requests.py` (T1), porque `/api/dev/search` usa o mesmo corpo.
+- Corpo e regras de 400 vêm de `common/requests.py` (T1), porque `/api/dev/search` usa o mesmo corpo. As rotas usam uma única dependência, `Depends(ready_chat_request)`, que devolve `ChatRequest(message, history)` já validado e confere a prontidão. Não usar `require_ready` como dependência irmã: o FastAPI responderia 503 antes do 400.
 - `history.py`: `trim_history(history, settings)`, do fim para o começo, para na primeira mensagem que estoura um dos limites. O resultado começa sempre em `user`.
 - `prompt.py`: `build_messages(question, history, chunks) -> list[BaseMessage]`.
 - `service.py`: `stream_answer(...) -> AsyncIterator[ServerSentEvent]`.
@@ -210,7 +213,7 @@ O comportamento copia a biblioteca real: o último pedaço traz `done` e `done_r
 
 - Bloqueia, para todo teste, conexão a endereço que não seja local e à porta 11434.
 - Limpa `SUPPORT_*` do ambiente e cria `Settings` sem ler `.env`, com o Ollama em uma porta que não responde.
-- Fornece `make_app` e `client`, com fakes. Por padrão o indexador do teste não faz nada e o teste escolhe a prontidão; só a T4 passa o indexador real. Assim a T4 não muda testes dos outros módulos. `TestClient` dentro de `with`, para rodar o `lifespan`.
+- Fornece `make_app`, `make_context` (contexto sem subir a aplicação) e `client`, com fakes. `make_settings` e `make_providers` aceitam trocas pontuais. `make_app(ready=True)` começa pronto. Por padrão o indexador do teste não faz nada e o teste escolhe a prontidão; só a T4 passa o indexador real. Assim a T4 não muda testes dos outros módulos. `TestClient` dentro de `with`, para rodar o `lifespan`.
 
 Teste de `.env.example`: os nomes são iguais aos campos de `Settings` e todo valor é vazio.
 
@@ -324,7 +327,7 @@ A detecção (CHAT-04) compara o começo do texto final da LLM, sem espaços nas
 | 503 | `ollama_unavailable` | Embedding da pergunta falhou ou estourou o tempo |
 | 500 | `internal_error` | Erro não previsto, sem detalhe interno |
 
-O teste compara `status` e `code`, não `type`. O FastAPI devolve 422 por padrão em corpo inválido: o tratador de `RequestValidationError` troca por 400. Nenhuma resposta repete o texto do cliente.
+O teste compara `status` e `code`, não `type`. O FastAPI devolve 422 por padrão em corpo inválido: o tratador de `RequestValidationError` troca por 400. Nenhuma resposta repete o texto do cliente. Rota inexistente (404) e método errado (405) mantêm o JSON padrão do FastAPI, sem `code`.
 
 **Erro que não vem da API.** Com a API fora do ar, o proxy do Angular devolve 502 `text/plain` sem corpo. O front só lê problem+json se o `Content-Type` for esse; em qualquer outro caso, inclusive falha de rede, mostra a mensagem genérica: `O atendimento está indisponível no momento. Tente de novo em instantes.`
 
@@ -537,7 +540,7 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 `scripts/check.sh [backend|frontend|all]` (T1) sincroniza as dependências uma vez e roda em paralelo tudo que é independente. Mostra a saída só do que falhou, espera todos e sai com erro se algum falhar.
 
 - Back-end, a partir de `backend/`, depois de `uv sync --locked`: `uv run --no-sync` com `ruff check .`, `ruff format --check .`, `mypy`, `bandit -q -r src`, `pip-audit --skip-editable` e `pytest --cov`.
-- Front-end: `npm run lint`, `npm test -- --no-watch` e `npm run build`.
+- Front-end: `npm run lint`, `prettier --check`, `npm test -- --no-watch` e `npm run build`. O `npm ci` só roda se o `package-lock.json` for mais novo que a instalação.
 - `mypy` em modo `strict` sobre `src` e `tests`. Cobertura com ramos, mínimo de 90% em `src`.
 - `pip-audit` usa a rede. Vulnerabilidade sem correção só é ignorada pelo identificador, com justificativa no PR.
 - `pytest` começa em um processo só. Usar `-n auto` no gate quando a suíte passar de 15 s.
@@ -582,12 +585,17 @@ Sem `mcp<2`, o primeiro cai ao iniciar. O segundo exige Python 3.13 ou mais e ro
 
 ## Pontos não confirmados
 
-- Nada foi instalado nem executado no Python: as APIs vêm da leitura do código-fonte e dos metadados do PyPI. A T1 confirma ao resolver o `uv.lock` e rodar o teste de paridade.
-- Corpo problem+json no 413 do `max_body_size`: o limite pode responder antes dos tratadores de erro. A T1 testa com e sem `Content-Length`.
-- `mypy --strict` sem exceções para `langchain-ollama` e `ollama`: não testado. Exceção só por módulo, com comentário.
-- `ng test` e `ng build` ao mesmo tempo com o cache `.angular`: não testado. Se houver conflito, os dois rodam em sequência.
+Resolvidos na T1:
+
+- As versões do design resolvem no `uv.lock`, e o teste de paridade confirma as armadilhas 1, 4, 5, 6, 7 e 8.
+- O 413 nativo sai em texto puro quando há `Content-Length`. Trocado por middleware próprio.
+- `mypy --strict` passa sem exceção por módulo, com o plugin `pydantic.mypy`.
+- `ng test` e `ng build` rodam ao mesmo tempo sem conflito, com e sem cache `.angular`.
+- `pip-audit --skip-editable` funciona com o projeto instalado pelo `uv`.
+
+Em aberto:
+
 - Proxy do `ng serve` sem acumular o SSE: não testado. A T7 confere.
-- `pip-audit --skip-editable` com o projeto instalado pelo `uv`: a T1 confere.
 - Velocidade em respostas longas: medida só com 11 tokens.
 
 ---

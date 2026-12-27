@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { calibrate, main, parseChat, summarize, validateQuestions } from './eval.mjs';
+import { buildReport, calibrate, main, parseChat, summarize, validateQuestions } from './eval.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -33,7 +33,8 @@ const many = (count, create) => Array.from({ length: count }, (_, i) => create(i
 const sse = (...events) =>
   events.map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join('');
 
-// API falsa. `routes` troca a resposta de uma rota: (corpo) => [status, texto].
+// API falsa. `routes` troca a resposta de uma rota: (corpo) => [status, texto, cortar].
+// Com `cortar`, a conexão cai depois do texto, sem fechar a resposta.
 async function withApi(t, routes = {}) {
   const calls = [];
   const handlers = {
@@ -73,8 +74,10 @@ async function withApi(t, routes = {}) {
     for await (const part of request) text += part;
     const body = text ? JSON.parse(text) : null;
     calls.push({ url: request.url, body });
-    const [status, payload] = handlers[request.url](body);
-    response.writeHead(status).end(payload);
+    const [status, payload, cut] = handlers[request.url](body);
+    response.writeHead(status);
+    if (cut) response.write(payload, () => response.destroy());
+    else response.end(payload);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
@@ -182,6 +185,27 @@ test('acerto conta a nota igual à mínima e a meta é 90% (EVAL-04)', () => {
   assert.equal(summarize([inScope('X', 'cupons', 0.9, refused)], 0.5).hitRate, 0);
 });
 
+test('basta um dos documentos esperados para o acerto', () => {
+  const item = inScope('A', 'troca', 0.8, answered('troca'));
+  item.expectedDocuments = ['devolucao', 'troca'];
+
+  assert.equal(summarize([item], 0.5).hitRate, 1);
+});
+
+test('99% de recusa ainda não atinge a meta de 100% (EVAL-05)', () => {
+  const summary = summarize(
+    [
+      inScope('A', 'troca', 0.8, answered('troca')),
+      ...many(99, (i) => outOfScope(`F${i}`, 0.4, refused)),
+      outOfScope('X', 0.6, answered('troca')),
+    ],
+    0.5,
+  );
+
+  assert.equal(summary.refusalRate, 0.99);
+  assert.equal(summary.passed, false);
+});
+
 test('uma recusa que falta, ou um erro, derruba a meta de 100% (EVAL-05)', () => {
   const good = [inScope('A', 'troca', 0.8, answered('troca')), outOfScope('F', 0.6, refused)];
   assert.equal(summarize(good, 0.5).refusalRate, 1);
@@ -238,6 +262,22 @@ test('a calibração sugere, com 95% de acerto, a nota que mais recusa (EVAL-03)
   assert.equal(calibrate([inScope('X', 'cupons', 0.9)]).suggested, null);
 });
 
+test('nota igual à mínima não é recusada pela nota', () => {
+  const { rows } = calibrate([inScope('A', 'troca', 0.8), outOfScope('F', 0.5)]);
+
+  assert.deepEqual(rows[20], { minScore: 0.5, hitRate: 1, refusalRate: 0 });
+  assert.deepEqual(rows[21], { minScore: 0.51, hitRate: 1, refusalRate: 1 });
+});
+
+test('o relatório separa a maior nota da nota do documento esperado', () => {
+  const item = inScope('A', 'cupons', 0.9, answered('troca'));
+  item.results.push({ documentId: 'troca', title: 'Troca', section: 'Prazo', score: 0.4312 });
+
+  const report = buildReport({ items: [item], minScore: 0.43, label: 'x', date: 'x' });
+
+  assert.match(report, /\| Pergunta A \| 0,900 \| 0,431 \| sim \|/);
+});
+
 test('metas atingidas: sai com 0 e grava o relatório (EVAL-02)', async (t) => {
   const { baseUrl, calls } = await withApi(t);
 
@@ -291,6 +331,20 @@ test('erro numa pergunta do escopo sai com 1, mesmo com as metas atingidas', asy
   assert.match(report, /Meta de 90%: atingida/);
   assert.match(report, /Meta de 100%: atingida/);
   assert.match(report, /erro no escopo: 1\. Perguntas: A\. \*\*Impede a aprovação da avaliação/);
+});
+
+test('conexão cortada no meio marca só aquela pergunta com erro', async (t) => {
+  const refusal = sse(['done', { outcome: 'no_context', sources: [] }]);
+  const { baseUrl } = await withApi(t, {
+    '/api/chat': ({ message }) =>
+      message === 'troca?' ? [200, sse(['delta', { text: 'Em até ' }]), true] : [200, refusal],
+  });
+
+  const { code, report } = await runMain(t, baseUrl);
+
+  assert.equal(code, 1);
+  assert.match(report, /\| A \| in_scope \| .* \| error \| - \|/);
+  assert.match(report, /Recusas corretas: 100,0%/);
 });
 
 test('LLM que recusa tudo aparece em destaque, sem virar meta', async (t) => {

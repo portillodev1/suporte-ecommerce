@@ -355,15 +355,15 @@ describe('ChatPanel', () => {
     });
   });
 
-  it('should send only the 6 most recent exchanges of a long conversation', async () => {
+  it('should send only the 3 most recent exchanges of a long conversation', async () => {
     for (let n = 1; n <= 7; n++) {
       await emit(await ask(`Pergunta ${n}`), delta(`Resposta ${n}`), answered());
     }
 
     const { history } = (await ask('Última')).request;
 
-    expect(history).toHaveLength(12);
-    expect(history[0]).toEqual({ role: 'user', content: 'Pergunta 2' });
+    expect(history).toHaveLength(6);
+    expect(history[0]).toEqual({ role: 'user', content: 'Pergunta 5' });
   });
 
   it('should keep the focus in the message field on a double click on send', async () => {

@@ -19,8 +19,11 @@ import {
 import { ChatMessage, Source } from '../core/support-types';
 
 const MAX_MESSAGE_LENGTH = 1000;
-/** O servidor só usa o fim da conversa. O corte evita passar do limite de tamanho da requisição. */
-const MAX_HISTORY_EXCHANGES = 6;
+/**
+ * São 6 mensagens, o padrão que o servidor usa. O corte evita passar do limite de tamanho da
+ * requisição.
+ */
+const MAX_HISTORY_EXCHANGES = 3;
 const COUNTER_FROM = 800;
 /** Cerca de uma linha: o fim avança enquanto a pessoa desce até ele. */
 const END_TOLERANCE = 32;

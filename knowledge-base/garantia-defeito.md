@@ -34,7 +34,7 @@ A loja resolve o problema em até 30 dias corridos após a sua solicitação. Se
 
 Se o eletrodoméstico, o copo ou qualquer outro produto chegou todo quebrado, rachado ou amassado, fale com o atendimento. Escreva para atendimento@lojaexemplo.example ou chame no chat com atendentes humanos. Informe o número do pedido, conte o que aconteceu e, se puder, mande fotos.
 
-A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete. Já jogou fora a caixa ou a embalagem? Isso não tira o seu direito.
+A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete. Mesmo sem a caixa ou a embalagem, a loja resolve o problema.
 
 ## Perguntas frequentes
 

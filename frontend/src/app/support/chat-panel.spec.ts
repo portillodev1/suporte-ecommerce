@@ -2,8 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SupportApi, SupportApiError } from '../core/support-api';
 import { ChatEvent, ChatRequest, Source } from '../core/support-types';
 import { ChatPanel } from './chat-panel';
+import { CONTACT_EMAIL, CONTACT_REPLY_TIME } from './contact';
 
 const GENERIC = 'O atendimento está indisponível no momento. Tente de novo em instantes.';
+const REFUSAL = 'Não encontrei essa informação nos documentos da loja.';
 const DEVOLUCAO: Source = { documentId: 'devolucao', title: 'Devolução e arrependimento' };
 
 /** Uma chamada a `chat()` controlada pelo teste, evento a evento. */
@@ -105,6 +107,65 @@ describe('ChatPanel', () => {
     type: 'done',
     outcome: 'answered',
     sources,
+  });
+  const noContext: ChatEvent = { type: 'done', outcome: 'no_context', sources: [] };
+  const contact = () => element.querySelector('.answer .contact');
+
+  it('should say on opening that it does not look up orders and give the e-mail', () => {
+    const welcome = element.querySelector('.welcome')!;
+
+    expect(welcome.textContent).toContain('Não consulto pedidos.');
+    expect(welcome.querySelector('a')?.textContent).toBe(CONTACT_EMAIL);
+    expect(welcome.querySelector('a')?.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}`);
+    // O foco vai direto para o campo: sem a descrição, o leitor de tela pularia a abertura.
+    expect(textarea().getAttribute('aria-describedby')?.split(' ')).toContain(welcome.id);
+  });
+
+  it('should show and announce the contact with a refusal', async () => {
+    const call = await ask('Cadê o pedido 48213?');
+    await emit(call, delta(REFUSAL));
+    expect(contact()).toBeNull();
+
+    await emit(call, noContext);
+
+    const link = contact()?.querySelector('a');
+    expect(link?.textContent).toBe(CONTACT_EMAIL);
+    expect(link?.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}`);
+    expect(link?.tabIndex).toBe(0);
+    const text = `Se precisar, escreva para ${CONTACT_EMAIL}. A resposta chega em ${CONTACT_REPLY_TIME}.`;
+    expect(contact()?.textContent?.trim()).toBe(text);
+    expect(status()).toBe(`Resposta: ${REFUSAL} ${text}`);
+  });
+
+  it('should not show the contact with an answer, an error or a stopped answer', async () => {
+    await emit(await ask('Respondida'), delta('7 dias.'), answered(DEVOLUCAO));
+    expect(status()).not.toContain(CONTACT_EMAIL);
+    await emit(await ask('Com erro'), delta(REFUSAL), new SupportApiError(GENERIC, 'x'));
+    expect(status()).toBe(GENERIC);
+    await emit(await ask('Vazia'), noContext);
+    await emit(await ask('Interrompida'), delta(REFUSAL));
+    button('Parar')!.click();
+    await settle();
+
+    expect(element.querySelectorAll('.answer')).toHaveLength(4);
+    expect(contact()).toBeNull();
+  });
+
+  it('should not send the contact in the history', async () => {
+    await emit(await ask('Cadê o meu pedido?'), delta(REFUSAL), noContext);
+
+    const { history } = (await ask('Última')).request;
+
+    expect(history).toEqual([
+      { role: 'user', content: 'Cadê o meu pedido?' },
+      { role: 'assistant', content: REFUSAL },
+    ]);
+  });
+
+  it('should not promise a human chat', async () => {
+    await emit(await ask('Oi'), delta(REFUSAL), noContext);
+
+    expect(element.textContent).not.toMatch(/atendentes? humanos?|\d+h\b/i);
   });
 
   it('should show the waiting state and block a new message until the answer ends', async () => {

@@ -8,7 +8,13 @@
   </header>
 
   <div #log class="log" role="region" aria-label="Conversa" tabindex="0" (scroll)="trackScroll()">
-    <p class="welcome">Olá! Sobre o que você precisa de ajuda?</p>
+    <div id="chat-welcome" class="welcome">
+      <p>Olá! Sobre o que você precisa de ajuda?</p>
+      <p>
+        Não consulto pedidos. Para isso, escreva para
+        <a class="email" href="mailto:{{ contactEmail }}">{{ contactEmail }}</a>.
+      </p>
+    </div>
 
     @for (exchange of exchanges(); track exchange.id) {
       <div class="question">
@@ -33,6 +39,13 @@
             <p class="error">{{ exchange.errorMessage }}</p>
           }
           @case ('done') {
+            @if (exchange.refused) {
+              <p class="contact">
+                Se precisar, escreva para
+                <a class="email" href="mailto:{{ contactEmail }}">{{ contactEmail }}</a>. A resposta
+                chega em {{ contactReplyTime }}.
+              </p>
+            }
             @if (exchange.sources.length > 0) {
               <div class="sources">
                 <p>Fontes</p>
@@ -77,7 +90,7 @@
         autocomplete="off"
         [value]="draft()"
         [attr.aria-invalid]="tooLong()"
-        aria-describedby="chat-notice chat-limit"
+        aria-describedby="chat-notice chat-welcome chat-limit"
         (input)="draft.set(input.value)"
         (keydown.enter)="onEnter($event)"
       ></textarea>

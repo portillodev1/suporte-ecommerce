@@ -23,12 +23,14 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro.
 
 ## Handoff
 - **Feature**: `.specs/features/suporte-rag/` (spec, design com contratos, tasks).
-- **Fase**: planejamento refeito para Python. Nenhum código do back-end escrito.
-- **Próximo passo**: T1 na branch nova `agent/t1-esqueleto-python`, com `git cherry-pick b51900e` para o front. Depois T3, T4 e T5 em paralelo; T2 e T7 em qualquer vaga; em seguida T6, T8, T9, T10.
+- **Fase**: T1 implementada e commitada na branch `agent/t1-esqueleto-python`. Sem push e sem PR.
+- **Próximo passo**: QA e dev sênior validam a T1; depois, PR. Em seguida T3, T4 e T5 em paralelo, a partir desta branch; T2 e T7 em qualquer vaga; por fim T6, T8, T9, T10.
 - **Leitura mínima para um dev**: a tarefa em `tasks.md`, os critérios citados e, no `design.md`, contratos, armadilhas e a seção do seu módulo.
-- **Ambiente**: Ollama no ar com `gemma4:12b` e `bge-m3`. Só um agente por vez usa o Ollama.
+- **Base pronta para T3, T4 e T5**: cada um altera só a sua pasta em `src/support_api/` e em `tests/`. Fixtures `make_app`, `make_context` e `client` em `tests/conftest.py`; fakes em `tests/fakes.py`. Rotas com corpo de chat usam `Depends(ready_chat_request)`.
+- **Gate**: `scripts/check.sh all`, cerca de 10 s. O `pip-audit` precisa de rede.
+- **Ambiente**: Ollama com `gemma4:12b` e `bge-m3`. Só um agente por vez usa o Ollama.
 - **GitHub**: `portillodev1/suporte-ecommerce-rag`, público, autorizado pelo dono; ruleset da `main` entra na T2.
-- **Descartada**: branch local `agent/t1-esqueleto` (versão .NET). Só o commit do front é reaproveitado; não apagar antes da T1.
-- **Pendências**: a T1 confirma na prática os itens de "Pontos não confirmados" do design; nota mínima 0,45 é provisória até a T8.
+- **Descartada**: branch local `agent/t1-esqueleto` (versão .NET). O front já foi reaproveitado.
+- **Pendências**: `orjson` excluído por falhas sem correção (ver tabela de versões do design), rever quando sair versão nova; nota mínima 0,45 é provisória até a T8.
 - **Bloqueios**: nenhum.
-- **Branch**: `agent/t0-planejamento`, criada da `main`.
+- **Branch**: `agent/t1-esqueleto-python`, criada de `agent/t0-planejamento`.

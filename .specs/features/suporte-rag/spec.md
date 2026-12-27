@@ -233,13 +233,13 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | IDX-04 | Indexação | T4 | In Tasks |
 | IDX-05 | Indexação | T4 | In Tasks |
 | IDX-06 | Indexação | T4 | In Tasks |
-| IDX-07 | Indexação | T1 | In Tasks |
-| CFG-01 | Indexação | T1 | In Tasks |
-| CFG-02 | Indexação | T1 | In Tasks |
-| CFG-03 | Indexação | T1 | In Tasks |
-| HLT-01 | Indexação | T1 | In Tasks |
-| HLT-02 | Indexação | T1, T4 | In Tasks |
-| HLT-03 | Indexação | T1, T4 | In Tasks |
+| IDX-07 | Indexação | T1 | Implementing |
+| CFG-01 | Indexação | T1 | Implementing |
+| CFG-02 | Indexação | T1 | Implementing |
+| CFG-03 | Indexação | T1 | Implementing |
+| HLT-01 | Indexação | T1 | Implementing |
+| HLT-02 | Indexação | T1, T4 | Implementing |
+| HLT-03 | Indexação | T1, T4 | Implementing |
 | RET-01 | Resposta | T5 | In Tasks |
 | RET-02 | Resposta | T5 | In Tasks |
 | RET-03 | Resposta | T5 | In Tasks |
@@ -250,8 +250,8 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | CHAT-04 | Resposta | T6 | In Tasks |
 | CHAT-05 | Resposta | T6 | In Tasks |
 | CHAT-06 | Resposta | T6 | In Tasks |
-| CHAT-07 | Resposta | T1, T6 | In Tasks |
-| CHAT-08 | Resposta | T1, T6 | In Tasks |
+| CHAT-07 | Resposta | T1, T6 | Implementing |
+| CHAT-08 | Resposta | T1, T6 | Implementing |
 | CHAT-09 | Resposta | T6 | In Tasks |
 | CHAT-10 | Resposta | T6 | In Tasks |
 | CHAT-11 | Resposta | T6 | In Tasks |
@@ -284,7 +284,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | CONV-02 | Acompanhamento | T9 | In Tasks |
 | CONV-03 | Acompanhamento | T9 | In Tasks |
 | CONV-04 | Acompanhamento | T9 | In Tasks |
-| OPS-01 | Automação | T1 | In Tasks |
+| OPS-01 | Automação | T1 | Implementing |
 | OPS-02 | Automação | T2 | In Tasks |
 | OPS-03 | Automação | T2 | In Tasks |
 | OPS-04 | Automação | T2 | In Tasks |

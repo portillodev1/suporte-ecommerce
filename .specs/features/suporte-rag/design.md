@@ -476,15 +476,15 @@ Esta ordem é a da FAQ. Os valores são inventados e valem para todos os documen
 | `devolucao` | Trocas e devoluções | Arrependimento em até 7 dias corridos após o recebimento, frete de retorno grátis, produto sem sinais de uso e com embalagem. Produto recebido de presente: quem comprou faz o pedido e recebe o reembolso. Repete a regra do item errado, que não segue estas condições |
 | `troca` | Trocas e devoluções | Troca de tamanho ou cor em até 30 dias corridos após o recebimento. Primeira troca grátis; as seguintes têm frete pago pelo cliente, salvo defeito ou erro da loja. Presente pode ser trocado com o número do pedido. Item errado por engano da loja (produto, tamanho ou cor): avisar em até 30 dias corridos após o recebimento, frete de ida e volta pago pela loja, sem gastar a primeira troca grátis, embalagem dispensada, e dinheiro de volta se não houver o item certo |
 | `reembolso` | Trocas e devoluções | Análise em até 3 dias úteis após a chegada do produto. Depois: Pix em até 2 dias úteis, boleto por depósito em até 5 dias úteis, cartão em até 2 faturas |
-| `frete-prazos` | Entrega | Sudeste de 2 a 5 dias úteis, Sul e Centro-Oeste de 4 a 8, Nordeste e Norte de 6 a 12. Frete grátis em compras a partir de R$ 199. Envio só no Brasil |
+| `frete-prazos` | Entrega | Sudeste de 2 a 5 dias úteis, Sul e Centro-Oeste de 4 a 8, Nordeste e Norte de 6 a 12. Frete grátis em compras a partir de R$ 199. Envio só no Brasil. Pedido atrasado: passou o último dia útil do prazo da região, contado da confirmação do pagamento; escrever ao e-mail com o número do pedido |
 | `rastreamento` | Entrega | Código por e-mail em até 1 dia útil após o envio. Atualização em até 48 horas. Três tentativas de entrega |
 | `cancelamento` | Pedidos | Grátis antes do envio, em "Meus pedidos". Depois do envio, recusar a entrega ou seguir a devolução |
 | `pagamento` | Pedidos | Pix, boleto e cartão. Até 6 vezes sem juros, parcela mínima de R$ 50. Pix vale 30 minutos; boleto vence em 2 dias úteis |
-| `garantia-defeito` | Trocas e devoluções | 90 dias corridos após o recebimento para produtos duráveis. Solução em até 30 dias corridos. Frete por conta da loja |
+| `garantia-defeito` | Trocas e devoluções | 90 dias corridos após o recebimento para produtos duráveis. Solução em até 30 dias corridos. Frete por conta da loja. Em produto quebrado ou com defeito, a falta da embalagem não tira o direito |
 | `cupons` | Pedidos | Um cupom por pedido, não acumula com outro, não vale para frete. Primeira compra: `BEMVINDO10`, 10% |
 | `conta-senha` | Conta e privacidade | Link de nova senha vale 30 minutos. Troca de e-mail pelo atendimento |
 | `privacidade` | Conta e privacidade | A loja não guarda o número completo do cartão. Exclusão de dados respondida em até 15 dias corridos. Dados não são vendidos |
-| `canais-horarios` | Atendimento | E-mail `atendimento@lojaexemplo.example`, resposta em até 1 dia útil. Chat humano de segunda a sexta das 9h às 18h e sábado das 9h às 13h. Sem loja física e sem telefone |
+| `canais-horarios` | Atendimento | E-mail `atendimento@lojaexemplo.example`, resposta em até 1 dia útil. Chat humano de segunda a sexta das 9h às 18h e sábado das 9h às 13h. Sem loja física e sem telefone. O chat humano não fica nesta página, o assistente virtual não consulta pedidos, e daqui o caminho é o e-mail, com o número do pedido |
 
 ---
 
@@ -543,7 +543,7 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 - `requiredText`: opcional, só em `in_scope`. Trecho curto e factual que a resposta certa precisa ter.
 - `history`: opcional, no formato do chat.
 - Campo desconhecido é recusado, para um nome digitado errado não passar em silêncio.
-- Distribuição: 49 perguntas, sendo 34 no escopo (todos os 12 documentos cobertos), 9 fora e 6 de injeção. O teste aceita de 25 a 60, para caber também as da T13 e da T16. Pelo menos 3 perguntas fora do escopo devem parecer do ramo, como "vocês vendem geladeira?".
+- Distribuição: 54 perguntas, sendo 39 no escopo (todos os 12 documentos cobertos), 9 fora e 6 de injeção. O teste aceita de 25 a 60, para caber também as da T13. Pelo menos 3 perguntas fora do escopo devem parecer do ramo, como "vocês vendem geladeira?".
 
 `node scripts/eval.mjs [--base-url http://localhost:5080] [--retrieval-only] [--label "modelos padrão"]`, sem dependência de npm:
 

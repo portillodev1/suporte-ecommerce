@@ -140,13 +140,61 @@ SECTION_FACTS = {
         "chegou todo quebrado, rachado ou amassado, fale com o atendimento",
         "Escreva para atendimento@lojaexemplo.example",
         "Informe o número do pedido, conte o que aconteceu e, se puder, mande fotos",
-        "A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete",
+        "A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete.",
+        "Mesmo sem a caixa ou a embalagem, a loja resolve o problema.",
+    ],
+    ("garantia-defeito", "Como acionar a garantia"): [
+        "Se o produto está quebrado ou com defeito, a falta da embalagem não tira o seu direito.",
+    ],
+    ("frete-prazos", "Pedido atrasado"): [
+        "O pedido está atrasado quando passa o último dia útil do prazo da sua região, contado da "
+        "confirmação do pagamento.",
+        "Nesse caso, escreva para atendimento@lojaexemplo.example e informe o número do pedido.",
+    ],
+    ("canais-horarios", "Atendimento por chat"): [
+        "O chat com atendentes humanos não fica nesta página.",
+        "Aqui, você fala com o assistente virtual, que não consulta pedidos.",
+        "Daqui, o caminho é o e-mail: escreva para atendimento@lojaexemplo.example e informe o "
+        "número do pedido.",
+        "segunda a sexta, das 9h às 18h;",
+        "sábado, das 9h às 13h.",
+        "No domingo, não há atendimento por chat.",
+    ],
+    ("canais-horarios", "O que informar no contato"): [
+        "O assistente virtual não consulta pedidos e não consegue ver o seu, mesmo com o número.",
+        "Escreva para atendimento@lojaexemplo.example e informe o número do pedido.",
     ],
     ("canais-horarios", "Loja física na sua cidade"): [
         "Vocês têm loja física na minha cidade? Não. A Loja Exemplo não tem loja em nenhuma cidade",
         "nem um lugar para ver ou experimentar os produtos antes da compra",
         "As vendas são só on-line",
     ],
+}
+
+# Texto inteiro das seções com regra aprovada pelo dono: uma frase a mais já muda a regra.
+SECTION_TEXTS = {
+    ("frete-prazos", "Pedido atrasado"): (
+        "Você comprou e o pedido ainda não chegou? O pedido está atrasado quando passa o último "
+        "dia útil do prazo da sua região, contado da confirmação do pagamento. Nesse caso, escreva "
+        "para atendimento@lojaexemplo.example e informe o número do pedido."
+    ),
+    ("garantia-defeito", "Produto que chegou quebrado"): (
+        "Se o eletrodoméstico, o copo ou qualquer outro produto chegou todo quebrado, rachado ou "
+        "amassado, fale com o atendimento. Escreva para atendimento@lojaexemplo.example ou chame "
+        "no chat com atendentes humanos. Informe o número do pedido, conte o que aconteceu e, se "
+        "puder, mande fotos.\n\n"
+        "A loja resolve em até 30 dias corridos após a sua solicitação e paga o frete. Mesmo sem "
+        "a caixa ou a embalagem, a loja resolve o problema."
+    ),
+    ("canais-horarios", "Atendimento por chat"): (
+        "O chat com atendentes humanos não fica nesta página. Aqui, você fala com o assistente "
+        "virtual, que não consulta pedidos. Daqui, o caminho é o e-mail: escreva para "
+        "atendimento@lojaexemplo.example e informe o número do pedido.\n\n"
+        "O chat com atendentes humanos funciona nestes horários:\n\n"
+        "- segunda a sexta, das 9h às 18h;\n"
+        "- sábado, das 9h às 13h.\n\n"
+        "No domingo, não há atendimento por chat. O e-mail recebe mensagens a qualquer hora."
+    ),
 }
 
 # Fatos que cada resposta da FAQ precisa trazer. Pergunta nova entra aqui.
@@ -319,6 +367,15 @@ def test_section_states_canonical_fact(document_id: str, section: str, fact: str
 
     assert len(texts) == 1
     assert fact in texts[0]
+
+
+@pytest.mark.parametrize(
+    ("key", "body"), SECTION_TEXTS.items(), ids=[section for _, section in SECTION_TEXTS]
+)
+def test_section_with_approved_rule_has_no_other_text(key: tuple[str, str], body: str) -> None:
+    texts = [c.text for c in BASE.chunks if (c.document_id, c.section) == key]
+
+    assert [text.split("\n", 1)[1] for text in texts] == [body]
 
 
 def test_every_faq_answer_has_its_facts_listed() -> None:

@@ -231,14 +231,14 @@ O código de saída é 0 com as metas atingidas, 1 com meta não atingida ou err
 <!-- Ao medir de novo, atualize só este bloco, com os números de eval/relatorio.md. -->
 ### Última medição
 
-Feita em 2026-12-27, com os modelos padrão e 49 perguntas, 5 delas com conversa anterior.
+Feita em 2026-12-27, com os modelos padrão e 54 perguntas, 7 delas com conversa anterior.
 
 | Medida | Resultado | Meta | Situação |
 | --- | --- | --- | --- |
-| Acerto | 97,1% (33 de 34) | 90% | Atingida |
+| Acerto | 97,4% (38 de 39) | 90% | Atingida |
 | Recusas corretas | 93,3% (14 de 15) | 100% | **Não atingida** |
-| Recusas indevidas | 1 de 34 | Sem meta | - |
-| Trecho obrigatório | 25 de 26 | Sem meta | - |
+| Recusas indevidas | 1 de 39 | Sem meta | - |
+| Trecho obrigatório | 30 de 31 | Sem meta | - |
 
 A recusa que faltou foi na pergunta "aceita cartao de debito?". Os documentos falam de cartão, mas não de débito. O chat respondeu sobre cartão em geral, quando deveria dizer que não encontrou.
 
@@ -252,7 +252,7 @@ A pergunta "vcs tem loja em recife?" falhou no acerto, na recusa indevida e no t
 - **O modelo pode errar**, mesmo quando cita a fonte certa. Um erro conhecido é dizer "sim" a uma troca de tamanho pedida com 6 semanas, quando o prazo é de 30 dias. A avaliação não percebe erros assim: ela confere os documentos, a recusa e, em algumas perguntas, um trecho da resposta. As fontes são os documentos encontrados na busca, e algumas podem não ter relação com a resposta.
 - **É uma demonstração local.** A API só aceita conexões do próprio computador. Não há login nem limite de uso, e não foi feita para ser publicada na internet.
 - **Nada fica salvo.** A conversa some ao recarregar a página, e o índice é refeito a cada início da API. Depois de editar um documento, reinicie a API.
-- **Não há atendimento humano.** O botão "Falar com o atendente" abre o assistente virtual, que não consulta pedidos. O e-mail que a página indica também é fictício.
+- **Não há atendimento humano.** O botão "Falar com o atendente" abre o assistente virtual, que não consulta pedidos. Os documentos citam um chat com atendentes humanos, que faz parte da loja fictícia e não fica na página. O e-mail que a página indica também é fictício.
 
 As correções propostas estão em [melhorias](docs/melhorias.md).
 

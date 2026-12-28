@@ -498,16 +498,16 @@ A T11 depende também da fase 3, e a T12 e a T14 da T9, na fase 4.
 
 **Done when**:
 
-- [ ] Uma pergunta por caso, as duas da E5 e "onde fica esse chat com humano?" certas em 3 de 3
-- [ ] Perguntas novas entram no eval no primeiro commit, antes da correção, com trecho obrigatório
-- [ ] Acerto de pelo menos 90%; nenhuma recusa correta perdida; nenhuma recusa indevida nem resposta errada nova
-- [ ] Fatos novos na tabela do design e nos testes, dentro da seção
-- [ ] Prompts, nota mínima e metas não mudam
-- [ ] Gate `full` passa
+- [x] Uma pergunta por caso, as duas da E5 e "onde fica esse chat com humano?" certas em 3 de 3
+- [x] Perguntas novas entram no eval no primeiro commit, antes da correção, com trecho obrigatório
+- [ ] Acerto de pelo menos 90%; nenhuma recusa correta perdida; nenhuma recusa indevida nem resposta errada nova. **Falta:** "segue o numero do pedido: 5531-02" recebia o e-mail e passou a ser recusada (L13)
+- [x] Fatos novos na tabela do design e nos testes, dentro da seção
+- [x] Prompts, nota mínima e metas não mudam
+- [x] Gate `full` passa
 
 **Tests**: unit
 **Gate**: full
-**Status**: Pausada pelo dono até a T17 terminar. PR #19 em rascunho
+**Status**: Na `main` (PR #19), com uma recusa nova (L13)
 
 ---
 

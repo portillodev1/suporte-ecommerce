@@ -24,13 +24,13 @@ Caixa marcada: a entrega está na `main`. Critério que ficou sem cumprir está 
 ## Melhorias (lista aprovada pelo dono em 2026-12-27, ver `docs/melhorias.md`)
 - [x] **T11 Recusa com contato (M1 e tela da M3):** a recusa mostra o e-mail e o prazo de resposta, e a abertura do chat diz que ele não consulta pedidos. Aceite: UI-13 e UI-14 com testes.
 - [x] **T12 Base com as palavras do cliente (M2a):** produto quebrado e loja física são respondidos. Aceite: EVAL-07 e KB-07; as 4 frases de E1 e E2 certas em 3 de 3. **KB-07 em parte:** "vcs tem loja em X?" falha em 18 de 24 cidades.
-- [ ] **T13 Conversa que mantém o assunto (M8):** depende da M4b (T16), por causa da E4. Pausada; ganha feature própria.
+- [ ] **T13 Conversa que mantém o assunto (M8):** depende da M4b (T16), por causa da E4. Ganha feature própria; falta especificar.
 - [x] **T14 Cumprimentos (M7):** "oi", "obrigada" e "valeu" recebem resposta cordial, sem busca nem LLM.
 - [x] **T15 Erro da loja (M4a):** quem recebeu o produto, o tamanho ou a cor errados sabe como resolver. Aceite: KB-08, com as 3 frases certas em 3 de 3.
-- [ ] **T16 Atraso, embalagem e canais (M4b e base da M3):** aceite: KB-09 a KB-11. Pausada, com o PR #19 em rascunho.
+- [x] **T16 Atraso, embalagem e canais (M4b e base da M3):** aceite: KB-09 a KB-11, com as frases da tarefa certas em 3 de 3. **Uma recusa nova:** "segue o numero do pedido: 5531-02".
 
 ## Processo
-- [ ] **T17 Specs e harness em ordem:** ADRs, regras, sensores e retomada de sessão. Aceite: `node scripts/harness.mjs` e os validadores de spec e tarefas da skill `tlc-spec-driven` sem erro. Não muda o produto, por isso não tem feature.
+- [x] **T17 Specs e harness em ordem:** ADRs, regras, sensores e retomada de sessão. Aceite: `node scripts/harness.mjs` e os validadores de spec e tarefas da skill `tlc-spec-driven` sem erro. Não muda o produto, por isso não tem feature.
 - [ ] **T18 Provas que faltam:** testes para as regras do prompt, o motivo do 503, a prontidão depois da queda do Ollama, e o teclado e o foco. Só especificada, em `.specs/features/provas-que-faltam/`. Aceite: PROVA-01 a PROVA-08.
 
 As melhorias M2b e M5 esperam decisões do dono e ainda não têm tarefa.

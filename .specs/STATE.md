@@ -224,10 +224,10 @@ Memória do projeto. Toda sessão nova lê este arquivo primeiro. O contexto e a
 ## Handoff
 
 - **Feature**: `.specs/features/suporte-rag/`
-- **Phase / Task**: T17, specs e harness. A T16 e a T13 estão pausadas pelo dono até a T17 terminar
-- **Completed**: T1 a T12, T14 e T15, na `main` em `a0e61ef`. Verificação da `suporte-rag`: FAIL, 71 de 78. Não cumpridos: EVAL-05 e CONV-04 (E23), KB-07 (E45), OPS-05 (ruleset) e OPS-03, corrigida e conferida depois, na T17. Sem prova: UI-11 e OPS-06
-- **In-progress**: T16 no PR #19, rascunho. A última frase autorizada venceu e está em `0c44241`, sem push; faltam o eval completo, os documentos e o QA
-- **Next step**: PR da T17 e merge pelo dono; depois, T18 (`.specs/features/provas-que-faltam/`), T16 e a T13 em feature própria
+- **Phase / Task**: T16, atraso, embalagem e canais, no PR #19
+- **Completed**: T1 a T12, T14, T15 e T17 na `main`. T16 pronta, com QA aprovado na `29bdb22`. Verificação da `suporte-rag` na `a0e61ef`: FAIL, 71 de 78. A OPS-03 foi corrigida na T17. Faltam EVAL-05 e CONV-04 (E23), KB-07 (E45), OPS-05 (ruleset), UI-11 e OPS-06
+- **In-progress**: nenhuma
+- **Next step**: merge do PR #19 pelo dono; depois, T18 (`.specs/features/provas-que-faltam/`) e especificar a T13 em feature própria
 - **Blockers**: respostas do dono, na lista de [limites conhecidos](../docs/limites-conhecidos.md#esperam-o-dono)
 - **Uncommitted files**: nenhum
-- **Branch**: `agent/t17-harness-specs`
+- **Branch**: `agent/t16-atraso-embalagem-canais`

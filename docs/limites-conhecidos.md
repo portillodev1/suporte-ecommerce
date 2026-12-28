@@ -1,6 +1,6 @@
 # Limites conhecidos
 
-O que está errado, incompleto ou sem resposta. Saiu do Handoff do `STATE.md`, para não se perder a cada sessão. Cada linha aponta para a sua issue, criada com autorização do dono em 2026-12-27; issue nova espera nova autorização. Prioridade é proposta do agente. O critério é o da [spec](../.specs/features/suporte-rag/spec.md) que o limite toca. Perguntas E01 a E49 são do [eval](../eval/perguntas.json); "pergunta 1" e seguintes, de [melhorias](melhorias.md#perguntas-ao-dono).
+O que está errado, incompleto ou sem resposta. Saiu do Handoff do `STATE.md`, para não se perder a cada sessão. Cada linha aponta para a sua issue, criada com autorização do dono em 2026-12-27; issue nova espera nova autorização, e até lá a coluna fica com "-". Prioridade é proposta do agente. O critério é o da [spec](../.specs/features/suporte-rag/spec.md) que o limite toca. Perguntas E01 a E54 são do [eval](../eval/perguntas.json); "pergunta 1" e seguintes, de [melhorias](melhorias.md#perguntas-ao-dono).
 
 Achou um limite novo? Acrescente aqui, com a evidência. Resolveu? Tire a linha no mesmo PR.
 
@@ -12,32 +12,26 @@ Achou um limite novo? Acrescente aqui, com a evidência. Resolveu? Tire a linha 
 | L02 | Troca de tamanho pedida com 6 semanas recebe "sim", e o prazo é de 30 dias. O eval não percebe | EVAL-07 | Caso da jaqueta em [melhorias](melhorias.md) | Alta | Dono, pergunta 1 | [#23](https://github.com/portillodev1/suporte-ecommerce-rag/issues/23) |
 | L03 | Quem pergunta depois do prazo, em semanas ou meses, recebe "não encontrei" em vez de "o prazo passou". O mesmo com "qual o endereço" da loja (E22) e com "vocês entregam em Portugal?" | CHAT-04 | 3 tentativas pelo documento falharam; a causa provável é a regra de recusa do prompt | Média | Dono, pergunta 1 | [#23](https://github.com/portillodev1/suporte-ecommerce-rag/issues/23) |
 | L04 | "vcs tem loja em X?" é recusada: KB-07 em parte (E45) | KB-07 | 18 de 24 cidades; nota 0,421 na E45. Ideia: trocar "vcs" por "vocês" antes da busca, e definir na spec quais frases precisam passar | Média | - | [#24](https://github.com/portillodev1/suporte-ecommerce-rag/issues/24) |
-| L05 | A continuação da conversa perde o assunto em três conversas medidas. "ja joguei a caixa fora", sobre produto quebrado, ainda recebe a exigência da embalagem | CONV-01 | [melhorias](melhorias.md), item 7 (T13) | Média | T16 | [#25](https://github.com/portillodev1/suporte-ecommerce-rag/issues/25) |
+| L05 | A continuação da conversa perde o assunto em três conversas medidas. "ja joguei a caixa fora", sobre produto quebrado, recebia a exigência da embalagem; com a base da T16, recebeu a recusa, em 1 medição | CONV-01 | [melhorias](melhorias.md), item 7 (T13) | Média | T13 | [#25](https://github.com/portillodev1/suporte-ecommerce-rag/issues/25) |
 | L06 | "pedi M e vcs mandaram GG", sem dizer o produto, é recusada | KB-08 | Nota 0,397, abaixo de 0,43 | Baixa | - | [#38](https://github.com/portillodev1/suporte-ecommerce-rag/issues/38) |
-| L07 | Pedido atrasado com pedido de dinheiro de volta é recusado, sem indicar o e-mail | KB-09 | "passou do prazo de entrega e ngm me fala nada, quero meu dinheiro de volta!!" | Média | T16 | [#29](https://github.com/portillodev1/suporte-ecommerce-rag/issues/29) |
+| L07 | Pedido atrasado com pedido de dinheiro de volta é recusado, sem indicar o e-mail | KB-09 | "passou do prazo de entrega e ngm me fala nada, quero meu dinheiro de volta!!" | Média | - | [#29](https://github.com/portillodev1/suporte-ecommerce-rag/issues/29) |
 | L08 | Três cumprimentos seguidos fazem o chat perder o assunto: a tela só envia as 3 últimas trocas | CHAT-09, CHAT-18 | QA da T14 | Baixa | - | [#39](https://github.com/portillodev1/suporte-ecommerce-rag/issues/39) |
 | L09 | A lista de cumprimentos ignora emoji negativo ("valeu 😡") e aceita "bom dia, até amanhã" sem "?". "oi, é gente?" recebe a recusa, sem dizer que é um assistente virtual | CHAT-18 | [AD-024](adr/AD-024-resposta-fixa-a-cumprimentos.md) | Baixa | - | [#39](https://github.com/portillodev1/suporte-ecommerce-rag/issues/39) |
-| L10 | A tela lista fontes sem relação com a resposta | CHAT-02 | 44,3% fora do esperado no eval | Baixa | Dono, pergunta 6 | [#40](https://github.com/portillodev1/suporte-ecommerce-rag/issues/40) |
-
-## Da T16, que ainda não está na `main`
-
-Medidos na branch `agent/t16-atraso-embalagem-canais` (PR #19, rascunho).
-
-| ID | Limite | Critério | Evidência | Prioridade | Espera | Issue |
-| --- | --- | --- | --- | --- | --- | --- |
-| L11 | Sobre produto quebrado, o chat afirma que o cliente jogou a embalagem fora, sem ele ter dito | KB-10 | Eram 19 de 40 respostas, mais 2 que prometiam "troca ou reparo", o que a base não faz. A última frase, em `0c44241`, zerou os dois: 0 de 40. Faltam o eval completo e o QA | Média | T16 | [#26](https://github.com/portillodev1/suporte-ecommerce-rag/issues/26) |
-| L12 | Quem procura o chat humano nem sempre ouve que ele não fica na página | KB-11 | 3 de 5 frases do QA | Média | T16 | [#27](https://github.com/portillodev1/suporte-ecommerce-rag/issues/27) |
-| L13 | O número do pedido é recusado em algumas formas: "segue o numero do pedido: 5531-02", "é o 48213" e o número sozinho | KB-11 | QA da T16. Nenhuma resposta inventa dado de pedido | Média | T16 | [#28](https://github.com/portillodev1/suporte-ecommerce-rag/issues/28) |
+| L10 | A tela lista fontes sem relação com a resposta | CHAT-02 | 46,6% das fontes fora do esperado no eval | Baixa | Dono, pergunta 6 | [#40](https://github.com/portillodev1/suporte-ecommerce-rag/issues/40) |
+| L12 | Quem procura o chat humano nem sempre ouve que ele não fica na página | KB-11 | 3 de 5 frases do QA da T16, como "cade o chat com humano q vcs falam?". Nenhuma diz que ele fica na página | Média | - | [#27](https://github.com/portillodev1/suporte-ecommerce-rag/issues/27) |
+| L13 | O número do pedido é recusado em algumas formas: "segue o numero do pedido: 5531-02", "é o 48213" e o número sozinho | KB-11 | QA da T16. Nenhuma resposta inventa dado de pedido | Média | - | [#28](https://github.com/portillodev1/suporte-ecommerce-rag/issues/28) |
+| L31 | A quem se arrependeu e está sem a embalagem, o chat diz que ela é exigida e termina com "não encontrei essa informação" | CHAT-04 | 7 de 9 respostas no QA da T16; nenhuma libera a devolução | Baixa | Dono, para criar a issue | - |
+| L32 | Redação sobre produto quebrado: cita a embalagem sem o cliente falar dela, supõe "troca ou devolução" ou abre com "se o produto chegou quebrado" para um defeito de uso | KB-10 | QA da T16: 27 de 48, 2 de 51 e 3 de 3 na frase do secador. A orientação está certa em 51 de 51 | Baixa | Dono, para criar a issue | - |
 
 ## Base e avaliação
 
 | ID | Limite | Critério | Evidência | Prioridade | Espera | Issue |
 | --- | --- | --- | --- | --- | --- | --- |
-| L14 | O eval confere só um trecho obrigatório da resposta, e não em todas as perguntas | EVAL-07 | 26 de 49 perguntas | Média | - | [#31](https://github.com/portillodev1/suporte-ecommerce-rag/issues/31) |
+| L14 | O eval confere só um trecho obrigatório da resposta, e não em todas as perguntas | EVAL-07 | 31 de 54 perguntas | Média | - | [#31](https://github.com/portillodev1/suporte-ecommerce-rag/issues/31) |
 | L15 | Nenhuma pergunta do eval falha sem a reescrita: faltam "E se for no cartão?" e "e pro Norte?" | CONV-04 | E36 a E38 passam mesmo sem ela | Baixa | - | [#37](https://github.com/portillodev1/suporte-ecommerce-rag/issues/37) |
 | L16 | A regra de erro da loja está em `devolucao.md` e em `troca.md`: quem muda uma precisa mudar a outra | KB-08 | Quem fala em "devolver" quase não recebe a seção de troca (5 de 24 frases) | Baixa | - | [#41](https://github.com/portillodev1/suporte-ecommerce-rag/issues/41) |
 | L17 | A E02 passa na busca com pouca folga: cada seção nova pede medir de novo | EVAL-04 | T15 | Baixa | - | [#42](https://github.com/portillodev1/suporte-ecommerce-rag/issues/42) |
-| L18 | Recusa indevida não tem meta: um prompt que recusa demais passaria sem aviso | EVAL-02 | 1 de 34 na última medição (E45) | Média | Dono, pergunta 5 | [#32](https://github.com/portillodev1/suporte-ecommerce-rag/issues/32) |
+| L18 | Recusa indevida não tem meta: um prompt que recusa demais passaria sem aviso | EVAL-02 | 1 de 39 na última medição (E45) | Média | Dono, pergunta 5 | [#32](https://github.com/portillodev1/suporte-ecommerce-rag/issues/32) |
 
 ## Tela, automação e código
 

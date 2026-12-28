@@ -118,7 +118,7 @@ backend/
 frontend/          T1 traz pronto, T7 implementa
 knowledge-base/    T3
 eval/              T8, T9
-scripts/           check.sh (T1), run-agent.sh (T2), eval.mjs (T8)
+scripts/           check.sh (T1), run-agent.sh (T2), eval.mjs (T8); harness.mjs, specs.mjs e session-start.sh (T17)
 .github/, .claude/, .mcp.json, docs/   T2
 README.md          T10
 ```
@@ -407,9 +407,11 @@ Padrões em `settings.py`. O `backend/.env.example` versionado traz só `NOME=`,
 | `SUPPORT_RAG_MIN_SCORE` | 0.43 (calibrado na T8) | 0 a 1 |
 | `SUPPORT_RAG_REWRITE_TIMEOUT_SECONDS` | 30 | 1 a 600 |
 | `SUPPORT_CHAT_MAX_MESSAGE_LENGTH` | 1000 | 1 a 4000 |
-| `SUPPORT_CHAT_MAX_HISTORY_MESSAGES` | 6 | 0 a 50 |
+| `SUPPORT_CHAT_MAX_HISTORY_MESSAGES` | 6. **Aumentar só aqui não muda a tela** (ver abaixo) | 0 a 50 |
 | `SUPPORT_CHAT_MAX_HISTORY_CHARACTERS` | 6000 | 0 a 50000 |
 | `SUPPORT_CHAT_MAX_REQUEST_BYTES` | 65536 | 1024 a 1048576 |
+
+**O limite do histórico fica em dois lugares.** A tela envia só as 3 últimas trocas (6 mensagens), pela constante `MAX_HISTORY_EXCHANGES` em `frontend/src/app/support/chat-panel.ts`. Para a conversa lembrar mais, mude a constante e a variável no mesmo PR, com teste dos dois lados (CHAT-09 e UI-10).
 
 O campo em `Settings` é o nome sem o prefixo, em minúsculas: `rag_min_score`. A porta 5080 é fixa, porque o proxy do front aponta para ela.
 
@@ -566,6 +568,7 @@ Na pergunta e no histórico, trocar `<` por `‹` para que o cliente não consig
 
 - Back-end, a partir de `backend/`, depois de `uv sync --locked`: `uv run --no-sync` com `ruff check .`, `ruff format --check .`, `mypy`, `bandit -q -r src`, `pip-audit --skip-editable` e `pytest --cov`.
 - Front-end: `npm run lint`, `prettier --check`, `npm test -- --no-watch` e `npm run build`. O `npm ci` só roda se o `package-lock.json` for mais novo que a instalação.
+- Scripts e guias dos agentes, no job do front por causa do Node: `node scripts/harness.mjs` e `node --test 'scripts/*.test.mjs'`.
 - `mypy` em modo `strict` sobre `src` e `tests`. Cobertura com ramos, mínimo de 90% em `src`.
 - `pip-audit` usa a rede. Vulnerabilidade sem correção só é ignorada pelo identificador, com justificativa no PR.
 - `pytest` começa em um processo só. Usar `-n auto` no gate quando a suíte passar de 15 s.

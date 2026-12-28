@@ -297,7 +297,8 @@ npm start --prefix frontend -- --port 4300
 | `knowledge-base/` | Documentos fictícios da loja, em Markdown |
 | `eval/` | Perguntas da avaliação e o último relatório |
 | `scripts/` | Verificações, avaliação e início dos agentes de código |
-| `docs/` | [Permissões sugeridas](docs/permissoes-sugeridas.md) para os agentes de código |
+| `docs/` | [Decisões de arquitetura](docs/adr/README.md), [limites conhecidos](docs/limites-conhecidos.md), [melhorias](docs/melhorias.md) e [permissões sugeridas](docs/permissoes-sugeridas.md) para os agentes |
+| `rules/` e [`HARNESS.md`](HARNESS.md) | Regras e controles dos agentes de código |
 | `.specs/` | [Requisitos](.specs/features/suporte-rag/spec.md), [design e contratos da API](.specs/features/suporte-rag/design.md) e [decisões](.specs/STATE.md) |
 
 O projeto também serve para testar o desenvolvimento com agentes autônomos. O plano está em [`PLANO.md`](PLANO.md), e as regras dos agentes, em [`AGENTS.md`](AGENTS.md).

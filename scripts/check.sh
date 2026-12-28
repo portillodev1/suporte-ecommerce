@@ -46,7 +46,8 @@ start_frontend() {
   start frontend:format frontend npx --no-install prettier --check .
   start frontend:test frontend npm test -- --no-watch
   start frontend:build frontend npm run build
-  # Aqui porque precisa do Node, que no CI só existe neste job.
+  # As duas ficam aqui porque precisam do Node, que no CI só existe neste job.
+  start harness:docs . node scripts/harness.mjs
   # O ls falha quando nenhum arquivo casa: o Node sairia com 0 sem rodar nada.
   start scripts:test . bash -c "ls scripts/*.test.mjs && exec node --test 'scripts/*.test.mjs'"
 }

@@ -1,50 +1,233 @@
 # STATE
 
-Memória do projeto. Toda sessão nova lê este arquivo primeiro.
+Memória do projeto. Toda sessão nova lê este arquivo primeiro. O contexto e as alternativas das decisões de arquitetura estão nos ADRs: aqui só há a ligação. Campo "não registrado" quer dizer que ninguém anotou na época.
 
 ## Decisions
-- **AD-001** Autonomia: o dono autorizou codar, testar e commitar sem confirmação. O merge dos PRs é só dele.
-- **AD-002** O trabalho não espera merge: cada tarefa parte da branch da anterior (PRs empilhados), um PR por tarefa. Feedback do dono em PR vira tarefa separada.
-- **AD-003** Papéis em subagents separados: PM, devs (até 3), QA, dev sênior (revisão antes do PR) e QA-cliente (etapa final). Quem implementa não valida.
-- **AD-004** Front-end em Angular, a escolha padrão do PLANO.md.
-- **AD-005** Código, JSON da API e chaves de configuração em inglês. Conteúdo, cabeçalho dos documentos, textos de tela e documentação em português.
-- **AD-006** A base de conhecimento é lida e validada antes de a API subir, e a FAQ funciona sem Ollama. O indexador tenta de novo a cada 10 s até ficar pronto. Motivo: a ordem de abrir a API e o Ollama não deve importar.
-- **AD-007** A recusa é uma frase fixa. O servidor a detecta e devolve `no_context`, venha da nota mínima ou da LLM. Motivo: sem isso o eval não mede a recusa.
-- **AD-008** Substituída pela AD-012 (versões dos pacotes .NET).
-- **AD-009** `POST /api/dev/search` existe só com `SUPPORT_ENVIRONMENT=development`, para o eval calibrar a nota mínima sem projeto extra.
-- **AD-010** Tarefas em paralelo nascem da branch da sua dependência e fazem `git merge` da tarefa anterior da pilha antes do PR. Complementa a AD-002, sem reescrever histórico.
-- **AD-011** O agente não amplia as próprias permissões: na T2, `.claude/settings.json` leva só os bloqueios (`gh pr merge`, force push). A lista de comandos liberados do PLANO vira sugestão em `docs/permissoes-sugeridas.md`, para o dono aplicar.
-- **AD-012** Back-end em Python, por decisão do dono em 2026-12-27. Substitui o .NET do PLANO original e a AD-008.
-- **AD-013** Valores de variáveis de ambiente nunca são commitados; `.env.example` só com nomes e valores vazios (regra do dono).
-- **AD-014** O dev sênior valida com os MCPs `mcp-tools-py` e `mcp-server-analyzer`. O Python Code Validator ficou de fora: a execução exige chave paga e envia o código a um servidor externo. No lugar: `bandit`, `pip-audit` e testes em sandbox local sem rede.
-- **AD-015** IA com `langchain-core`, `langchain-ollama` e `InMemoryVectorStore`. Motivo: troca de provedor e busca com nota já prontas. O cliente `ollama` puro exigiria escrevê-las; o ChromaDB traz infraestrutura que o PLANO dispensa.
-- **AD-016** `uv.lock` versionado e `exclude-newer = "2026-12-01"`: só entram pacotes com algumas semanas de publicação. Correção de segurança mais nova avança a data, com justificativa no PR.
-- **AD-017** Variáveis com prefixo `SUPPORT_`, para não colidir com as do próprio Ollama. Padrões e limites ficam em `settings.py` e na tabela do design.
-- **AD-018** Nota mínima 0,43. A regra de calibração mudou na T8, depois de ver os dados: entre as notas com 95% de acerto, vale a que mais recusa. Trocar o modelo de embedding ou editar a base exige medir de novo.
-- **AD-019** A meta de recusa de 100% não foi mudada nem a pergunta que falha (E23, cartão de débito). A T8 usou as 3 tentativas do AGENTS.md, e o próximo passo é decisão do dono.
-- **AD-020** Só a busca usa a pergunta reescrita. A LLM de resposta recebe a pergunta original e o histórico.
-- **AD-021** Depois do merge dos PRs 2 a 6, as branches T2 a T5 foram reescritas no GitHub. Nada mais é enviado a elas. Correção de tarefa que já está na `main` ganha branch e PR próprios.
-- **AD-022** O dono aprovou a lista de `docs/melhorias.md` em 2026-12-27. Só começam os itens que não dependem de outra decisão: M1, M2a, M7 e M8.
-- **AD-023** O dono aprovou em 2026-12-27 as regras fictícias da pergunta 2 de `docs/melhorias.md`: erro da loja, atraso, embalagem e chat humano. Viraram KB-08 a KB-11, nas tarefas T15 e T16.
+
+### AD-001
+- **Decision**: O dono autorizou codar, testar e commitar sem confirmação. O merge dos PRs é só dele.
+- **Reason**: não registrado
+- **Trade-off**: não registrado
+- **Scope**: todo o projeto
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-002
+- **Decision**: Cada tarefa parte da branch da anterior (PRs empilhados), um PR por tarefa. Feedback do dono em PR vira tarefa separada.
+- **Reason**: o trabalho não espera merge
+- **Trade-off**: cada merge do dono pede integrar a `main` nas branches seguintes
+- **Scope**: branches e PRs
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-003
+- **Decision**: Papéis em subagents separados: PM, devs (até 3), QA, dev sênior (revisão antes do PR) e QA-cliente (etapa final).
+- **Reason**: quem implementa não valida
+- **Trade-off**: não registrado
+- **Scope**: execução das tarefas
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-004
+- **Decision**: Front-end em Angular.
+- **Reason**: é a escolha padrão do PLANO.md
+- **Trade-off**: React e Vue, que o PLANO permitia antes da T1, ficaram de fora
+- **Scope**: `frontend/`
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-005
+- **Decision**: Código, JSON da API e chaves de configuração em inglês. Conteúdo, cabeçalho dos documentos, textos de tela e documentação em português.
+- **Reason**: não registrado
+- **Trade-off**: não registrado
+- **Scope**: todo o repositório
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-006
+- **Decision**: A base é validada antes de a API subir, a FAQ funciona sem Ollama, e o indexador tenta de novo a cada 10 s.
+- **Reason**: ver o ADR
+- **Trade-off**: ver o ADR
+- **Scope**: `knowledge/`, `indexing/`, `common/`
+- **Date**: 2026-12-27
+- **Status**: active
+- **ADR**: [docs/adr/AD-006-faq-sem-ollama.md](../docs/adr/AD-006-faq-sem-ollama.md)
+
+### AD-007
+- **Decision**: A recusa é uma frase fixa. O servidor a detecta e devolve `no_context`, venha da nota mínima ou da LLM.
+- **Reason**: ver o ADR
+- **Trade-off**: ver o ADR
+- **Scope**: `chat/`, tela e eval
+- **Date**: 2026-12-27
+- **Status**: active
+- **ADR**: [docs/adr/AD-007-recusa-fixa.md](../docs/adr/AD-007-recusa-fixa.md)
+
+### AD-008
+- **Decision**: Versões dos pacotes .NET na linha 10.x.
+- **Reason**: as versões mais novas exigiam a linha 11.x
+- **Trade-off**: não registrado
+- **Scope**: back-end em .NET, que não existe mais
+- **Date**: 2026-12-27
+- **Status**: superseded by AD-012
+
+### AD-009
+- **Decision**: `POST /api/dev/search` existe só com `SUPPORT_ENVIRONMENT=development`.
+- **Reason**: ver o ADR
+- **Trade-off**: ver o ADR
+- **Scope**: `retrieval/` e `eval/`
+- **Date**: 2026-12-27
+- **Status**: active
+- **ADR**: [docs/adr/AD-009-busca-de-desenvolvimento.md](../docs/adr/AD-009-busca-de-desenvolvimento.md)
+
+### AD-010
+- **Decision**: Tarefas em paralelo nascem da branch da sua dependência e fazem `git merge` da tarefa anterior da pilha antes do PR.
+- **Reason**: complementa a AD-002 sem reescrever histórico
+- **Trade-off**: não registrado
+- **Scope**: branches e PRs
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-011
+- **Decision**: O agente não amplia as próprias permissões: `.claude/settings.json` leva só bloqueios, e as liberações são sugestão em `docs/permissoes-sugeridas.md`.
+- **Reason**: liberar comandos é decisão do dono
+- **Trade-off**: sem liberações, o `claude -p` do `scripts/run-agent.sh` tem comandos negados
+- **Scope**: `.claude/`
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-012
+- **Decision**: Back-end em Python, por decisão do dono. Substitui o .NET do PLANO original e a AD-008.
+- **Reason**: ver o ADR
+- **Trade-off**: ver o ADR
+- **Scope**: `backend/`
+- **Date**: 2026-12-27
+- **Status**: active
+- **ADR**: [docs/adr/AD-012-backend-em-python.md](../docs/adr/AD-012-backend-em-python.md)
+
+### AD-013
+- **Decision**: Valores de variáveis de ambiente nunca são commitados; `.env.example` só com nomes e valores vazios.
+- **Reason**: regra do dono
+- **Trade-off**: os padrões ficam em `settings.py`, e não no exemplo
+- **Scope**: configuração
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-014
+- **Decision**: O dev sênior valida com os MCPs `mcp-tools-py` e `mcp-server-analyzer`, mais `bandit`, `pip-audit` e testes em sandbox local sem rede.
+- **Reason**: o Python Code Validator exige chave paga e envia o código a um servidor externo
+- **Trade-off**: `pylint`, `pytest-json-report` e `pytest-xdist` entram no venv só por causa do MCP
+- **Scope**: revisão de código
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-015
+- **Decision**: IA com `langchain-core`, `langchain-ollama` e `InMemoryVectorStore`.
+- **Reason**: ver o ADR
+- **Trade-off**: ver o ADR
+- **Scope**: `ai/`, `indexing/`, `retrieval/`, `chat/`
+- **Date**: 2026-12-27
+- **Status**: active
+- **ADR**: [docs/adr/AD-015-langchain-e-indice-em-memoria.md](../docs/adr/AD-015-langchain-e-indice-em-memoria.md)
+
+### AD-016
+- **Decision**: `uv.lock` versionado e `exclude-newer` com data fixa: só entram pacotes com algumas semanas de publicação.
+- **Reason**: ver o ADR
+- **Trade-off**: ver o ADR
+- **Scope**: dependências do back-end e MCPs
+- **Date**: 2026-12-27
+- **Status**: active
+- **ADR**: [docs/adr/AD-016-corte-de-data-das-dependencias.md](../docs/adr/AD-016-corte-de-data-das-dependencias.md)
+
+### AD-017
+- **Decision**: Variáveis com prefixo `SUPPORT_`. Padrões e limites ficam em `settings.py` e na tabela do design.
+- **Reason**: não colidir com as variáveis do próprio Ollama
+- **Trade-off**: não registrado
+- **Scope**: configuração
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-018
+- **Decision**: Nota mínima de 0,43: entre as notas com 95% de acerto, vale a que mais recusa. Trocar o modelo de embedding ou editar a base exige medir de novo.
+- **Reason**: ver o ADR
+- **Trade-off**: ver o ADR
+- **Scope**: `retrieval/`, `knowledge-base/` e `eval/`
+- **Date**: 2026-12-27
+- **Status**: active
+- **ADR**: [docs/adr/AD-018-nota-minima.md](../docs/adr/AD-018-nota-minima.md)
+
+### AD-019
+- **Decision**: A meta de recusa de 100% e a pergunta que falha (E23, cartão de débito) não mudam para bater a meta.
+- **Reason**: a T8 usou as 3 tentativas do AGENTS.md, e o próximo passo é decisão do dono
+- **Trade-off**: a EVAL-05 e a CONV-04 ficam sem cumprir
+- **Scope**: `eval/`
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-020
+- **Decision**: Só a busca usa a pergunta reescrita. A LLM de resposta recebe a pergunta original e o histórico.
+- **Reason**: ver o ADR
+- **Trade-off**: ver o ADR
+- **Scope**: `retrieval/` e `chat/`
+- **Date**: 2026-12-27
+- **Status**: active
+- **ADR**: [docs/adr/AD-020-reescrita-so-na-busca.md](../docs/adr/AD-020-reescrita-so-na-busca.md)
+
+### AD-021
+- **Decision**: Nada mais é enviado às branches T2 a T5. Correção de tarefa que já está na `main` ganha branch e PR próprios.
+- **Reason**: elas foram reescritas no GitHub depois do merge dos PRs 2 a 6
+- **Trade-off**: não registrado
+- **Scope**: branches e PRs
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-022
+- **Decision**: O dono aprovou a lista de `docs/melhorias.md`. Só começam os itens que não dependem de outra decisão: M1, M2a, M7 e M8.
+- **Reason**: as perguntas 1 a 6 do documento seguiam abertas
+- **Trade-off**: M2b, M4a, M4b e M5 ficaram à espera (a AD-023 liberou M4a e M4b)
+- **Scope**: melhorias
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-023
+- **Decision**: O dono aprovou as regras fictícias da pergunta 2 de `docs/melhorias.md`: erro da loja, atraso, embalagem e chat humano. Viraram KB-08 a KB-11, nas tarefas T15 e T16.
+- **Reason**: sem as regras, a base não respondia a esses casos
+- **Trade-off**: não registrado
+- **Scope**: `knowledge-base/`
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-024
+- **Decision**: Mensagem que é inteira um cumprimento, agradecimento ou despedida recebe resposta fixa, sem reescrita, busca nem LLM.
+- **Reason**: ver o ADR
+- **Trade-off**: ver o ADR
+- **Scope**: `chat/`
+- **Date**: 2026-12-27
+- **Status**: active
+- **ADR**: [docs/adr/AD-024-resposta-fixa-a-cumprimentos.md](../docs/adr/AD-024-resposta-fixa-a-cumprimentos.md)
+
+### AD-025
+- **Decision**: Cada melhoria nova ganha feature própria em `.specs/features/<slug>/`. A `suporte-rag` não é dividida agora. Proposta do coordenador, confirmada pelo dono em 2026-12-27.
+- **Reason**: spec, design e tarefas em um arquivo só passaram de 300, 600 e 500 linhas
+- **Trade-off**: a `suporte-rag` continua acima do limite de 100 linhas. Dividi-la obrigaria a conferir de novo a rastreabilidade dos critérios
+- **Scope**: `.specs/`
+- **Date**: 2026-12-27
+- **Status**: active
+
+### AD-026
+- **Decision**: Decisão de arquitetura ou de dependência ganha ADR em `docs/adr/`, com o mesmo número daqui. O dono pediu que os agentes consultem ADRs; a regra de quando criar um foi proposta do coordenador, confirmada pelo dono em 2026-12-27.
+- **Reason**: o contexto e as alternativas se perdiam em uma linha
+- **Trade-off**: mais um arquivo para manter a cada decisão desse tipo
+- **Scope**: `docs/adr/`
+- **Date**: 2026-12-27
+- **Status**: active
 
 ## Handoff
-- **Feature**: `.specs/features/suporte-rag/` (spec, design com contratos, tasks).
-- **Fase**: T1 a T7 na `main`. T8 a T10 prontas, com a meta de recusa não atingida pela E23 (cartão de débito). Melhorias: T11, T12, T14 e T15 prontas; faltam a T16 e a T13.
-- **PRs abertos**, todos com base `main`: #11 (T8), #12 (T9 e T10), #15 (T11) e o da T12. Merge nessa ordem. O #13 entrou na branch da T9, então a T10 chega à `main` pelo #12.
-- **QA-cliente**: aprovado com ressalvas, como demonstração. Para clientes reais, reprovaria até corrigir as recusas e os textos que prometem atendente.
-- **Próximo passo**: T16, depois a T13, que precisa das regras da T16. O dono aprovou a lista de `docs/melhorias.md` e respondeu só a pergunta 2 (AD-023), o que liberou M4a (T15) e M4b (T16). As outras seguem abertas: a M2b espera a pergunta 1, e a M5, a 3.
-- **Descrição de PR**: o dono pediu detalhe: comandos, cenários, números, quem testou, o que não foi testado e limites.
-- **Leitura mínima para um dev**: a tarefa em `tasks.md`, os critérios citados e, no `design.md`, contratos, armadilhas e a seção do seu módulo.
-- **Gate**: `scripts/check.sh all`, cerca de 20 s. O `pip-audit` precisa de rede.
-- **Ambiente**: Ollama com `gemma4:12b` e `bge-m3`. Só um agente por vez usa o Ollama.
-- **GitHub**: `portillodev1/suporte-ecommerce-rag`, público, autorizado pelo dono. O ruleset da `main` exige PR e bloqueia exclusão e force push.
-- **Branches**: uma por tarefa, `agent/t<n>-...`, em `.worktrees/T<n>`. Base do PR: `main`, ou a branch anterior enquanto ela não tiver merge. Depois de cada merge do dono, integrar a `main` com `git merge`.
-- **T6 sem a T8**: o chat responde pedidos mistos e às vezes cola a recusa numa resposta certa. O prompt da T8 corrige os dois.
-- **Próxima versão das perguntas**: incluir "E se for no cartão?" e "e pro Norte?", que falham sem a reescrita. E36 a E38 passam mesmo sem ela.
-- **Pendências**: `orjson` excluído por falhas sem correção (ver tabela de versões do design), rever quando sair versão nova. Troca pedida fora do prazo, em semanas ou meses, recebe "não encontrei" em vez de "o prazo passou": 3 tentativas pelo documento não resolveram, e a causa provável é a regra de recusa do prompt, como na E22 e em "vocês entregam em Portugal?".
-- **T12, KB-07 em parte**: "vcs tem loja em X?" ainda é recusada em 18 de 24 cidades (E45). As 3 tentativas pelo texto acabaram; a causa é a abreviação "vcs", e trocá-la por "vocês" antes da busca é ideia para outra tarefa; detalhes no design, em "Calibração".
-- **Respostas erradas conhecidas**: troca de tamanho com 6 semanas recebe "sim", e o eval não cobre esse erro: confere só um trecho obrigatório da resposta, em 26 das 49 perguntas.
-- **T15, item errado**: quem fala em "devolver" recebe `devolucao` na busca, e a seção de `troca` quase não aparece (5 de 24 frases). Por isso "Prazo e condições" de `devolucao.md` repete a regra: ao mudar uma, mude a outra. "pedi M e vcs mandaram GG", sem dizer o produto, ainda é recusada (0,397). A E02 depende de pouca folga na busca: meça de novo a cada seção nova.
-- **Dúvidas abertas ao dono, sem urgência**, sobre o erro da loja: o que vale para quantidade errada ("comprei 4 copos e só veio 2"), em quanto tempo a loja resolve e o que acontece com quem avisa depois de 30 dias. A base não diz nada sobre elas.
-- **Esperam o dono**: as outras perguntas de `docs/melhorias.md`; medir uma vez o prompt da primeira tentativa da T8 com nota 0,43; exigir os checks `backend` e `frontend` no ruleset.
-- **Bloqueios**: EVAL-05, pela E23.
+
+- **Feature**: `.specs/features/suporte-rag/`
+- **Phase / Task**: T17, specs e harness. A T16 e a T13 estão pausadas pelo dono até a T17 terminar
+- **Completed**: T1 a T12, T14 e T15, na `main` em `a0e61ef`. Verificação da `suporte-rag`: FAIL, 71 de 78. Não cumpridos: EVAL-05 e CONV-04 (E23), KB-07 (E45), OPS-05 (ruleset) e OPS-03, corrigida e conferida depois, na T17. Sem prova: UI-11 e OPS-06
+- **In-progress**: T16 no PR #19, rascunho. A última frase autorizada venceu e está em `0c44241`, sem push; faltam o eval completo, os documentos e o QA
+- **Next step**: PR da T17 e merge pelo dono; depois, T18 (`.specs/features/provas-que-faltam/`), T16 e a T13 em feature própria
+- **Blockers**: respostas do dono, na lista de [limites conhecidos](../docs/limites-conhecidos.md#esperam-o-dono)
+- **Uncommitted files**: nenhum
+- **Branch**: `agent/t17-harness-specs`

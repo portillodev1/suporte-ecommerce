@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 7,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "surviving_mutant::regra de seguranca que so existe no texto do prompt precisa de assercao sobre esse texto",
+      "text": "Regra de segurança que só existe no texto do prompt precisa de asserção sobre esse texto",
+      "signal": "surviving_mutant",
+      "scope": "prompt",
+      "status": "candidate",
+      "features": [
+        "suporte-rag"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "B24 e B25; backend/tests/chat/test_prompt.py:22 (prompt)"
+      ],
+      "created": "2026-12-27T21:31:09Z",
+      "last_seen": "2026-12-27T21:31:09Z"
+    },
+    {
+      "id": "L-002",
+      "key": "surviving_mutant::criterio de tela sobre teclado e foco precisa de teste em navegador o jsdom nao o cobre",
+      "text": "Critério de tela sobre teclado e foco precisa de teste em navegador; o jsdom não o cobre",
+      "signal": "surviving_mutant",
+      "scope": "front-end",
+      "status": "candidate",
+      "features": [
+        "suporte-rag"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "F08 e F09; UI-11 (front-end)"
+      ],
+      "created": "2026-12-27T21:31:09Z",
+      "last_seen": "2026-12-27T21:31:09Z"
+    },
+    {
+      "id": "L-003",
+      "key": "spec_precision_gap::criterio de busca precisa citar o conjunto de frases que deve passar",
+      "text": "Critério de busca precisa citar o conjunto de frases que deve passar",
+      "signal": "spec_precision_gap",
+      "scope": "busca",
+      "status": "candidate",
+      "features": [
+        "suporte-rag"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "KB-07; eval/relatorio.md:114 (busca)"
+      ],
+      "created": "2026-12-27T21:31:09Z",
+      "last_seen": "2026-12-27T21:31:09Z"
+    },
+    {
+      "id": "L-004",
+      "key": "surviving_mutant::caso de borda com duas consequencias precisa de assercao para as duas",
+      "text": "Caso de borda com duas consequências precisa de asserção para as duas",
+      "signal": "surviving_mutant",
+      "scope": "back-end",
+      "status": "candidate",
+      "features": [
+        "suporte-rag"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "B23; backend/tests/chat/test_chat.py:223 (back-end)"
+      ],
+      "created": "2026-12-27T21:31:09Z",
+      "last_seen": "2026-12-27T21:31:09Z"
+    },
+    {
+      "id": "L-005",
+      "key": "surviving_mutant::teste de erro com motivo variavel precisa de um valor diferente do inicial",
+      "text": "Teste de erro com motivo variável precisa de um valor diferente do inicial",
+      "signal": "surviving_mutant",
+      "scope": "back-end",
+      "status": "candidate",
+      "features": [
+        "suporte-rag"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "B07; backend/tests/chat/test_chat.py:214 (back-end)"
+      ],
+      "created": "2026-12-27T21:31:09Z",
+      "last_seen": "2026-12-27T21:31:09Z"
+    },
+    {
+      "id": "L-006",
+      "key": "ac_gap::lista fixa de tarefas em script envelhece quando o plano cresce",
+      "text": "Lista fixa de tarefas em script envelhece quando o plano cresce",
+      "signal": "ac_gap",
+      "scope": "scripts",
+      "status": "candidate",
+      "features": [
+        "suporte-rag"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "OPS-03; scripts/run-agent.sh:19 na a0e61ef (scripts)"
+      ],
+      "created": "2026-12-27T21:31:09Z",
+      "last_seen": "2026-12-27T21:31:09Z"
+    }
+  ]
+}

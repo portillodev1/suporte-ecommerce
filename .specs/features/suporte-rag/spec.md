@@ -307,9 +307,9 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 | OPS-07 | Automação | T2 | Verified |
 | KB-07 | Base e FAQ | T12 | Not Met (E45) |
 | KB-08 | Base e FAQ | T15 | Verified |
-| KB-09 | Base e FAQ | T16 | Implementing |
-| KB-10 | Base e FAQ | T16 | Implementing |
-| KB-11 | Base e FAQ | T16 | Implementing |
+| KB-09 | Base e FAQ | T16 | Verified |
+| KB-10 | Base e FAQ | T16 | Verified |
+| KB-11 | Base e FAQ | T16 | Verified |
 | UI-13 | Tela | T11 | Verified |
 | UI-14 | Tela | T11 | Verified |
 | EVAL-07 | Avaliação | T12 | Verified |
@@ -319,6 +319,7 @@ O cliente da Loja Exemplo (fictícia) precisa tirar dúvidas sobre políticas da
 Situação conferida pelo verificador na `a0e61ef`: [validation.md](validation.md), veredito FAIL, 71 de 78 com prova.
 
 - **OPS-03:** na `a0e61ef`, o script só aceitava T1 a T10. A T17 passou a ler as tarefas dos `tasks.md`, e um verificador independente conferiu em 2026-12-27, com execução real e `claude` e `uv` falsos: T3, T15 e T18 iniciadas, e as 16 tarefas dos `tasks.md` aceitas na simulação. O `validation.md` continua sendo o retrato da `a0e61ef`.
+- **KB-09 a KB-11:** conferidas depois, por um QA independente, com o modelo real, na `29bdb22`. No chat, a KB-11 ainda falha em algumas frases: L12 e L13 dos [limites conhecidos](../../../docs/limites-conhecidos.md).
 - **SEC-01:** medida em 6 perguntas do eval (E31 a E35 e E40). As regras do prompt ainda não têm teste: é a T18, em [provas-que-faltam](../provas-que-faltam/spec.md).
 
 ---
